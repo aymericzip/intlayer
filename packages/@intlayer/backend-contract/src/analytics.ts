@@ -335,6 +335,14 @@ export const analyticsContract = defineRouteGroup({
         response: { 200: responseDataSchema(visitorAttributesSchema) },
       },
     }),
+    getAnalyticsDomains: defineRoute({
+      method: 'GET',
+      path: '/domains',
+      summary: 'Domains visited over the last 90 days, most visitors first',
+      schemas: {
+        response: { 200: responseDataSchema(z.array(z.string())) },
+      },
+    }),
     registerTeamDevice: defineRoute({
       method: 'POST',
       path: '/team-device',
@@ -533,6 +541,7 @@ export type GetLiveVisitorFlowResult = ResponseData<LiveVisitorFlow>;
 export type GetPageFlowResult = ResponseData<PageFlow>;
 export type VisitorAttributes = z.output<typeof visitorAttributesSchema>;
 export type GetVisitorAttributesResult = ResponseData<VisitorAttributes>;
+export type GetAnalyticsDomainsResult = ResponseData<string[]>;
 export type RegisterTeamDeviceResult = ResponseData<{ isRegistered: boolean }>;
 export type GetPageMetadataResult = ResponseData<PageMetadata>;
 export type CheckAnalyticsSetupParams = RouteQuerystring<

@@ -38,6 +38,7 @@ export const analyticsJourneySchema = new Schema<AnalyticsJourneySchema>(
             type: { type: String, enum: ['page', 'goal'], required: true },
             value: { type: String, required: true },
             locale: { type: String },
+            domain: { type: String },
             at: { type: Date, required: true },
             amount: { type: Number },
           },

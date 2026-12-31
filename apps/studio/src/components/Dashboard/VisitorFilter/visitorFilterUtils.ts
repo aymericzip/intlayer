@@ -12,13 +12,19 @@ const toVisitorFilter = ({
   team,
   attributes = [],
   locales = [],
+  domains = [],
 }: VisitorFilter): VisitorFilter | undefined =>
-  identity || team || attributes.length > 0 || locales.length > 0
+  identity ||
+  team ||
+  attributes.length > 0 ||
+  locales.length > 0 ||
+  domains.length > 0
     ? {
         ...(identity && { identity }),
         ...(team && { team }),
         ...(attributes.length > 0 && { attributes }),
         ...(locales.length > 0 && { locales }),
+        ...(domains.length > 0 && { domains }),
       }
     : undefined;
 
@@ -88,6 +94,21 @@ export const toggleLocale = (
     locales: toggleFilterValue(filter.locales ?? [], locale),
   });
 
+/**
+ * Adds a domain to the filter, or removes it.
+ *
+ * @param filter - Current filter.
+ * @param domain - Domain clicked.
+ */
+export const toggleDomain = (
+  filter: VisitorFilter = {},
+  domain: string
+): VisitorFilter | undefined =>
+  toVisitorFilter({
+    ...filter,
+    domains: toggleFilterValue(filter.domains ?? [], domain),
+  });
+
 /** Values selected for an attribute. */
 export const getAttributeValues = (
   filter: VisitorFilter | undefined,
@@ -102,8 +123,9 @@ export const countVisitorFilters = ({
   team,
   attributes = [],
   locales = [],
+  domains = [],
 }: VisitorFilter = {}): number =>
   attributes.reduce(
     (count, { values }) => count + values.length,
-    locales.length + (identity ? 1 : 0) + (team ? 1 : 0)
+    locales.length + domains.length + (identity ? 1 : 0) + (team ? 1 : 0)
   );

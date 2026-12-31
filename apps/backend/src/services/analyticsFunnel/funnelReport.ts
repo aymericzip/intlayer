@@ -124,8 +124,8 @@ const toBreakdownRows = (
  * whole window never sits in memory.
  *
  * @param steps - Steps of the funnel.
- * @param options - Locales of the project; languages of the first step to keep
- *   visits from, all by default; and the language, country or attribute the steps
+ * @param options - Locales of the project; languages and domains of the first
+ *   step to keep visits from, all by default; and the language, country or attribute the steps
  *   are limited to, while the breakdowns cover every visit kept.
  */
 export const createFunnelAccumulator = (
@@ -133,10 +133,12 @@ export const createFunnelAccumulator = (
   {
     locales = [],
     entryLocales = [],
+    entryDomains = [],
     segment,
   }: {
     locales?: string[];
     entryLocales?: string[];
+    entryDomains?: string[];
     segment?: FunnelSegment;
   } = {}
 ) => {
@@ -184,6 +186,9 @@ export const createFunnelAccumulator = (
     const locale = entry.locale ?? '';
 
     if (entryLocales.length > 0 && !entryLocales.includes(locale)) return;
+    if (entryDomains.length > 0 && !entryDomains.includes(entry.domain ?? '')) {
+      return;
+    }
 
     countInBreakdown(byLocale, locale, positions.length);
     countInBreakdown(byCountry, country, positions.length);

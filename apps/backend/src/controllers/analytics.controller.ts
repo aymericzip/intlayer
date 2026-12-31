@@ -26,6 +26,7 @@ import { hasPermission } from '@utils/permissions';
 import {
   findSiteApplication,
   getEnvironmentApplicationURL,
+  getOriginDomain,
   getProjectApplicationURLs,
   isFromProjectDomain,
 } from '@utils/projectApplicationURLs';
@@ -111,7 +112,7 @@ export type GetPageMetadataResult = ResponseData<PageMetadata>;
  * A bare `clientId` is still accepted so already-deployed SDK versions keep
  * reporting; that fallback can be dropped once they have cycled out.
  *
- * Only events of the domain of the project's application URL are stored,
+ * Only events of the domains of the project's configuration are stored,
  * whichever credential is sent: a project without one receives none.
  *
  * Unknown keys, invalid tokens and other origins are silently accepted (no data
@@ -174,6 +175,7 @@ export const ingestAnalyticsEvents = async (
       sessionId,
       visitorId,
       locales: project.locales,
+      domain: getOriginDomain(request.headers.origin),
       ...resolveRequestGeo(request),
       // Resolved by the token exchange, unless the page closed before it
       ...(tokenContext
@@ -241,6 +243,23 @@ export const getVisitorAttributes = async (
     );
 
     return reply.status(200).send(formatResponse<VisitorAttributes>({ data }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/** Authenticated — domains visited, to filter the reports. */
+export const getAnalyticsDomains = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const project = requireReadableProject(request);
+    const data = await analyticsService.getVisitedDomains(
+      new Types.ObjectId(String(project.id))
+    );
+
+    return reply.status(200).send(formatResponse<string[]>({ data }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

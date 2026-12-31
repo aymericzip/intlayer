@@ -1,5 +1,8 @@
 import { z } from 'zod/mini';
 
+/** Longest domain name. */
+const DOMAIN_MAX_LENGTH = 253;
+
 /** Profile of the members of the project: left out unless selected. */
 export const TEAM_PROFILE = 'team';
 
@@ -59,6 +62,12 @@ export const visitorFilterSchema = z.object({
       .array(z.string().check(z.minLength(1), z.maxLength(LOCALE_MAX_LENGTH)))
       .check(z.maxLength(VISITOR_FILTER_MAX_VALUES))
   ),
+  /** Domains the pages were seen on, any of them. */
+  domains: z.optional(
+    z
+      .array(z.string().check(z.minLength(1), z.maxLength(DOMAIN_MAX_LENGTH)))
+      .check(z.maxLength(VISITOR_FILTER_MAX_VALUES))
+  ),
 });
 
 export type AnalyticsProfile = typeof TEAM_PROFILE;
@@ -76,5 +85,6 @@ export type VisitorTeamFilter = NonNullable<VisitorFilter['team']>;
 export const isVisitFilter = ({
   identity,
   attributes = [],
+  domains = [],
 }: VisitorFilter = {}): boolean =>
-  attributes.length > 0 || identity === 'signedIn' || identity === 'anonymous';
+  attributes.length > 0 || domains.length > 0 || identity !== undefined;

@@ -195,6 +195,24 @@ export const useGetVisitorAttributes = (options?: AppQueryOptions) => {
 };
 
 /**
+ * Fetches the domains visited over the last 90 days, to filter the reports.
+ *
+ * @param options - Extra react-query options.
+ */
+export const useGetAnalyticsDomains = (options?: AppQueryOptions) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'domains'],
+    queryFn: ({ signal }) => analyticsAPI.getDomains({ signal }),
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    ...options,
+  });
+};
+
+/**
  * Leaves the visits of the current device out of the statistics of the
  * projects of the user. Asked once per page load, silently: a query, as a
  * failed mutation shows an error.

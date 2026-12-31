@@ -171,6 +171,21 @@ describe('ingestEvents', () => {
     expect(JSON.stringify(writes.rollup)).not.toContain('25-34');
   });
 
+  it('stores the domain on the visitors and the visits, not on the counters', async () => {
+    await ingest({ domain: 'example.cn' });
+
+    expect(writes.visitor?.[0]?.updateOne.update.$addToSet).toEqual({
+      domain: 'example.cn',
+    });
+    expect(recordJourney.mock.calls.at(-1)?.at(-1)).toMatchObject({
+      domain: 'example.cn',
+    });
+    expect(writes.live?.[0]?.updateOne.update.$setOnInsert).toMatchObject({
+      domain: 'example.cn',
+    });
+    expect(JSON.stringify(writes.rollup)).not.toContain('example.cn');
+  });
+
   it('keeps the team out of the experiments', async () => {
     await ingest({ profile: 'team' });
 
@@ -266,5 +281,26 @@ describe('getAudience', () => {
     });
     expect(audience.viewsInRange).toBe(2);
     expect(audience.byLocale.map(({ key }) => key)).toEqual(['fr']);
+  });
+
+  it('reads the visits to filter by domain', async () => {
+    const at = new Date();
+    visits.push({
+      steps: [
+        { type: 'page', value: '/', locale: 'en', domain: 'example.com', at },
+        { type: 'page', value: '/', locale: 'zh', domain: 'example.cn', at },
+        { type: 'page', value: '/', locale: 'zh', at },
+      ],
+    });
+    const audience = await getAudience(projectId, '30d', {
+      domains: ['example.cn'],
+    });
+
+    expect(audience.viewsInRange).toBe(1);
+    expect(matches).toContainEqual(
+      expect.objectContaining({ 'steps.domain': { $in: ['example.cn'] } })
+    );
+    // The counters do not know the domains
+    for (const match of matches) expect(match).not.toHaveProperty('type');
   });
 });

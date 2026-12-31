@@ -1,5 +1,6 @@
 import {
   checkAnalyticsSetup,
+  getAnalyticsDomains,
   getAnalyticsSetupProjects,
   getAnalyticsAnnotations,
   getAnalyticsAudience,
@@ -49,6 +50,7 @@ export const analyticsRouter = async (fastify: FastifyInstance) => {
     getLiveVisitorFlow,
     getPageFlow,
     getVisitorAttributes,
+    getAnalyticsDomains,
     registerTeamDevice,
     getContentStats,
     getPageMetadata,

@@ -158,6 +158,25 @@ describe('createFunnelAccumulator', () => {
     expect(byCountry.map(({ key }) => key)).toEqual(['FR']);
   });
 
+  it('keeps the visits that start on the selected domains', () => {
+    const accumulator = createFunnelAccumulator(SALES_STEPS, {
+      entryDomains: ['example.cn'],
+    });
+    const { steps: journeySteps, ...otherFields } = visit(['/', '/pricing']);
+    const withDomain = (domain: string) => ({
+      ...otherFields,
+      steps: journeySteps.map((step) => ({ ...step, domain })),
+    });
+
+    accumulator.addVisit(withDomain('example.cn'));
+    accumulator.addVisit(withDomain('example.com'));
+    accumulator.addVisit(visit(['/', '/pricing']));
+
+    expect(
+      accumulator.getResult().steps.map(({ visits: count }) => count)
+    ).toEqual([1, 1, 0]);
+  });
+
   it('compares the attributes of the users, and limits the steps to one', () => {
     const visits = [
       { ...visit(['/', '/pricing', '!signup']), session: { age: '25-34' } },

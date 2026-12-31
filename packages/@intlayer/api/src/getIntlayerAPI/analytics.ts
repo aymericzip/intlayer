@@ -1,4 +1,5 @@
 import type {
+  GetAnalyticsDomainsResult,
   GetVisitorAttributesResult,
   VisitorFilter,
   AddFunnelBody,
@@ -59,6 +60,7 @@ const analyticsEndpoints = {
     path: '/audience/live/visitors/:visitorId',
   },
   getVisitorAttributes: { method: 'GET', path: '/visitor-attributes' },
+  getAnalyticsDomains: { method: 'GET', path: '/domains' },
   registerTeamDevice: { method: 'POST', path: '/team-device' },
   getContentStats: { method: 'GET', path: '/content-stats' },
   getPageMetadata: { method: 'GET', path: '/page-metadata' },
@@ -166,6 +168,21 @@ export const getAnalyticsAPI = (
       authAPIOptions,
       otherOptions,
       { method: analyticsEndpoints.getVisitorAttributes.method }
+    );
+
+  /**
+   * Domains visited over the last 90 days, most visitors first.
+   */
+  const getDomains = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetAnalyticsDomainsResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.getAnalyticsDomains
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.getAnalyticsDomains.method }
     );
 
   /**
@@ -530,6 +547,7 @@ export const getAnalyticsAPI = (
     getLiveVisitorFlow,
     getPageFlow,
     getVisitorAttributes,
+    getDomains,
     registerTeamDevice,
     getContentStats,
     getPageMetadata,

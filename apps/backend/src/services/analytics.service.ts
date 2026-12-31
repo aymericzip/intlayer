@@ -78,6 +78,8 @@ export type IngestContext = {
   country?: string;
   /** City derived from the request's CDN geo headers. */
   city?: string;
+  /** Domain of the page, without `www.`. */
+  domain?: string;
   /** Locales of the project, stripped from the paths of the journeys. */
   locales?: string[];
   /** City-level latitude derived from the request's CDN geo headers. */
@@ -483,7 +485,7 @@ export const ingestEvents = async (
   events: IncomingAnalyticsEvent[],
   context: IngestContext = {}
 ): Promise<void> => {
-  const { profile, session, userHash } = context;
+  const { profile, session, userHash, domain } = context;
   const visitor: VisitorFields = {
     ...(profile && { profile }),
     ...(userHash && { isSignedIn: true }),
@@ -625,6 +627,7 @@ export const ingestEvents = async (
             country,
             locale,
           },
+          ...(domain && { $addToSet: { domain } }),
           // The user can be known after the first events of the day
           ...(hasVisitorFields && { $set: visitor }),
         },
@@ -689,7 +692,12 @@ export const ingestEvents = async (
       projectId,
       hashSession(context.sessionId),
       sanitizedEvents,
-      { country: context.country, locales: context.locales, visitor }
+      {
+        country: context.country,
+        domain,
+        locales: context.locales,
+        visitor,
+      }
     );
   }
 
@@ -713,6 +721,7 @@ export const ingestEvents = async (
                   sessionHash,
                   url,
                   locale,
+                  domain,
                   country,
                   city,
                   latitude,
@@ -892,9 +901,31 @@ export const getVisitorAttributes = async (
     { day: { $gte: dayOffset(89) } }
   );
 
+/** Domains listed: previews can add many. */
+const MAX_LISTED_DOMAINS = 50;
+
+/**
+ * Domains visited over the last 90 days, most visitors first, to filter by.
+ *
+ * @param projectId - The project.
+ */
+export const getVisitedDomains = async (
+  projectId: Types.ObjectId
+): Promise<string[]> => {
+  const rows = await AnalyticsVisitorModel.aggregate<{ _id: string }>([
+    { $match: { projectId, day: { $gte: dayOffset(89) } } },
+    { $unwind: '$domain' },
+    { $group: { _id: '$domain', visitors: { $sum: 1 } } },
+    { $sort: { visitors: -1, _id: 1 } },
+    { $limit: MAX_LISTED_DOMAINS },
+  ]);
+
+  return rows.map(({ _id }) => _id);
+};
+
 /** Whether the counters, which only tell the team and languages apart, can answer. */
 const isAnsweredByCounters = (scope: AnalyticsScope): boolean =>
-  scope.isSignedIn === undefined;
+  scope.isSignedIn === undefined && scope.domain === undefined;
 
 /** Counts distinct visitor sessions for a project since a given day (inclusive). */
 const countDistinctVisitors = async (

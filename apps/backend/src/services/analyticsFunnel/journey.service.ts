@@ -80,7 +80,8 @@ export const collectJourneySteps = (
  * @param sessionHash - Hashed session of the visit.
  * @param events - Sanitized events, without the goals attributed to
  *   experiments, which repeat a goal.
- * @param context - Country of the visit, what is known of its user, locales of the project.
+ * @param context - Country and domain of the visit, what is known of its user,
+ *   locales of the project.
  */
 export const recordJourney = async (
   projectId: Types.ObjectId,
@@ -88,10 +89,12 @@ export const recordJourney = async (
   events: IncomingAnalyticsEvent[],
   {
     country = 'ZZ',
+    domain,
     locales = [],
     visitor = {},
   }: {
     country?: string;
+    domain?: string;
     locales?: string[];
     visitor?: VisitorFields;
   }
@@ -100,7 +103,7 @@ export const recordJourney = async (
     // An older SDK attributes the goals itself, after sending them alone
     events.filter(({ experimentKey }) => !experimentKey),
     locales
-  );
+  ).map((step) => (domain ? { ...step, domain } : step));
   const [firstStep] = steps;
 
   if (!firstStep) return;

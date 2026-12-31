@@ -419,6 +419,7 @@ const createVisitSource = (stepType: 'page' | 'goal'): ReportSource => ({
         $project: {
           day: { $dateToString: { format: '%Y-%m-%d', date: '$steps.at' } },
           locale: '$steps.locale',
+          domain: '$steps.domain',
           [stepType === 'page' ? 'url' : 'goal']: '$steps.value',
           profile: 1,
           count: { $literal: 1 },
@@ -517,9 +518,12 @@ export const buildSourcePipeline = (
   };
   const match: Record<string, unknown> = {
     // The visits are matched before they are turned into counters, then the
-    // pages and goals they had in other languages are left out
+    // pages and goals they had in other languages or domains are left out
     ...(source.toCounters
-      ? visitorMatch.locale && { locale: visitorMatch.locale }
+      ? {
+          ...(visitorMatch.locale && { locale: visitorMatch.locale }),
+          ...(visitorMatch.domain && { domain: visitorMatch.domain }),
+        }
       : visitorMatch),
     day: { $gte: dateRange.startDate, $lte: dateRange.endDate },
     ...source.baseMatch,

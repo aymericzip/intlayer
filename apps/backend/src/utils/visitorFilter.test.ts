@@ -41,6 +41,16 @@ describe('getVisitorCondition', () => {
 });
 
 describe('toVisitCondition', () => {
+  it('looks for the domains in the pages of the visits', () => {
+    const condition = getVisitorCondition({ domains: ['example.cn'] });
+
+    expect(condition.domain).toEqual({ $in: ['example.cn'] });
+    expect(toVisitCondition(condition)).toEqual({
+      profile: { $ne: 'team' },
+      'steps.domain': { $in: ['example.cn'] },
+    });
+  });
+
   it('reads the language on the pages of the visits', () => {
     const condition = getVisitorCondition({ locales: ['fr', 'en-GB'] });
 

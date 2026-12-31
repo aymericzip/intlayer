@@ -1038,7 +1038,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
             >
               <PageFlow
                 // The pages offered change with these: start again from the home
-                key={`${isVisitFilter(visitors)}-${visitors?.locales ?? ''}`}
+                key={`${isVisitFilter(visitors)}-${visitors?.locales ?? ''}-${visitors?.domains ?? ''}`}
                 range={range}
                 visitors={visitors}
                 pageOptions={audience.byPage

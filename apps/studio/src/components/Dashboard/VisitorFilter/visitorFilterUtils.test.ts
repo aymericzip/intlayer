@@ -4,6 +4,7 @@ import {
   selectIdentity,
   selectTeam,
   toggleAttributeValue,
+  toggleDomain,
   toggleLocale,
 } from './visitorFilterUtils';
 
@@ -18,6 +19,14 @@ describe('visitor filter', () => {
     filter = selectIdentity(filter, undefined);
     expect(filter).toEqual({ team: 'included' });
     expect(selectTeam(filter, undefined)).toBeUndefined();
+  });
+
+  it('adds a domain and keeps the other parts', () => {
+    const filter = toggleDomain({ team: 'included' }, 'example.cn');
+
+    expect(filter).toEqual({ team: 'included', domains: ['example.cn'] });
+    expect(countVisitorFilters(filter)).toBe(2);
+    expect(toggleDomain(filter, 'example.cn')).toEqual({ team: 'included' });
   });
 
   it('adds and removes the values of any attribute', () => {

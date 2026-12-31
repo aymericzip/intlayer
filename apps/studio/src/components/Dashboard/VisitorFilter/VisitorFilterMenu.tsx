@@ -16,12 +16,14 @@ import { FilterChoiceList } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { AttributeName } from './AttributeName';
+import { DomainFilterSection } from './DomainFilterSection';
 import {
   countVisitorFilters,
   getAttributeValues,
   selectIdentity,
   selectTeam,
   toggleAttributeValue,
+  toggleDomain,
   toggleLocale,
 } from './visitorFilterUtils';
 
@@ -38,8 +40,8 @@ type VisitorFilterProps = {
 };
 
 /**
- * Sections filtering the visitors by language, by identity, by team, and by any attribute
- * the app gives to `identify()`: they follow the data of the project.
+ * Sections filtering the visitors by language, by domain, by identity, by team,
+ * and by any attribute the app gives to `identify()`: they follow the data of the project.
  */
 export const VisitorFilterSections: FC<VisitorFilterProps> = ({
   filter,
@@ -52,6 +54,7 @@ export const VisitorFilterSections: FC<VisitorFilterProps> = ({
   const locales =
     session?.project?.configuration?.internationalization?.locales ?? [];
   const attributes: VisitorAttributes = data?.data ?? [];
+
   return (
     <>
       {locales.length > 1 && (
@@ -67,6 +70,10 @@ export const VisitorFilterSections: FC<VisitorFilterProps> = ({
           />
         </FilterSection>
       )}
+      <DomainFilterSection
+        selected={filter?.domains ?? []}
+        onToggle={(domain) => onFilterChange(toggleDomain(filter, domain))}
+      />
       <FilterSection title={content.identity}>
         <Select
           value={filter?.identity ?? DEFAULT_CHOICE}

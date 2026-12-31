@@ -159,3 +159,19 @@ describe('ingestAnalyticsEvents', () => {
     });
   });
 });
+
+describe('project served on several domains', () => {
+  const credential = { clientId: 'public_client_id' };
+
+  it('records the domain of the visits, and refuses the other sites', async () => {
+    applicationURLs = ['https://example.com', 'https://example.cn'];
+
+    expect(await ingest(credential, 'https://www.example.cn')).toBe(1);
+    expect(ingestEvents.mock.calls[0]?.at(-1)).toMatchObject({
+      domain: 'example.cn',
+    });
+    expect(await ingest(credential, 'https://example.app')).toBe(0);
+    expect(await getScopes('https://example.app')).toEqual([]);
+    expect(ingestEvents).toHaveBeenCalledTimes(1);
+  });
+});

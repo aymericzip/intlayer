@@ -100,6 +100,8 @@ export interface AnalyticsVisitor extends Document {
   country: string;
   /** Locale the visitor was first seen using that day. */
   locale?: string;
+  /** Domains visited that day. */
+  domain?: string[];
   /** `team` for the members of the project. */
   profile?: AnalyticsProfile;
   /** Whether the user was given to `identify()`. */
@@ -155,6 +157,8 @@ export interface AnalyticsLiveActivity extends Document {
   url: string;
   /** Locale the session was using. */
   locale?: string;
+  /** Domain the session was on. */
+  domain?: string;
   /** `team` for the members of the project. */
   profile?: AnalyticsProfile;
   /** Whether the user was given to `identify()`. */
@@ -434,6 +438,8 @@ export type AnalyticsJourneyStep = {
   /** Pathname without its locale prefix, or name of the goal. */
   value: string;
   locale?: string;
+  /** Domain it was seen on, without `www.`. */
+  domain?: string;
   at: Date;
   /** Value sent with the goal. */
   amount?: number;

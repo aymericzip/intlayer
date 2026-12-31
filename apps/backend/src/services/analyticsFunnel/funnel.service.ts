@@ -251,6 +251,7 @@ export const runFunnelReport = async (
   const accumulator = createFunnelAccumulator(steps, {
     locales,
     entryLocales: visitors?.locales,
+    entryDomains: visitors?.domains,
     segment,
   });
   const firstVisitQuery = AnalyticsJourneyModel.findOne(

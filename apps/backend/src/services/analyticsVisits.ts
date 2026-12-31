@@ -36,18 +36,22 @@ const getPages = ({ steps }: VisitSteps, since: Date): AnalyticsJourneyStep[] =>
   steps.filter(({ type, at }) => type === 'page' && at >= since);
 
 /**
- * Leaves out the pages of visits seen in other languages.
+ * Leaves out the pages of visits seen in other languages or on other domains.
  *
  * @param visits - The visits.
- * @param locales - Languages to keep.
+ * @param condition - Languages and domains to keep, all by default.
  */
-export const keepLocales = async function* (
+export const keepMatchingSteps = async function* (
   visits: AsyncIterable<VisitSteps>,
-  locales: string[]
+  { locale, domain }: Pick<VisitorCondition, 'locale' | 'domain'>
 ): AsyncGenerator<VisitSteps> {
   for await (const { steps } of visits) {
     yield {
-      steps: steps.filter(({ locale = '' }) => locales.includes(locale)),
+      steps: steps.filter(
+        (step) =>
+          (!locale || locale.$in.includes(step.locale ?? '')) &&
+          (!domain || domain.$in.includes(step.domain ?? ''))
+      ),
     };
   }
 };
@@ -55,7 +59,7 @@ export const keepLocales = async function* (
 /**
  * Reads the visits of a window, latest first. The daily counters know nothing
  * of the visitors: a report filtered by identity or attribute reads these. Only
- * the pages in the languages of the scope are given.
+ * the pages in the languages and on the domains of the scope are given.
  *
  * @param scope - The project, and the visitors.
  * @param since - Start of the window.
@@ -76,7 +80,9 @@ export const readVisits = (
     .lean<VisitSteps[]>()
     .cursor({ batchSize: 1_000 }) as unknown as AsyncIterable<VisitSteps>;
 
-  return scope.locale ? keepLocales(visits, scope.locale.$in) : visits;
+  return scope.locale || scope.domain
+    ? keepMatchingSteps(visits, scope)
+    : visits;
 };
 
 /**
