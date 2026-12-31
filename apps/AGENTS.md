@@ -24,6 +24,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 | Deletion button                    | `LongPressButton`, held until its red gradient is full                                              |
 
 - Dialogs: never redraw the title, close button, Cancel button, border or scroll of a `Modal`. Escape cancels and Enter submits; set `isSubmittedOnEnter={false}` when the dialog can open while the user types.
+- Buttons of an `EmptyState` always show their label: never `isExpanding` there.
 - Corners are squircles. `Container`, `Button` and `Input` already draw them: never frame a table or a card with a plain `rounded-*`.
 - Apps read the design system from its `dist`: check that it was rebuilt before you conclude that a change has no effect.
 - `MarkdownEditor` has no node for tables or custom components and drops them. Convert them first (`apps/website/src/components/MarkdownLandingPage/editor/richSource.ts`).

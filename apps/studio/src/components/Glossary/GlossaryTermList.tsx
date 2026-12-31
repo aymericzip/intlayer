@@ -164,17 +164,19 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
     getRowId: ({ id, term }) => id ?? `configuration-${term}`,
   });
 
-  const addButton = canWrite && (
-    <Button
-      Icon={Plus}
-      isExpanding
-      color="text"
-      label={content.addTerm.value}
-      onClick={() => openForm()}
-    >
-      {content.addTerm}
-    </Button>
-  );
+  /** Expands on hover in the toolbar, always shows its label when empty. */
+  const renderAddButton = (isExpanding: boolean) =>
+    canWrite && (
+      <Button
+        Icon={Plus}
+        isExpanding={isExpanding}
+        color="text"
+        label={content.addTerm.value}
+        onClick={() => openForm()}
+      >
+        {content.addTerm}
+      </Button>
+    );
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6 text-sm text-text/80">
@@ -184,7 +186,7 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
           title={content.emptyState.title}
           description={content.emptyState.description}
         >
-          {addButton}
+          {renderAddButton(false)}
         </EmptyState>
       ) : (
         <>
@@ -201,7 +203,7 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
-            {addButton}
+            {renderAddButton(true)}
           </div>
           <DictionaryTable
             tableId="glossary"
@@ -222,7 +224,7 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
         onClose={() => setIsFormOpen(false)}
         title={editedTerm ? content.editTerm : content.addTerm}
         padding="md"
-        size="md"
+        size="xl"
       >
         {isFormOpen && (
           <GlossaryTermForm
