@@ -89,6 +89,7 @@ The Intlayer tab has these sections:
 | **Projects**             | The Intlayer projects of a monorepo, shown while no project is open. Click one to open it                            |
 | **Actions**              | Your Studio account and the Intlayer commands                                                                        |
 | **Active File**          | The dictionaries of the open file and the text of each field. Click a field to open it                               |
+| **Recently Edited**      | The dictionaries whose content files changed last, with the time of the change                                       |
 | **Missing Translations** | The incomplete dictionaries and the locales they lack. Red when the locale is in `requiredLocales`, yellow otherwise |
 | **All Dictionaries**     | Every dictionary of the project. Hover a row to preview it, right-click it to pull or push it                        |
 | **Not Extracted**        | The components with hard-coded texts                                                                                 |

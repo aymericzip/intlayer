@@ -40,6 +40,7 @@ import { openField } from './openField';
 import { ProjectListProvider } from './projectListProvider';
 import { pullDictionary } from './pullDictionary';
 import { pushDictionary } from './pushDictionary';
+import { findRecentlyEdited, formatEditedAt } from './recentlyEdited';
 import { searchDictionaries } from './searchDictionaries';
 import { getStudioAccount, manageStudioAccount } from './studioAccount';
 import { EXPLORER_VIEWS, withExplorerProgress } from './withExplorerProgress';
@@ -61,10 +62,10 @@ const PROJECTS_LISTED_CONTEXT = 'intlayer.projectsListed';
 
 /**
  * The views of the Intlayer tab: projects at the root of a monorepo, actions,
- * active file, missing translations (counted in the section title), all
- * dictionaries with their search, components not extracted yet, and unused
- * content. The active content file is selected in the tree — right away when
- * the tree is visible, else once it becomes visible.
+ * active file, dictionaries edited last, missing translations (counted in the
+ * section title), all dictionaries with their search, components not extracted
+ * yet, and unused content. The active content file is selected in the tree —
+ * right away when the tree is visible, else once it becomes visible.
  */
 export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   const treeDataProvider = new DictionaryTreeDataProvider();
@@ -97,6 +98,32 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   const refreshAccount = (): void => actionsProvider.refresh();
   // Written by `intlayer login`, which runs in a terminal
   const sessionWatcher = workspace.createFileSystemWatcher(SESSION_FILE_GLOB);
+
+  /** Last change of the listed dictionaries, by path of their built file. */
+  const editionDates = new Map<string, number>();
+  const recentlyEditedProvider = new DictionaryListProvider(treeDataProvider, {
+    listNodes: async () => {
+      const recentDictionaries = await findRecentlyEdited(
+        await listDictionaries()
+      );
+
+      editionDates.clear();
+      for (const { node, editedAt } of recentDictionaries) {
+        editionDates.set(node.jsonPath, editedAt);
+      }
+
+      return recentDictionaries.map(({ node }) => node);
+    },
+    getDescription: ({ jsonPath }) => {
+      const editedAt = editionDates.get(jsonPath);
+
+      return editedAt === undefined ? '' : formatEditedAt(editedAt);
+    },
+  });
+  const recentlyEditedView = window.createTreeView(
+    EXPLORER_VIEWS.recentlyEdited,
+    { treeDataProvider: recentlyEditedProvider }
+  );
 
   const missingTranslationsProvider = new DictionaryListProvider(
     treeDataProvider,
@@ -205,6 +232,7 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
         : undefined;
 
     actionsProvider.refresh();
+    recentlyEditedProvider.refresh();
     missingTranslationsProvider.refresh();
     activeFileProvider.refresh();
     unusedContentProvider.refresh();
@@ -281,6 +309,11 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
       refreshAccount();
     }),
     treeView,
+    recentlyEditedView,
+    // The elapsed times are outdated once the view is shown again
+    recentlyEditedView.onDidChangeVisibility(({ visible }) => {
+      if (visible) recentlyEditedProvider.refresh();
+    }),
     missingTranslationsView,
     activeFileView,
     unusedContentView,
@@ -332,6 +365,7 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
     window.onDidChangeActiveTextEditor(scheduleFollow),
     workspace.onDidSaveTextDocument(() => {
       activeFileProvider.refresh();
+      recentlyEditedProvider.refresh();
       unusedContentProvider.refresh();
       notExtractedProvider.refresh();
     }),

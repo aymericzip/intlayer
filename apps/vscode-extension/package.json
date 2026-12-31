@@ -509,7 +509,7 @@
         },
         {
           "command": "intlayer.refreshDictionaries",
-          "when": "view =~ /^intlayer\\.(projects|missingTranslations|dictionaries|notExtracted|unusedContent)$/",
+          "when": "view =~ /^intlayer\\.(projects|recentlyEdited|missingTranslations|dictionaries|notExtracted|unusedContent)$/",
           "group": "navigation@3"
         },
         {
@@ -641,6 +641,12 @@
           "name": "Active File",
           "visibility": "visible",
           "initialSize": 3
+        },
+        {
+          "id": "intlayer.recentlyEdited",
+          "name": "Recently Edited",
+          "visibility": "collapsed",
+          "initialSize": 2
         },
         {
           "id": "intlayer.missingTranslations",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-29
+updatedAt: 2026-12-31
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localized content and manage your dictionaries efficiently.
@@ -17,6 +17,9 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-31
+    changes: "Add the Recently Edited section to the Intlayer tab"
   - version: 10.0.0
     date: 2026-12-25
     changes: "Add the compatible i18n libraries and the rename command"
@@ -154,6 +157,7 @@ Use the side tab to browse and manage dictionaries:
 - **Projects** lists the Intlayer projects of a monorepo. It shows while the open file belongs to no project, for example at the root. Click a project to open its configuration: the other sections then follow it.
 - **Actions** starts with your Studio account: click it to log in, open Studio or log out. Below, it runs every Intlayer command: content (Fill, Review, Test, Build, Extract), Studio (Pull, Push), tools, and setup (AI provider, MCP server, agent skills, language server, lint rules, CI…).
 - **Active File** lists the dictionaries used or declared by the open file, with the text of each field. Click a field to open its declaration. When the file holds hard-coded texts, extract them from there.
+- **Recently Edited** lists the 20 dictionaries whose content files changed last, with the time of the change. Changes made outside of VS Code count too.
 - **Missing Translations** lists the incomplete dictionaries and the locales they lack. A missing locale is a warning, or an error when it is one of your `requiredLocales`.
 - **All Dictionaries** lists every dictionary with its state. Hover a row to preview its translations, and click it to open the content file. The content file open in the editor is selected.
 - **Not Extracted** lists the components whose texts are still hard-coded. Unfold it to scan the project, then extract a component from its row.

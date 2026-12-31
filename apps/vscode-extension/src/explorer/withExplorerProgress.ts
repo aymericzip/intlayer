@@ -5,6 +5,7 @@ export const EXPLORER_VIEWS = {
   projects: 'intlayer.projects',
   actions: 'intlayer.actions',
   activeFile: 'intlayer.activeFile',
+  recentlyEdited: 'intlayer.recentlyEdited',
   missingTranslations: 'intlayer.missingTranslations',
   dictionaries: 'intlayer.dictionaries',
   notExtracted: 'intlayer.notExtracted',
