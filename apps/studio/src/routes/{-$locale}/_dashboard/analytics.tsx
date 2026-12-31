@@ -115,7 +115,8 @@ function AnalyticsPage() {
           INSIGHTS_PAGE_CLASS_NAME,
           'shrink-0 grow px-4 pt-4 pb-10 md:px-10',
           // Its search bar starts where the one of the other lists does
-          sectionId === 'funnels' && 'max-w-none'
+          sectionId === 'funnels' && 'max-w-none',
+          sectionId === 'danger-zone' && 'pt-10'
         )}
       >
         {sectionId === 'audience' && <DashboardAudience />}
