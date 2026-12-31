@@ -8,7 +8,7 @@ import {
 } from '@intlayer/design-system/api';
 import { FlaskConical } from '@intlayer/design-system/icons';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
-import { InsightsSection, Stat } from '@intlayer/design-system/studio';
+import { Stat } from '@intlayer/design-system/studio';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -21,6 +21,8 @@ import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
+import { AnalyticsToolbar } from '../AnalyticsToolbar';
+import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import {
   buildGoalExperiments,
   buildTrackedGoals,
@@ -164,20 +166,16 @@ const GoalPanel: FC<GoalPanelProps> = ({
   );
 };
 
-type TrackedGoalsProps = {
-  /** Visitors to keep, everyone but the team by default. */
-  visitors?: VisitorFilter;
-};
-
 /**
  * Signals section of the Analytics page: a graph for each goal the app sends
  * with `track()`, most frequent first.
  */
-export const TrackedGoals: FC<TrackedGoalsProps> = ({ visitors }) => {
+export const TrackedGoals: FC = () => {
   const content = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
   const filterContent = useIntlayer('visitor-filter');
   const [range, setRange] = useState<TrackedGoalRange>(30);
+  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
   const { data, isLoading } = useGetAnalyticsReport(
     getTrackedGoalsRequest(range, visitors)
   );
@@ -215,20 +213,24 @@ export const TrackedGoals: FC<TrackedGoalsProps> = ({ visitors }) => {
     }));
 
   return (
-    <InsightsSection
-      title={content.title}
-      description={content.description}
-      actions={
-        <SwitchSelector
-          choices={rangeChoices}
-          value={range}
-          onChange={setRange}
-          shape="squircle"
-          size="sm"
-        />
-      }
-      className="flex-1 gap-8"
+    <section
+      aria-label={content.title.value}
+      className="flex min-w-0 flex-1 flex-col gap-10"
     >
+      <AnalyticsToolbar
+        actions={
+          <SwitchSelector
+            choices={rangeChoices}
+            value={range}
+            onChange={setRange}
+            shape="squircle"
+            size="sm"
+          />
+        }
+      >
+        <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
+      </AnalyticsToolbar>
+
       {isLoading && <Skeleton className="h-40 w-full" />}
 
       {!isLoading && goals.length === 0 && visitors && (
@@ -259,6 +261,6 @@ export const TrackedGoals: FC<TrackedGoalsProps> = ({ visitors }) => {
           ))}
         </ul>
       )}
-    </InsightsSection>
+    </section>
   );
 };

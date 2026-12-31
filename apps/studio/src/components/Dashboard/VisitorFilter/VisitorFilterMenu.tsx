@@ -1,66 +1,123 @@
 import {
-  TEAM_PROFILE,
   type VisitorAttributes,
   type VisitorFilter,
   type VisitorIdentityFilter,
+  type VisitorTeamFilter,
 } from '@intlayer/backend-contract/analytics';
-import { useGetVisitorAttributes } from '@intlayer/design-system/api';
-import type { FC } from 'react';
-import { useIntlayer } from 'react-intlayer';
 import {
-  type FilterChoice,
-  FilterChoiceList,
-} from '#components/Filters/FilterChoiceList';
+  useGetVisitorAttributes,
+  useSession,
+} from '@intlayer/design-system/api';
+import { Select } from '@intlayer/design-system/select';
+import { getLocaleName } from 'intlayer';
+import type { FC } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import { FilterChoiceList } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { AttributeName } from './AttributeName';
 import {
   countVisitorFilters,
   getAttributeValues,
+  selectIdentity,
+  selectTeam,
   toggleAttributeValue,
-  toggleIdentity,
+  toggleLocale,
 } from './visitorFilterUtils';
+
+/** Choice of the select that applies no filter: an item cannot be empty. */
+const DEFAULT_CHOICE = 'default';
 
 /** Choice of the users without the attribute. A value is never empty. */
 const NOT_SET_CHOICE = '';
 
-type VisitorFilterMenuProps = {
+type VisitorFilterProps = {
   /** Visitors to keep, `undefined` for everyone but the team. */
   filter: VisitorFilter | undefined;
   onFilterChange: (filter: VisitorFilter | undefined) => void;
 };
 
 /**
- * Filters the Analytics page by identity, and by any attribute the app gives
- * to `identify()`: the sections follow the data of the project.
+ * Sections filtering the visitors by language, by identity, by team, and by any attribute
+ * the app gives to `identify()`: they follow the data of the project.
  */
-export const VisitorFilterMenu: FC<VisitorFilterMenuProps> = ({
+export const VisitorFilterSections: FC<VisitorFilterProps> = ({
   filter,
   onFilterChange,
 }) => {
   const content = useIntlayer('visitor-filter');
   const { data } = useGetVisitorAttributes();
+  const { session } = useSession();
+  const { locale: displayLocale } = useLocale();
+  const locales =
+    session?.project?.configuration?.internationalization?.locales ?? [];
   const attributes: VisitorAttributes = data?.data ?? [];
-  const identityChoices: FilterChoice<VisitorIdentityFilter>[] = [
-    { value: 'signedIn', label: content.signedInUsers },
-    { value: 'anonymous', label: content.anonymous },
-    { value: TEAM_PROFILE, label: content.team },
-  ];
-
   return (
-    <FilterMenu
-      appliedCount={countVisitorFilters(filter)}
-      onClear={() => onFilterChange(undefined)}
-    >
+    <>
+      {locales.length > 1 && (
+        <FilterSection title={content.language}>
+          <FilterChoiceList
+            name="visitor-language"
+            choices={locales.map((locale) => ({
+              value: String(locale),
+              label: getLocaleName(locale, displayLocale),
+            }))}
+            selected={filter?.locales ?? []}
+            onToggle={(locale) => onFilterChange(toggleLocale(filter, locale))}
+          />
+        </FilterSection>
+      )}
       <FilterSection title={content.identity}>
-        <FilterChoiceList
-          name="visitor-identity"
-          choices={identityChoices}
-          selected={filter?.identity ? [filter.identity] : []}
-          onToggle={(identity) =>
-            onFilterChange(toggleIdentity(filter, identity))
+        <Select
+          value={filter?.identity ?? DEFAULT_CHOICE}
+          onValueChange={(value) =>
+            onFilterChange(
+              selectIdentity(
+                filter,
+                value === DEFAULT_CHOICE
+                  ? undefined
+                  : (value as VisitorIdentityFilter)
+              )
+            )
           }
-        />
+        >
+          <Select.Trigger aria-label={content.identity.value}>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value={DEFAULT_CHOICE}>
+              {content.allVisitors}
+            </Select.Item>
+            <Select.Item value="signedIn">{content.signedInUsers}</Select.Item>
+            <Select.Item value="anonymous">{content.anonymous}</Select.Item>
+          </Select.Content>
+        </Select>
+      </FilterSection>
+      <FilterSection title={content.team}>
+        <Select
+          value={filter?.team ?? DEFAULT_CHOICE}
+          onValueChange={(value) =>
+            onFilterChange(
+              selectTeam(
+                filter,
+                value === DEFAULT_CHOICE
+                  ? undefined
+                  : (value as VisitorTeamFilter)
+              )
+            )
+          }
+        >
+          <Select.Trigger aria-label={content.team.value}>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value={DEFAULT_CHOICE}>
+              {content.teamExcluded}
+            </Select.Item>
+            <Select.Item value="included">{content.teamIncluded}</Select.Item>
+            <Select.Item value="only">{content.teamOnly}</Select.Item>
+          </Select.Content>
+        </Select>
       </FilterSection>
       {attributes.map(({ name, rows }) => (
         <FilterSection key={name} title={<AttributeName name={name} />}>
@@ -82,6 +139,19 @@ export const VisitorFilterMenu: FC<VisitorFilterMenuProps> = ({
           />
         </FilterSection>
       ))}
-    </FilterMenu>
+    </>
   );
 };
+
+/** Filter button of an Analytics view, for its visitors only. */
+export const VisitorFilterMenu: FC<VisitorFilterProps> = ({
+  filter,
+  onFilterChange,
+}) => (
+  <FilterMenu
+    appliedCount={countVisitorFilters(filter)}
+    onClear={() => onFilterChange(undefined)}
+  >
+    <VisitorFilterSections filter={filter} onFilterChange={onFilterChange} />
+  </FilterMenu>
+);

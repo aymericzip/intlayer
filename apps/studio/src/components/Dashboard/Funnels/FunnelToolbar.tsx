@@ -1,9 +1,12 @@
-import type { FunnelAPI } from '@intlayer/backend-contract/analytics';
+import type {
+  FunnelAPI,
+  VisitorFilter,
+} from '@intlayer/backend-contract/analytics';
 import { Button } from '@intlayer/design-system/button';
 import { Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
   FilterChoiceList,
@@ -13,6 +16,9 @@ import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import type { ViewMode } from '#hooks/useViewMode';
+import { AnalyticsToolbar } from '../AnalyticsToolbar';
+import { VisitorFilterSections } from '../VisitorFilter/VisitorFilterMenu';
+import { countVisitorFilters } from '../VisitorFilter/visitorFilterUtils';
 import {
   countFunnelFilters,
   EMPTY_FUNNEL_FILTERS,
@@ -27,6 +33,10 @@ type FunnelToolbarProps = {
   onSearchChange: (search: string) => void;
   filters: FunnelFilters;
   onFiltersChange: (filters: FunnelFilters) => void;
+  /** Visits counted by the reports, everyone but the team by default. */
+  visitors: VisitorFilter | undefined;
+  onVisitorsChange: (visitors: VisitorFilter | undefined) => void;
+  rangeSelector: ReactNode;
   viewMode: ViewMode;
   onViewModeChange: (viewMode: ViewMode) => void;
   /** Whether a new funnel is already open. */
@@ -34,19 +44,26 @@ type FunnelToolbarProps = {
   onCreate: () => void;
 };
 
-/** Search, filters, view and creation, laid out like the toolbar of the tables. */
+/**
+ * Search, filters, range, view and creation. Without a saved funnel, only the
+ * visitors and the range remain.
+ */
 export const FunnelToolbar: FC<FunnelToolbarProps> = ({
   funnels,
   search,
   onSearchChange,
   filters,
   onFiltersChange,
+  visitors,
+  onVisitorsChange,
+  rangeSelector,
   viewMode,
   onViewModeChange,
   isCreating,
   onCreate,
 }) => {
   const content = useIntlayer('analytics-funnels');
+  const hasFunnels = funnels.length > 0;
 
   const renderFilter = (key: keyof FunnelFilters, values: string[]) => (
     <FilterChoiceList
@@ -71,8 +88,31 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
   );
 
   return (
-    <div className="flex items-center justify-between gap-4 max-lg:flex-wrap max-lg:gap-y-3">
-      <div className="flex flex-1 items-center gap-4 max-lg:contents">
+    <AnalyticsToolbar
+      actions={
+        <>
+          {rangeSelector}
+          {hasFunnels && (
+            <>
+              <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
+              <PopoverHint hint={content.createFunnel.value} xAlign="end">
+                <Button
+                  Icon={Plus}
+                  isExpanding
+                  color="text"
+                  label={content.createFunnel.value}
+                  disabled={isCreating}
+                  onClick={onCreate}
+                >
+                  {content.create}
+                </Button>
+              </PopoverHint>
+            </>
+          )}
+        </>
+      }
+    >
+      {hasFunnels && (
         <div className="w-full max-w-md max-lg:max-w-none">
           <SearchInput
             name="funnels"
@@ -82,35 +122,31 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
             onChange={(event) => onSearchChange(event.target.value)}
           />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <FilterMenu
-            appliedCount={countFunnelFilters(filters)}
-            onClear={() => onFiltersChange(EMPTY_FUNNEL_FILTERS)}
-          >
+      )}
+      <FilterMenu
+        appliedCount={
+          countFunnelFilters(filters) + countVisitorFilters(visitors)
+        }
+        onClear={() => {
+          onFiltersChange(EMPTY_FUNNEL_FILTERS);
+          onVisitorsChange(undefined);
+        }}
+      >
+        {hasFunnels && (
+          <>
             <FilterSection title={content.signalsGroup}>
               {renderFilter('signals', getUsedTargets(funnels, 'goal'))}
             </FilterSection>
             <FilterSection title={content.pagesGroup}>
               {renderFilter('pages', getUsedTargets(funnels, 'page'))}
             </FilterSection>
-          </FilterMenu>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 max-lg:ms-auto">
-        <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
-        <PopoverHint hint={content.createFunnel.value} xAlign="end">
-          <Button
-            Icon={Plus}
-            isExpanding
-            color="text"
-            label={content.createFunnel.value}
-            disabled={isCreating}
-            onClick={onCreate}
-          >
-            {content.create}
-          </Button>
-        </PopoverHint>
-      </div>
-    </div>
+          </>
+        )}
+        <VisitorFilterSections
+          filter={visitors}
+          onFilterChange={onVisitorsChange}
+        />
+      </FilterMenu>
+    </AnalyticsToolbar>
   );
 };

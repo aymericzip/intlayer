@@ -5,6 +5,7 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { Accordion } from '@intlayer/design-system/accordion';
 import { Button } from '@intlayer/design-system/button';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { TriangleAlert } from '@intlayer/design-system/icons';
 import {
   DATA_TABLE_CLASS_NAMES,
@@ -21,7 +22,7 @@ import {
   UNKNOWN_COUNTRY_CODE,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { type FC, type ReactNode, useState } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
 import { AttributeName } from '../VisitorFilter/AttributeName';
@@ -36,6 +37,8 @@ const PERCENT_FORMAT = {
 const MAX_LISTED_ROWS = 25;
 
 type FunnelBreakdownProps = {
+  /** Funnel whose compared dimension is remembered. */
+  funnelId: string;
   report: FunnelReport;
   segment: FunnelSegment | undefined;
   onSegmentChange: (segment: FunnelSegment | undefined) => void;
@@ -75,6 +78,7 @@ type ComparedDimension = Pick<FunnelSegment, 'dimension' | 'name'>;
 
 /** Conversion by language, country or attribute of the users, folded. */
 export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
+  funnelId,
   report,
   segment,
   onSegmentChange,
@@ -82,7 +86,10 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
 }) => {
   const content = useIntlayer('analytics-funnels');
   const formatNumber = useNumber();
-  const [selected, setSelected] = useState('locale');
+  const [selected, setSelected] = usePersistedStore<string>(
+    `intlayer:funnels:breakdown:${funnelId}`,
+    'locale'
+  );
   const breakdowns = [
     {
       value: 'locale',

@@ -1,6 +1,6 @@
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
 import { AnalyticsJourneyModel } from '@schemas/analyticsFunnel.schema';
-import type { VisitorCondition } from '@utils/visitorFilter';
+import { toVisitCondition, type VisitorCondition } from '@utils/visitorFilter';
 import type { Types } from 'mongoose';
 import type { AnalyticsJourneyStep } from '@/types/analytics.types';
 
@@ -36,8 +36,26 @@ const getPages = ({ steps }: VisitSteps, since: Date): AnalyticsJourneyStep[] =>
   steps.filter(({ type, at }) => type === 'page' && at >= since);
 
 /**
+ * Leaves out the pages of visits seen in other languages.
+ *
+ * @param visits - The visits.
+ * @param locales - Languages to keep.
+ */
+export const keepLocales = async function* (
+  visits: AsyncIterable<VisitSteps>,
+  locales: string[]
+): AsyncGenerator<VisitSteps> {
+  for await (const { steps } of visits) {
+    yield {
+      steps: steps.filter(({ locale = '' }) => locales.includes(locale)),
+    };
+  }
+};
+
+/**
  * Reads the visits of a window, latest first. The daily counters know nothing
- * of the visitors: a report filtered by identity or attribute reads these.
+ * of the visitors: a report filtered by identity or attribute reads these. Only
+ * the pages in the languages of the scope are given.
  *
  * @param scope - The project, and the visitors.
  * @param since - Start of the window.
@@ -45,10 +63,10 @@ const getPages = ({ steps }: VisitSteps, since: Date): AnalyticsJourneyStep[] =>
 export const readVisits = (
   scope: { projectId: Types.ObjectId } & VisitorCondition,
   since: Date
-): AsyncIterable<VisitSteps> =>
-  AnalyticsJourneyModel.find(
+): AsyncIterable<VisitSteps> => {
+  const visits = AnalyticsJourneyModel.find(
     {
-      ...scope,
+      ...toVisitCondition(scope),
       startedAt: { $gte: new Date(since.getTime() - LONGEST_VISIT_MS) },
     },
     { _id: 0, steps: 1 }
@@ -57,6 +75,9 @@ export const readVisits = (
     .limit(MAX_VISITS_PER_REPORT)
     .lean<VisitSteps[]>()
     .cursor({ batchSize: 1_000 }) as unknown as AsyncIterable<VisitSteps>;
+
+  return scope.locale ? keepLocales(visits, scope.locale.$in) : visits;
+};
 
 /**
  * Counts the page views of visits, by date, locale and page.

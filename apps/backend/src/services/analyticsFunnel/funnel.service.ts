@@ -12,7 +12,7 @@ import {
   AnalyticsJourneyModel,
 } from '@schemas/analyticsFunnel.schema';
 import { GenericError } from '@utils/errors';
-import { getVisitorCondition } from '@utils/visitorFilter';
+import { getVisitorCondition, toVisitCondition } from '@utils/visitorFilter';
 import type { Types } from 'mongoose';
 import type { AnalyticsFunnelDocument } from '@/types/analytics.types';
 import { createFunnelAccumulator, type FunnelVisit } from './funnelReport';
@@ -248,7 +248,11 @@ export const runFunnelReport = async (
   { steps, range, segment, visitors }: FunnelReportRequest,
   locales: string[]
 ): Promise<FunnelReport> => {
-  const accumulator = createFunnelAccumulator(steps, { locales, segment });
+  const accumulator = createFunnelAccumulator(steps, {
+    locales,
+    entryLocales: visitors?.locales,
+    segment,
+  });
   const firstVisitQuery = AnalyticsJourneyModel.findOne(
     { projectId },
     { startedAt: 1 }
@@ -259,7 +263,7 @@ export const runFunnelReport = async (
   const visits = AnalyticsJourneyModel.find(
     {
       projectId,
-      ...getVisitorCondition(visitors),
+      ...toVisitCondition(getVisitorCondition(visitors)),
       startedAt: { $gte: getRangeStart(range, new Date()) },
     },
     { _id: 0, country: 1, session: 1, steps: 1 }

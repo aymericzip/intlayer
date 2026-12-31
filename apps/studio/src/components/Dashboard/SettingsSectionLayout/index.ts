@@ -16,3 +16,4 @@ export {
   type SettingsScope,
 } from './settingsSections';
 export { useHashSection } from './useHashSection';
+export { usePersistedHashSection } from './usePersistedHashSection';

@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 import {
   countVisitorFilters,
+  selectIdentity,
+  selectTeam,
   toggleAttributeValue,
-  toggleIdentity,
+  toggleLocale,
 } from './visitorFilterUtils';
 
 describe('visitor filter', () => {
-  it('selects one identity at a time', () => {
-    const signedIn = toggleIdentity(undefined, 'signedIn');
+  it('selects an identity and the team apart', () => {
+    let filter = selectIdentity(undefined, 'signedIn');
+    filter = selectTeam(filter, 'included');
 
-    expect(signedIn).toEqual({ identity: 'signedIn' });
-    expect(toggleIdentity(signedIn, 'team')).toEqual({ identity: 'team' });
-    expect(toggleIdentity(signedIn, 'signedIn')).toBeUndefined();
+    expect(filter).toEqual({ identity: 'signedIn', team: 'included' });
+    expect(countVisitorFilters(filter)).toBe(2);
+
+    filter = selectIdentity(filter, undefined);
+    expect(filter).toEqual({ team: 'included' });
+    expect(selectTeam(filter, undefined)).toBeUndefined();
   });
 
   it('adds and removes the values of any attribute', () => {
@@ -32,9 +38,22 @@ describe('visitor filter', () => {
     expect(toggleAttributeValue(filter, 'plan', 'free')).toBeUndefined();
   });
 
+  it('keeps the languages when the other filters change', () => {
+    let filter = toggleLocale(undefined, 'fr');
+    filter = toggleLocale(filter, 'en-GB');
+    filter = toggleAttributeValue(filter, 'plan', 'pro');
+    filter = selectIdentity(filter, 'anonymous');
+
+    expect(filter).toEqual({ identity: 'anonymous', locales: ['fr', 'en-GB'] });
+    expect(countVisitorFilters(filter)).toBe(3);
+
+    filter = toggleLocale(selectIdentity(filter, undefined), 'fr');
+    expect(toggleLocale(filter, 'en-GB')).toBeUndefined();
+  });
+
   it('never combines anonymous visitors with attributes', () => {
     const filter = toggleAttributeValue(undefined, 'plan', 'pro');
-    const anonymous = toggleIdentity(filter, 'anonymous');
+    const anonymous = selectIdentity(filter, 'anonymous');
 
     expect(anonymous).toEqual({ identity: 'anonymous' });
     expect(toggleAttributeValue(anonymous, 'plan', 'pro')).toEqual(filter!);

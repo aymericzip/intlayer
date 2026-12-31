@@ -21,6 +21,9 @@ export const SESSION_ATTRIBUTE_NAME = /^\p{L}[\p{L}\p{N}_-]*$/u;
 /** Most values of one attribute a filter can select. */
 export const VISITOR_FILTER_MAX_VALUES = 50;
 
+/** Longest locale code a filter can select. */
+const LOCALE_MAX_LENGTH = 35;
+
 /** Longest serialized filter, sent in a query string. */
 export const VISITOR_FILTER_MAX_LENGTH = 8 * 1024;
 
@@ -43,10 +46,18 @@ export const attributeFilterSchema = z.object({
 /** Visitors a report covers: everyone but the team, by default. */
 export const visitorFilterSchema = z.object({
   /** Signed-in users are those given to `identify()`. */
-  identity: z.optional(z.enum(['signedIn', 'anonymous', TEAM_PROFILE])),
+  identity: z.optional(z.enum(['signedIn', 'anonymous'])),
+  /** Members of the project, left out by default. */
+  team: z.optional(z.enum(['included', 'only'])),
   /** Attributes of the signed-in users, who match all of them. */
   attributes: z.optional(
     z.array(attributeFilterSchema).check(z.maxLength(SESSION_MAX_ATTRIBUTES))
+  ),
+  /** Languages the pages were seen in, any of them. */
+  locales: z.optional(
+    z
+      .array(z.string().check(z.minLength(1), z.maxLength(LOCALE_MAX_LENGTH)))
+      .check(z.maxLength(VISITOR_FILTER_MAX_VALUES))
   ),
 });
 
@@ -54,10 +65,11 @@ export type AnalyticsProfile = typeof TEAM_PROFILE;
 export type AttributeFilter = z.output<typeof attributeFilterSchema>;
 export type VisitorFilter = z.output<typeof visitorFilterSchema>;
 export type VisitorIdentityFilter = NonNullable<VisitorFilter['identity']>;
+export type VisitorTeamFilter = NonNullable<VisitorFilter['team']>;
 
 /**
  * Whether a filter needs the visits themselves, kept 91 days, rather than the
- * daily counters, which only tell the team apart.
+ * daily counters, which only tell the team and the languages apart.
  *
  * @param filter - Filter of the visitors.
  */

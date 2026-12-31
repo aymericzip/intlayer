@@ -39,6 +39,7 @@ import { getFirstDataDay } from '@services/analytics.service';
 import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import {
   getVisitorCondition,
+  toVisitCondition,
   type VisitorCondition,
 } from '@utils/visitorFilter';
 import type { Model, PipelineStage, Types } from 'mongoose';
@@ -479,7 +480,7 @@ const buildDimensionExpression = (
 const getDefaultProfileFilter = (
   dimensions: readonly string[],
   dimensionFilters: readonly { dimension: string }[]
-): Partial<VisitorCondition> =>
+): VisitorCondition =>
   dimensions.includes('profile') ||
   dimensionFilters.some(({ dimension }) => dimension === 'profile')
     ? {}
@@ -506,15 +507,20 @@ export const buildSourcePipeline = (
   dateRange: ResolvedDateRange,
   visitors?: VisitorFilter
 ): PipelineStage[] => {
-  const visitorMatch = {
+  const visitorMatch: {
+    projectId: Types.ObjectId;
+  } & VisitorCondition = {
     projectId,
     ...(visitors
       ? getVisitorCondition(visitors)
       : getDefaultProfileFilter(dimensions, dimensionFilters)),
   };
   const match: Record<string, unknown> = {
-    // The visits are matched before they are turned into counters
-    ...(!source.toCounters && visitorMatch),
+    // The visits are matched before they are turned into counters, then the
+    // pages and goals they had in other languages are left out
+    ...(source.toCounters
+      ? visitorMatch.locale && { locale: visitorMatch.locale }
+      : visitorMatch),
     day: { $gte: dateRange.startDate, $lte: dateRange.endDate },
     ...source.baseMatch,
   };
@@ -569,7 +575,10 @@ export const buildSourcePipeline = (
 
   return [
     ...(source.toCounters
-      ? [{ $match: visitorMatch }, ...source.toCounters(dateRange)]
+      ? [
+          { $match: toVisitCondition(visitorMatch) },
+          ...source.toCounters(dateRange),
+        ]
       : []),
     { $match: match },
     { $group: { _id: dimensionKeys, ...accumulators } },
@@ -772,13 +781,16 @@ export const runReport = async (
   const reportSources = isVisitFilter(input.visitors)
     ? VISIT_REPORT_SOURCES
     : REPORT_SOURCES;
-  const missingSources = [...metricsBySource].filter(
-    ([sourceName]) => !reportSources[sourceName]
-  );
+  const isLocaleFiltered = Boolean(input.visitors?.locales?.length);
+  const missingSources = [...metricsBySource].filter(([sourceName]) => {
+    const source = reportSources[sourceName];
+
+    return !source || (isLocaleFiltered && !source.fields.locale);
+  });
 
   if (missingSources.length > 0) {
     throw new AnalyticsReportError([
-      `Metrics "${missingSources.flatMap(([, metrics]) => metrics).join('", "')}" cannot be filtered by identity or attribute.`,
+      `Metrics "${missingSources.flatMap(([, metrics]) => metrics).join('", "')}" cannot be filtered by these visitors.`,
     ]);
   }
 

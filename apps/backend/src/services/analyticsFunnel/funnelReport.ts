@@ -124,15 +124,21 @@ const toBreakdownRows = (
  * whole window never sits in memory.
  *
  * @param steps - Steps of the funnel.
- * @param options - Locales of the project, and the language, country or attribute the
- *   steps are limited to. The breakdowns always cover every visit.
+ * @param options - Locales of the project; languages of the first step to keep
+ *   visits from, all by default; and the language, country or attribute the steps
+ *   are limited to, while the breakdowns cover every visit kept.
  */
 export const createFunnelAccumulator = (
   steps: FunnelStep[],
   {
     locales = [],
+    entryLocales = [],
     segment,
-  }: { locales?: string[]; segment?: FunnelSegment } = {}
+  }: {
+    locales?: string[];
+    entryLocales?: string[];
+    segment?: FunnelSegment;
+  } = {}
 ) => {
   // `/fr/pricing` typed in a step means the page in every language
   const normalizedSteps = steps.map((step) => ({
@@ -176,6 +182,8 @@ export const createFunnelAccumulator = (
     if (!entry) return;
 
     const locale = entry.locale ?? '';
+
+    if (entryLocales.length > 0 && !entryLocales.includes(locale)) return;
 
     countInBreakdown(byLocale, locale, positions.length);
     countInBreakdown(byCountry, country, positions.length);

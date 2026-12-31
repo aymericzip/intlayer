@@ -14,7 +14,10 @@ import {
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
-import { recordJourney } from '@services/analyticsFunnel/journey.service';
+import {
+  normalizePagePath,
+  recordJourney,
+} from '@services/analyticsFunnel/journey.service';
 import {
   countVisitNavigations,
   countVisitViews,
@@ -889,7 +892,7 @@ export const getVisitorAttributes = async (
     { day: { $gte: dayOffset(89) } }
   );
 
-/** Whether the counters, which only tell the team apart, can answer. */
+/** Whether the counters, which only tell the team and languages apart, can answer. */
 const isAnsweredByCounters = (scope: AnalyticsScope): boolean =>
   scope.isSignedIn === undefined;
 
@@ -1866,7 +1869,10 @@ export const getPageFlow = async (
   const dayCount = Math.ceil(RANGE_DEFINITIONS[range].hours / 24);
   const startDay = dayOffset(Math.max(0, dayCount - 1));
 
-  if (!isAnsweredByCounters(scope)) {
+  // The counters of the navigations have no language
+  if (scope.locale || !isAnsweredByCounters(scope)) {
+    // Visits hold their pages without the locale prefix
+    const startPage = normalizePagePath(startUrl, visitors?.locales ?? []);
     const since = new Date(`${startDay}T00:00:00.000Z`);
     const { views, transitions } = await countVisitNavigations(
       readVisits(scope, since),
@@ -1876,7 +1882,7 @@ export const getPageFlow = async (
     return {
       startUrl,
       range,
-      ...(await buildPageFlow(startUrl, {
+      ...(await buildPageFlow(startPage, {
         loadViews: async (urls) =>
           new Map(urls.map((url) => [url, views.get(url) ?? 0])),
         loadTransitions: async (urls) =>

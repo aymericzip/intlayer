@@ -144,6 +144,20 @@ describe('createFunnelAccumulator', () => {
     expect(report.byCountry).toHaveLength(3);
   });
 
+  it('keeps the visits that start in the selected languages', () => {
+    const accumulator = createFunnelAccumulator(SALES_STEPS, {
+      locales: ['en', 'fr'],
+      entryLocales: ['fr'],
+    });
+    accumulator.addVisit(visit(['/', '/pricing', '!signup'], 'en', 'US'));
+    accumulator.addVisit(visit(['/', '/pricing'], 'fr', 'FR'));
+    const { steps, byLocale, byCountry } = accumulator.getResult();
+
+    expect(steps.map(({ visits: count }) => count)).toEqual([1, 1, 0]);
+    expect(byLocale.map(({ key }) => key)).toEqual(['fr']);
+    expect(byCountry.map(({ key }) => key)).toEqual(['FR']);
+  });
+
   it('compares the attributes of the users, and limits the steps to one', () => {
     const visits = [
       { ...visit(['/', '/pricing', '!signup']), session: { age: '25-34' } },

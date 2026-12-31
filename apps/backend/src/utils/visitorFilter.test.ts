@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'bun:test';
-import { getVisitorCondition, parseVisitorFilter } from './visitorFilter';
+import {
+  getVisitorCondition,
+  parseVisitorFilter,
+  toVisitCondition,
+} from './visitorFilter';
 
 describe('getVisitorCondition', () => {
   it('leaves the team out, unless selected', () => {
     expect(getVisitorCondition()).toEqual({ profile: { $ne: 'team' } });
-    expect(getVisitorCondition({ identity: 'team' })).toEqual({
-      profile: 'team',
-    });
+    expect(getVisitorCondition({ team: 'only' })).toEqual({ profile: 'team' });
+    expect(getVisitorCondition({ team: 'included' })).toEqual({});
+    expect(getVisitorCondition({ team: 'only', identity: 'signedIn' })).toEqual(
+      { profile: 'team', isSignedIn: true }
+    );
   });
 
   it('tells signed-in users from anonymous visitors', () => {
@@ -31,6 +37,24 @@ describe('getVisitorCondition', () => {
       'session.plan': { $in: ['pro', 'free'] },
       'session.region': { $in: [null] },
     });
+  });
+});
+
+describe('toVisitCondition', () => {
+  it('reads the language on the pages of the visits', () => {
+    const condition = getVisitorCondition({ locales: ['fr', 'en-GB'] });
+
+    expect(condition).toEqual({
+      profile: { $ne: 'team' },
+      locale: { $in: ['fr', 'en-GB'] },
+    });
+    expect(toVisitCondition(condition)).toEqual({
+      profile: { $ne: 'team' },
+      'steps.locale': { $in: ['fr', 'en-GB'] },
+    });
+    expect(toVisitCondition(getVisitorCondition())).toEqual(
+      getVisitorCondition()
+    );
   });
 });
 

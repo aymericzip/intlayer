@@ -14,7 +14,6 @@ import {
   reorderColumns,
   usePersistedStore,
 } from '@intlayer/design-system/hooks';
-import { InsightsSection } from '@intlayer/design-system/studio';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -38,20 +37,16 @@ import { useGridReorder } from './useGridReorder';
 
 const FUNNEL_RANGES: FunnelRange[] = ['7d', '30d', '90d'];
 
-type FunnelsProps = {
-  /** Visitors to keep, everyone but the team by default. */
-  visitors?: VisitorFilter;
-};
-
 /**
  * Funnels section of the Analytics page: every saved funnel, searched and
  * filtered, one by one or as a grid of cards the user arranges.
  */
-export const Funnels: FC<FunnelsProps> = ({ visitors }) => {
+export const Funnels: FC = () => {
   const content = useIntlayer('analytics-funnels');
   const goalsContent = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
   const [range, setRange] = useState<FunnelRange>('30d');
+  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
   const [isCreating, setIsCreating] = useState(false);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FunnelFilters>(EMPTY_FUNNEL_FILTERS);
@@ -118,10 +113,15 @@ export const Funnels: FC<FunnelsProps> = ({ visitors }) => {
 
   return (
     <>
-      <InsightsSection
-        title={content.title}
-        description={content.description}
-        actions={
+      <FunnelToolbar
+        funnels={funnels}
+        search={search}
+        onSearchChange={setSearch}
+        filters={filters}
+        onFiltersChange={setFilters}
+        visitors={visitors}
+        onVisitorsChange={setVisitors}
+        rangeSelector={
           <SwitchSelector
             choices={rangeChoices}
             value={range}
@@ -130,21 +130,11 @@ export const Funnels: FC<FunnelsProps> = ({ visitors }) => {
             size="sm"
           />
         }
-      >
-        {hasFunnels && (
-          <FunnelToolbar
-            funnels={funnels}
-            search={search}
-            onSearchChange={setSearch}
-            filters={filters}
-            onFiltersChange={setFilters}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            isCreating={isCreating}
-            onCreate={() => setIsCreating(true)}
-          />
-        )}
-      </InsightsSection>
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        isCreating={isCreating}
+        onCreate={() => setIsCreating(true)}
+      />
 
       {(isCreating || !hasFunnels) && (
         <FunnelItem

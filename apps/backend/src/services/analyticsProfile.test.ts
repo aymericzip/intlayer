@@ -73,7 +73,15 @@ vi.mock('@schemas/project.schema', () => ({ ProjectModel: {} }));
 vi.mock('@services/experiment/experimentParticipation.service', () => ({
   recordExperimentActivity,
 }));
-vi.mock('@services/analyticsFunnel/journey.service', () => ({ recordJourney }));
+vi.mock(
+  '@services/analyticsFunnel/journey.service',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@services/analyticsFunnel/journey.service')
+    >()),
+    recordJourney,
+  })
+);
 
 const { getAudience, getPageFlow, ingestEvents } =
   await import('./analytics.service');
@@ -101,6 +109,7 @@ const ingest = async (context: Parameters<typeof ingestEvents>[2] = {}) =>
 const getFilter = (name: ModelName) => writes[name]?.[0]?.updateOne.filter;
 
 beforeEach(() => {
+  visits.length = 0;
   for (const name of Object.keys(writes)) writes[name] = [];
   matches.length = 0;
   deletions.length = 0;
@@ -188,7 +197,7 @@ describe('getAudience', () => {
 
   it('limits every counter to the selected profile', async () => {
     for (const range of ranges) {
-      await getAudience(projectId, range, { identity: 'team' });
+      await getAudience(projectId, range, { team: 'only' });
     }
     expect(matches.length).toBeGreaterThan(0);
     for (const match of matches) expect(match.profile).toBe('team');
@@ -221,5 +230,41 @@ describe('getAudience', () => {
 
     const flow = await getPageFlow(projectId, '30d', '/', filter);
     expect(flow.links).toHaveLength(1);
+  });
+
+  it('keeps the counters to filter by language', async () => {
+    for (const range of ranges) {
+      await getAudience(projectId, range, { locales: ['fr'] });
+    }
+
+    expect(matches.length).toBeGreaterThan(0);
+    for (const match of matches) {
+      expect(match.locale).toEqual({ $in: ['fr'] });
+      expect(match).not.toHaveProperty(['steps.locale']);
+    }
+  });
+
+  it('reads the pages of the visits in the selected languages', async () => {
+    const at = new Date();
+    visits.push({
+      steps: [
+        { type: 'page', value: '/', locale: 'en', at },
+        { type: 'page', value: '/', locale: 'fr', at },
+        { type: 'page', value: '/pricing', locale: 'fr', at },
+      ],
+    });
+    const locales = ['fr'];
+    const flow = await getPageFlow(projectId, '30d', '/fr', { locales });
+
+    expect(flow.startUrl).toBe('/fr');
+    expect(flow.steps[0]).toEqual([{ url: '/', value: 1, exits: 0 }]);
+    expect(flow.links).toHaveLength(1);
+
+    const audience = await getAudience(projectId, '30d', {
+      identity: 'signedIn',
+      locales,
+    });
+    expect(audience.viewsInRange).toBe(2);
+    expect(audience.byLocale.map(({ key }) => key)).toEqual(['fr']);
   });
 });

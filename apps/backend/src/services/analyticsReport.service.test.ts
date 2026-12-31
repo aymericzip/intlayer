@@ -500,6 +500,49 @@ describe('visitor filter', () => {
     });
   });
 
+  it('limits the counters and the visits to a language', async () => {
+    let rollupMatch: Record<string, unknown> = {};
+    let visitStages: Record<string, any>[] = [];
+    aggregateStubs.rollup = (stages) => {
+      rollupMatch = stages[0]?.$match;
+      return [];
+    };
+    aggregateStubs.journey = (stages) => {
+      visitStages = stages;
+      return [];
+    };
+    const request = { dateRanges, metrics: ['conversions' as const] };
+    const locale = { $in: ['fr'] };
+
+    await runReport(
+      projectId,
+      { ...request, visitors: { locales: ['fr'] } },
+      now
+    );
+    expect(rollupMatch).toMatchObject({ locale, type: 'conversion' });
+
+    await runReport(
+      projectId,
+      { ...request, visitors: { ...visitors, locales: ['fr'] } },
+      now
+    );
+    const [visitMatch, ...otherMatches] = visitStages.flatMap(({ $match }) =>
+      $match ? [$match] : []
+    );
+    expect(visitMatch).toMatchObject({ 'steps.locale': locale });
+    expect(visitMatch).not.toHaveProperty('locale');
+    // The goals of these visits in another language are left out
+    expect(otherMatches.at(-1)).toMatchObject({ locale });
+
+    await expect(
+      runReport(
+        projectId,
+        { dateRanges, metrics: ['entrances'], visitors: { locales: ['fr'] } },
+        now
+      )
+    ).rejects.toThrow(AnalyticsReportError);
+  });
+
   it('refuses the metrics the visits do not hold', async () => {
     await expect(
       runReport(

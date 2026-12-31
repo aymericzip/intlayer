@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Signed-in users and their attributes with `identify()`, filters by identity and attribute in Studio, team visits left out of the reports, `analytics.deviceSignature`"
+    changes: "Signed-in users and their attributes with `identify()`, filters by language, identity and attribute in Studio, `analytics.domains`, team visits left out of the reports, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` replaces `useConversion()` and `useExperiment()`: experiments come from flags, goals are attributed automatically. Analytics exports moved to the `/analytics` entry point (e.g. `react-intlayer/analytics`) and removed from the package root"
@@ -137,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // Only this domain can send events
+    applicationURL: "https://example.com", // Only the domains of the project can send events
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // Also used as the analytics ingestion endpoint
@@ -153,11 +153,11 @@ export default config;
 
 The access key needs no specific right to send events. The `analytics:read` right only covers reading the reports, for example from the MCP server.
 
-`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored. If the app runs on another domain in staging, create an [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) and push its URL with `npx intlayer config push --env staging`. Its events are then accepted, and count in the same reports.
+`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains, or from [the other domains of the project](#sites-on-several-domains), are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored. If the app runs on another domain in staging, create an [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) and push its URL with `npx intlayer config push --env staging`. Its events are then accepted, and count in the same reports.
 
 Use one project per app: the reports of a project then describe a single audience, and its flags and access keys only affect this app. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string), so several apps can use the same content.
 
-If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is not on a domain of `auth.applicationURL`.
+If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is not on a [domain of the project](#sites-on-several-domains).
 
 If you self-host Intlayer, analytics automatically points at your own instance since it shares `auth.backendURL`.
 
@@ -526,6 +526,40 @@ The SDK then also compares the screen size, the number of processor cores, the p
 
 > Reading these traits is a form of fingerprinting, which requires the consent of the visitor in the European Union. The SDK does not read them while the `isCookieEnabled` option of the Intlayer provider is `false`. This option is `true` by default: if your site has a consent banner, pass `false` until the visitor accepts.
 
+## Sites on several domains
+
+An app can serve its languages from subdomains (`fr.example.com`) or from other domains (`example.cn`). Use the same access key everywhere: the visits then count in the same reports.
+
+- **Subdomains** of `auth.applicationURL` are always accepted.
+- **Domains of the locales**, set in [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#routing-configuration), are accepted too.
+- **Any other domain**, such as a mirror of your site, goes in `analytics.domains`.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+Run `npx intlayer config push` after changing these domains: the backend reads them from the project. Each domain also accepts its subdomains.
+
+The reports do not split the visits by domain. To compare the versions of your site, [filter by language](#filter-the-visitors).
+
 ## Visits across subdomains
 
 By default, a visitor going from `example.com` to `app.example.com` starts a new visit. Turn on `crossDomain` in the configuration of each application to keep the same visit id:
@@ -544,7 +578,7 @@ export default config;
 
 The SDK stores the visit id in the `INTLAYER_SESSION` cookie, on the broadest domain the browser accepts, so there is no domain to fill in. The cookie is deleted after 30 minutes without a page view or a goal. The tabs opened on the site then count as one visit.
 
-- Applications on different domains (`example.com` and `example.app`) keep separate visits.
+- Different domains (`example.com` and `example.app`) keep separate visits.
 - Reports and funnels still read one project at a time.
 
 > This cookie may require the consent of the visitor, notably in the European Union. The SDK does not write it, and deletes it, while the `isCookieEnabled` option of the Intlayer provider is `false`.
@@ -578,7 +612,7 @@ Neither needs a route in your app. The Intlayer server visits your `auth.applica
 
 1. The SDK is in the page: `@intlayer/analytics` is installed and `auth.clientId` was set at build time.
 2. The access key exists and belongs to your project.
-3. The page is on a domain of `auth.applicationURL`.
+3. The page is on a [domain of the project](#sites-on-several-domains).
 
 The visit is not counted in your statistics. The site must be public: `localhost` cannot be tested.
 
@@ -600,14 +634,16 @@ By default, every visitor is counted except [your team](#your-team).
 
 ### Filter the visitors
 
-The filter button at the top of the page applies to the audience, the signals and the funnels:
+Each tab has its own filter button, which applies to that tab only. In the audience, the signals and the funnels, choose which visitors to count:
 
-- **Identity**: the [signed-in users](#signed-in-users), the anonymous visitors, or [your team](#your-team).
+- **Language**: the languages of your project. A funnel keeps the visits whose first step is in one of them.
+- **Identity**: all visitors, the [signed-in users](#signed-in-users), or the anonymous visitors.
+- **My team**: [your team](#your-team) is excluded by default. Include it with the other visitors, or show only your team.
 - **Attributes**: one section for each attribute your app sent to `identify()` in the last 90 days, with its 50 most frequent values. **Not provided** selects the signed-in users without this attribute.
 
 Several values of one attribute add up. Several attributes narrow the selection: `plan: pro` and `region: Brittany` keep the users who match both.
 
-Except for your team, a filtered report is computed from the visits, which are kept for 91 days:
+The language alone keeps every range, but the user flow then covers the last 90 days at most. A report filtered by identity or attribute is computed from the visits, which are kept for 91 days:
 
 - The ranges longer than 90 days are not available.
 - `/fr/pricing` counts as `/pricing`, and a page reloaded in a row counts once, so page views can be lower than without a filter.
@@ -617,7 +653,7 @@ Except for your team, a filtered report is computed from the visits, which are k
 
 A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels in a grid. Click **Create** to add one.
 
-- Search a funnel by its name, or by a page or goal of its steps. The filters keep the funnels that use the selected signals or pages.
+- Search a funnel by its name, or by a page or goal of its steps. In the filters, **Signals** and **Pages** keep the funnels that use the selected ones.
 - Drag a card by its handle to arrange the grid, or focus the handle and press the arrow keys. The order is saved in your browser.
 - Click **Expand** on a card to see the details, or switch to the list to show every funnel at full width.
 
@@ -646,7 +682,7 @@ Project members can save funnels. Reviewers can build and explore one, but not s
 
 <Question title="Why does Intlayer Analytics show no data on localhost?">
 
-Events are only recorded when they come from the domain of `auth.applicationURL` or one of its subdomains. Intlayer ignores events from `localhost`, from preview deployments on another domain, and requests without an `Origin` header. For a staging domain, create an environment and push its URL with `npx intlayer config push --env staging`. To check a public site, use the setup test in Studio or in the Intlayer browser extension.
+Events are only recorded when they come from the domain of `auth.applicationURL`, one of its subdomains, or [another domain of the project](#sites-on-several-domains). Intlayer ignores events from `localhost`, from preview deployments on another domain, and requests without an `Origin` header. For a staging domain, create an environment and push its URL with `npx intlayer config push --env staging`. To check a public site, use the setup test in Studio or in the Intlayer browser extension.
 
 </Question>
 

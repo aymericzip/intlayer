@@ -14,6 +14,7 @@ import {
   getSessionApplicationURL,
 } from '@intlayer/design-system/api';
 import { BreakdownList } from '@intlayer/design-system/breakdown-list';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import {
   ExternalLink,
   FileText,
@@ -58,8 +59,10 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
+import { AnalyticsToolbar } from '../AnalyticsToolbar';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 import { AttributeName } from '../VisitorFilter/AttributeName';
+import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
@@ -119,6 +122,8 @@ const LIVE_REFRESH_INTERVAL_MS = 15_000;
 
 /** Which breakdown tab is active. */
 type BreakdownTab = 'locales' | 'location' | 'pages';
+
+const BREAKDOWN_TABS: BreakdownTab[] = ['locales', 'location', 'pages'];
 
 /**
  * Dot marking the realtime view. Pulses only while it shows live data, so a
@@ -599,12 +604,10 @@ const PageBreakdownRow: FC<PageBreakdownRowProps> = ({
 
 type DashboardAudienceProps = {
   /**
-   * Renders nothing (no skeleton, no install hint) for a project that never
-   * collected analytics, e.g. on the dashboard home.
+   * Section of the dashboard home: with a heading, without filters, and nothing
+   * (no skeleton, no install hint) for a project that never collected analytics.
    */
-  hideWhenEmpty?: boolean;
-  /** Visitors to keep, everyone but the team by default. */
-  visitors?: VisitorFilter;
+  isOverview?: boolean;
 };
 
 /**
@@ -613,17 +616,17 @@ type DashboardAudienceProps = {
  * and a world map of visitors. The `live` range polls every 15s and shows
  * sessions active in the last 30 minutes, per minute.
  * Backed by `@intlayer/analytics` ingestion; renders an install hint until
- * data is collected, or nothing with `hideWhenEmpty`.
+ * data is collected, or nothing with `isOverview`.
  */
 export const DashboardAudience: FC<DashboardAudienceProps> = ({
-  hideWhenEmpty = false,
-  visitors,
+  isOverview = false,
 }) => {
   const content = useIntlayer('dashboard-audience');
   const filterContent = useIntlayer('visitor-filter');
   const { locale } = useLocale();
   const { session } = useSession();
   const applicationURL = getSessionApplicationURL(session) ?? null;
+  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
   const [selectedRange, setRange] = useState<AudienceRange>('30d');
   // Visits are kept 91 days: the longer ranges cannot be filtered
   const rangeOptions = isVisitFilter(visitors)
@@ -632,7 +635,12 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   const range = rangeOptions.some((option) => option === selectedRange)
     ? selectedRange
     : '90d';
-  const [tab, setTab] = useState<BreakdownTab>('locales');
+  const [storedTab, setTab] = usePersistedStore<BreakdownTab>(
+    'intlayer:analytics:audience-breakdown',
+    'locales'
+  );
+  // An old stored value must not leave the breakdown empty
+  const tab = BREAKDOWN_TABS.includes(storedTab) ? storedTab : 'locales';
   const [liveSelection, setLiveSelection] = useState<LiveVisitorSelection>(
     EMPTY_LIVE_VISITOR_SELECTION
   );
@@ -776,9 +784,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       audience.viewsInRange > 0 ||
       audience.usersToday > 0);
 
-  if (hideWhenEmpty && !hasData) return null;
+  if (isOverview && !hasData) return null;
 
-  if (!hasData && !isLoading) {
+  // A filter without a match keeps the toolbar, to change it
+  if (!hasData && !isLoading && !visitors) {
     return (
       <AnalyticsEmptyState
         glyph="chartLine"
@@ -792,32 +801,52 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
     );
   }
 
-  return (
-    <section className={cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')}>
-      <InsightsHeader
-        title={content.title}
-        description={content.subtitle}
-        actions={
-          // The ranges overflow a narrow header: scroll rather than wrap
-          <ScrollFade
-            orientation="horizontal"
-            className="-mx-1 max-w-full px-1"
-          >
-            <SwitchSelector
-              choices={rangeChoices}
-              value={range}
-              onChange={handleRangeChange}
-              shape="squircle"
-              size="sm"
-              className="w-max"
-            />
-          </ScrollFade>
-        }
+  // The ranges overflow a narrow row: scroll rather than wrap
+  const rangeSelector = (
+    <ScrollFade
+      orientation="horizontal"
+      className="-mx-1 max-w-[calc(100%+0.5rem)] px-1"
+    >
+      <SwitchSelector
+        choices={rangeChoices}
+        value={range}
+        onChange={handleRangeChange}
+        shape="squircle"
+        size="sm"
+        className="w-max"
       />
+    </ScrollFade>
+  );
 
-      {!hasData ? (
-        <AudienceSkeleton />
+  return (
+    <section
+      aria-label={content.title.value}
+      className={cn(
+        INSIGHTS_SECTION_CLASS_NAME,
+        isOverview ? 'gap-8' : 'gap-10'
+      )}
+    >
+      {isOverview ? (
+        <InsightsHeader
+          title={content.title}
+          description={content.subtitle}
+          actions={rangeSelector}
+        />
       ) : (
+        <AnalyticsToolbar actions={rangeSelector}>
+          <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
+        </AnalyticsToolbar>
+      )}
+
+      {!hasData && isLoading && <AudienceSkeleton />}
+
+      {!hasData && !isLoading && (
+        <p className="py-10 text-center text-sm text-neutral">
+          {filterContent.noVisitor}
+        </p>
+      )}
+
+      {hasData && (
         <div
           className={cn(
             'flex flex-col gap-12 transition-opacity',
@@ -1008,8 +1037,8 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               fallback={<Skeleton className="h-40 w-full rounded-xl" />}
             >
               <PageFlow
-                // Visits have no locale prefix in their pages
-                key={String(isVisitFilter(visitors))}
+                // The pages offered change with these: start again from the home
+                key={`${isVisitFilter(visitors)}-${visitors?.locales ?? ''}`}
                 range={range}
                 visitors={visitors}
                 pageOptions={audience.byPage
@@ -1018,6 +1047,11 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                 locale={locale}
               />
             </Suspense>
+            {visitors?.locales && LONG_RANGES.includes(range) && (
+              <p className="pt-3 text-sm text-neutral">
+                {filterContent.flowLimit}
+              </p>
+            )}
           </div>
         </div>
       )}

@@ -440,6 +440,7 @@ export const FunnelItem: FC<FunnelItemProps> = ({
         report.steps.length > 1 &&
         report.byLocale.length > 0 && (
           <FunnelBreakdown
+            funnelId={savedFunnel?.id ?? 'new'}
             report={report}
             segment={segment}
             onSegmentChange={setSegment}

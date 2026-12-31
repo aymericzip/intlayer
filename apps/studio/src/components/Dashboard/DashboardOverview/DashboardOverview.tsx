@@ -404,7 +404,7 @@ export const DashboardOverview: FC = () => {
       </div>
 
       {/* Audience analytics, after the localization health the page is for */}
-      <DashboardAudience hideWhenEmpty />
+      <DashboardAudience isOverview />
     </div>
   );
 };
