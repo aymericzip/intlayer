@@ -91,22 +91,23 @@ URL Studio не містять назви проєкту. **Кожна стор�
 
 ### Вміст
 
-| Я хочу…                                | Куди перейти                                          |
-| -------------------------------------- | ----------------------------------------------------- |
-| Переглянути прогрес перекладу          | [/](https://studio.intlayer.org), сторінка **Огляд**  |
-| Створити, змінити чи видалити словник  | [/dictionary](https://studio.intlayer.org/dictionary) |
-| Відкрити один словник                  | `/dictionary/<dictionary-key>`                        |
-| Перекладати кілька словників поруч     | [/translate](https://studio.intlayer.org/translate)   |
-| Редагувати вміст прямо на сайті        | [/editor](https://studio.intlayer.org/editor)         |
-| Керувати колекціями                    | [/collection](https://studio.intlayer.org/collection) |
-| Керувати варіантами                    | [/variants](https://studio.intlayer.org/variants)     |
-| Давати ШІ інструкції через теги        | [/tags](https://studio.intlayer.org/tags)             |
-| Задати глосарій, якого дотримується ШІ | [/glossary](https://studio.intlayer.org/glossary)     |
-| Завантажити зображення                 | [/assets](https://studio.intlayer.org/assets)         |
-| Переглядати таблиці та записи          | [/database](https://studio.intlayer.org/database)     |
-| Імпортувати або експортувати записи    | `/database/<table>`                                   |
-| Переглянути схему таблиці              | `/database/<table>/schema`                            |
-| Очистити чи видалити таблицю           | `/database/<table>/settings`                          |
+| Я хочу…                                                    | Куди перейти                                                   |
+| ---------------------------------------------------------- | -------------------------------------------------------------- |
+| Переглянути прогрес перекладу                              | [/](https://studio.intlayer.org), сторінка **Огляд**           |
+| Створити, змінити чи видалити словник                      | [/dictionary](https://studio.intlayer.org/dictionary)          |
+| Відкрити один словник                                      | `/dictionary/<dictionary-key>`                                 |
+| Перекладати кілька словників поруч                         | [/translate](https://studio.intlayer.org/translate)            |
+| Редагувати вміст прямо на сайті                            | [/editor](https://studio.intlayer.org/editor)                  |
+| Керувати колекціями                                        | [/collection](https://studio.intlayer.org/collection)          |
+| Керувати варіантами                                        | [/variants](https://studio.intlayer.org/variants)              |
+| Давати ШІ інструкції через теги                            | [/tags](https://studio.intlayer.org/tags)                      |
+| Задати глосарій, якого дотримується ШІ                     | [/glossary](https://studio.intlayer.org/glossary)              |
+| Завантажити зображення                                     | [/assets](https://studio.intlayer.org/assets)                  |
+| Переглядати таблиці та записи                              | [/database](https://studio.intlayer.org/database)              |
+| Імпортувати або експортувати записи                        | `/database/<table>`                                            |
+| Імпортувати або експортувати будь-який інший список у JSON | **Імпорт JSON** і **Експорт JSON** на його панелі інструментів |
+| Переглянути схему таблиці                                  | `/database/<table>/schema`                                     |
+| Очистити чи видалити таблицю                               | `/database/<table>/settings`                                   |
 
 Див. [Керування вмістом](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/content.md) та [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_database.md).
 
@@ -134,6 +135,8 @@ URL Studio не містять назви проєкту. **Кожна стор�
 - **Пошук** (`Ctrl + K` або `⌘ K`): відкриває будь-яку сторінку, словник, таблицю бази даних чи тег і змінює тему.
 - **Кільце використання**: залишок кредитів ШІ та сховища.
 - **ШІ-асистент**: відповідає на запитання про проєкт і може вносити зміни, які ви спершу підтверджуєте.
+
+Натисніть значок інформації поруч із заголовком сторінки (**Про цю сторінку**), щоб дізнатися, для чого вона, і відкрити її посібник.
 
 Мова та тема Studio розташовані внизу сторінки.
 

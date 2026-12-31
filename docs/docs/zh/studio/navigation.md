@@ -91,22 +91,23 @@ Studio 的 URL 不包含项目名称。**每个页面显示的是顶部栏中选
 
 ### 内容
 
-| 我想要…                | 前往                                                  |
-| ---------------------- | ----------------------------------------------------- |
-| 查看翻译进度           | [/](https://studio.intlayer.org)，即 **概览** 页面    |
-| 创建、编辑或删除字典   | [/dictionary](https://studio.intlayer.org/dictionary) |
-| 打开某个字典           | `/dictionary/<dictionary-key>`                        |
-| 并排翻译多个字典       | [/translate](https://studio.intlayer.org/translate)   |
-| 直接在网站上编辑内容   | [/editor](https://studio.intlayer.org/editor)         |
-| 管理集合               | [/collection](https://studio.intlayer.org/collection) |
-| 管理变体               | [/variants](https://studio.intlayer.org/variants)     |
-| 通过标签向 AI 下达指令 | [/tags](https://studio.intlayer.org/tags)             |
-| 设置 AI 遵循的术语表   | [/glossary](https://studio.intlayer.org/glossary)     |
-| 上传图片               | [/assets](https://studio.intlayer.org/assets)         |
-| 浏览表和记录           | [/database](https://studio.intlayer.org/database)     |
-| 导入或导出记录         | `/database/<table>`                                   |
-| 查看表的结构           | `/database/<table>/schema`                            |
-| 清空或删除表           | `/database/<table>/settings`                          |
+| 我想要…                    | 前往                                                  |
+| -------------------------- | ----------------------------------------------------- |
+| 查看翻译进度               | [/](https://studio.intlayer.org)，即 **概览** 页面    |
+| 创建、编辑或删除字典       | [/dictionary](https://studio.intlayer.org/dictionary) |
+| 打开某个字典               | `/dictionary/<dictionary-key>`                        |
+| 并排翻译多个字典           | [/translate](https://studio.intlayer.org/translate)   |
+| 直接在网站上编辑内容       | [/editor](https://studio.intlayer.org/editor)         |
+| 管理集合                   | [/collection](https://studio.intlayer.org/collection) |
+| 管理变体                   | [/variants](https://studio.intlayer.org/variants)     |
+| 通过标签向 AI 下达指令     | [/tags](https://studio.intlayer.org/tags)             |
+| 设置 AI 遵循的术语表       | [/glossary](https://studio.intlayer.org/glossary)     |
+| 上传图片                   | [/assets](https://studio.intlayer.org/assets)         |
+| 浏览表和记录               | [/database](https://studio.intlayer.org/database)     |
+| 导入或导出记录             | `/database/<table>`                                   |
+| 以 JSON 导入或导出其他列表 | 其工具栏中的 **导入 JSON** 和 **导出 JSON**           |
+| 查看表的结构               | `/database/<table>/schema`                            |
+| 清空或删除表               | `/database/<table>/settings`                          |
 
 参见[管理内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/content.md)和 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md)。
 
@@ -134,6 +135,8 @@ Studio 的 URL 不包含项目名称。**每个页面显示的是顶部栏中选
 - **搜索**（`Ctrl + K` 或 `⌘ K`）：打开任意页面、字典、数据库表或标签，并可更改主题。
 - **用量圆环**：剩余的 AI 额度和存储。
 - **AI 助手**：回答关于项目的问题，并可进行更改，更改需先经您批准。
+
+点击页面标题旁的信息图标（**关于此页面**），可查看页面用途并打开其指南。
 
 Studio 的语言和主题位于页面底部。
 

@@ -91,22 +91,23 @@ Bkz. [Üyeler ve roller](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 ### İçerik
 
-| Şunu yapmak istiyorum…                     | Gidilecek yer                                             |
-| ------------------------------------------ | --------------------------------------------------------- |
-| Çeviri ilerlemesini görmek                 | [/](https://studio.intlayer.org), **Genel bakış** sayfası |
-| Sözlük oluşturmak, düzenlemek veya silmek  | [/dictionary](https://studio.intlayer.org/dictionary)     |
-| Tek bir sözlük açmak                       | `/dictionary/<dictionary-key>`                            |
-| Birkaç sözlüğü yan yana çevirmek           | [/translate](https://studio.intlayer.org/translate)       |
-| İçeriği doğrudan sitemde düzenlemek        | [/editor](https://studio.intlayer.org/editor)             |
-| Koleksiyonları yönetmek                    | [/collection](https://studio.intlayer.org/collection)     |
-| Varyantları yönetmek                       | [/variants](https://studio.intlayer.org/variants)         |
-| Etiketlerle yapay zekaya talimat vermek    | [/tags](https://studio.intlayer.org/tags)                 |
-| Yapay zekânın uyduğu sözlükçeyi belirlemek | [/glossary](https://studio.intlayer.org/glossary)         |
-| Görsel yüklemek                            | [/assets](https://studio.intlayer.org/assets)             |
-| Tabloları ve kayıtları incelemek           | [/database](https://studio.intlayer.org/database)         |
-| Kayıtları içe veya dışa aktarmak           | `/database/<table>`                                       |
-| Bir tablonun şemasını okumak               | `/database/<table>/schema`                                |
-| Bir tabloyu boşaltmak veya silmek          | `/database/<table>/settings`                              |
+| Şunu yapmak istiyorum…                               | Gidilecek yer                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| Çeviri ilerlemesini görmek                           | [/](https://studio.intlayer.org), **Genel bakış** sayfası  |
+| Sözlük oluşturmak, düzenlemek veya silmek            | [/dictionary](https://studio.intlayer.org/dictionary)      |
+| Tek bir sözlük açmak                                 | `/dictionary/<dictionary-key>`                             |
+| Birkaç sözlüğü yan yana çevirmek                     | [/translate](https://studio.intlayer.org/translate)        |
+| İçeriği doğrudan sitemde düzenlemek                  | [/editor](https://studio.intlayer.org/editor)              |
+| Koleksiyonları yönetmek                              | [/collection](https://studio.intlayer.org/collection)      |
+| Varyantları yönetmek                                 | [/variants](https://studio.intlayer.org/variants)          |
+| Etiketlerle yapay zekaya talimat vermek              | [/tags](https://studio.intlayer.org/tags)                  |
+| Yapay zekânın uyduğu sözlükçeyi belirlemek           | [/glossary](https://studio.intlayer.org/glossary)          |
+| Görsel yüklemek                                      | [/assets](https://studio.intlayer.org/assets)              |
+| Tabloları ve kayıtları incelemek                     | [/database](https://studio.intlayer.org/database)          |
+| Kayıtları içe veya dışa aktarmak                     | `/database/<table>`                                        |
+| Başka bir listeyi JSON olarak içe veya dışa aktarmak | Araç çubuğundaki **JSON içe aktar** ve **JSON dışa aktar** |
+| Bir tablonun şemasını okumak                         | `/database/<table>/schema`                                 |
+| Bir tabloyu boşaltmak veya silmek                    | `/database/<table>/settings`                               |
 
 Bkz. [İçeriği yönetme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/content.md) ve [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Bkz. [İçeriği yönetme](https://github.com/aymericzip/intlayer/blob/main/docs
 - **Arama** (`Ctrl + K` veya `⌘ K`): herhangi bir sayfayı, sözlüğü, veritabanı tablosunu veya etiketi açar ve temayı değiştirir.
 - **Kullanım halkası**: kalan yapay zeka kredileri ve depolama.
 - **Yapay zeka asistanı**: projenizle ilgili soruları yanıtlar ve önce onayladığınız değişiklikleri yapabilir.
+
+Bir sayfanın ne işe yaradığını görmek ve kılavuzunu açmak için başlığının yanındaki bilgi simgesine (**Bu sayfa hakkında**) tıklayın.
 
 Studio'nun dili ve teması sayfanın altındadır.
 

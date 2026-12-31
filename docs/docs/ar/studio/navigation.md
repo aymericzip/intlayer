@@ -91,22 +91,23 @@ author: aymericzip
 
 ### المحتوى
 
-| أريد أن…                               | اذهب إلى                                              |
-| -------------------------------------- | ----------------------------------------------------- |
-| أرى تقدّم الترجمة                       | [/](https://studio.intlayer.org)، صفحة **نظرة عامة**  |
-| أنشئ قاموسًا أو أعدّله أو أحذفه          | [/dictionary](https://studio.intlayer.org/dictionary) |
-| أفتح قاموسًا واحدًا                      | `/dictionary/<dictionary-key>`                        |
-| أترجم عدة قواميس جنبًا إلى جنب          | [/translate](https://studio.intlayer.org/translate)   |
-| أعدّل المحتوى مباشرة على موقعي          | [/editor](https://studio.intlayer.org/editor)         |
-| أدير المجموعات                         | [/collection](https://studio.intlayer.org/collection) |
-| أدير المتغيرات                         | [/variants](https://studio.intlayer.org/variants)     |
-| أعطي الذكاء الاصطناعي تعليمات بالوسوم   | [/tags](https://studio.intlayer.org/tags)             |
-| أضبط المسرد الذي يتبعه الذكاء الاصطناعي | [/glossary](https://studio.intlayer.org/glossary)     |
-| أرفع الصور                             | [/assets](https://studio.intlayer.org/assets)         |
-| أتصفح الجداول والسجلات                  | [/database](https://studio.intlayer.org/database)     |
-| أستورد السجلات أو أصدّرها                | `/database/<table>`                                   |
-| أقرأ مخطط جدول                         | `/database/<table>/schema`                            |
-| أفرغ جدولًا أو أحذفه                     | `/database/<table>/settings`                          |
+| أريد أن…                                  | اذهب إلى                                              |
+| ----------------------------------------- | ----------------------------------------------------- |
+| أرى تقدّم الترجمة                          | [/](https://studio.intlayer.org)، صفحة **نظرة عامة**  |
+| أنشئ قاموسًا أو أعدّله أو أحذفه             | [/dictionary](https://studio.intlayer.org/dictionary) |
+| أفتح قاموسًا واحدًا                         | `/dictionary/<dictionary-key>`                        |
+| أترجم عدة قواميس جنبًا إلى جنب             | [/translate](https://studio.intlayer.org/translate)   |
+| أعدّل المحتوى مباشرة على موقعي             | [/editor](https://studio.intlayer.org/editor)         |
+| أدير المجموعات                            | [/collection](https://studio.intlayer.org/collection) |
+| أدير المتغيرات                            | [/variants](https://studio.intlayer.org/variants)     |
+| أعطي الذكاء الاصطناعي تعليمات بالوسوم      | [/tags](https://studio.intlayer.org/tags)             |
+| أضبط المسرد الذي يتبعه الذكاء الاصطناعي    | [/glossary](https://studio.intlayer.org/glossary)     |
+| أرفع الصور                                | [/assets](https://studio.intlayer.org/assets)         |
+| أتصفح الجداول والسجلات                     | [/database](https://studio.intlayer.org/database)     |
+| أستورد السجلات أو أصدّرها                   | `/database/<table>`                                   |
+| أستورد أي قائمة أخرى أو أصدّرها بصيغة JSON | **استيراد JSON** و**تصدير JSON** في شريط أدواتها      |
+| أقرأ مخطط جدول                            | `/database/<table>/schema`                            |
+| أفرغ جدولًا أو أحذفه                        | `/database/<table>/settings`                          |
 
 راجع [إدارة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/content.md) و[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_database.md).
 
@@ -134,6 +135,8 @@ author: aymericzip
 - **البحث** (`Ctrl + K` أو `⌘ K`): يفتح أي صفحة أو قاموس أو جدول قاعدة بيانات أو وسم، ويغيّر المظهر.
 - **حلقة الاستخدام**: أرصدة الذكاء الاصطناعي والتخزين المتبقية.
 - **مساعد الذكاء الاصطناعي**: يجيب عن أسئلة حول مشروعك ويمكنه إجراء تغييرات توافق عليها أنت أولًا.
+
+انقر على أيقونة المعلومات بجانب عنوان الصفحة (**حول هذه الصفحة**) لمعرفة الغرض منها وفتح دليلها.
 
 توجد لغة Studio ومظهره أسفل الصفحة.
 

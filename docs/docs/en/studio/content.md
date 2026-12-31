@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 6
 title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
 description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organize it with tags, collections and variants."
@@ -50,6 +50,29 @@ All four use the environment selected in the top bar. Check it before editing.
 ## Reorder the columns of a list
 
 Drag a column header left or right, or drag a line in the **Columns** menu when the list has one. With the keyboard, focus the header and press `Alt + Shift + ←` or `→`. Your browser remembers the order of each list.
+
+## Import and export a list
+
+Click **Export JSON** in the toolbar of a list to download its items. Choose what goes in the file:
+
+| Choice                        | Exported items                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| **All data**                  | Every item, on every page of the list                                         |
+| **Filters of the page**       | The items matching the search and the filters. Shown when one of them is used |
+| **Selection**                 | The rows you checked. Shown when at least one row is checked                  |
+| **Limit the number of items** | At most the number you enter                                                  |
+
+**Import JSON** reads a file exported from the same page. Check the number of items, then click **Import**. An item that already exists is updated, the others are added, and nothing is deleted. At the end, the dialog lists the items that could not be imported.
+
+| List                                | An item is updated when it has the same       | Required to import                   |
+| ----------------------------------- | --------------------------------------------- | ------------------------------------ |
+| Dictionaries, collections, variants | ID, or key, item and variant                  | Edit content, without a locale limit |
+| Tags                                | Key                                           | Edit tags                            |
+| Glossary                            | Term. The terms of the configuration are kept | Edit the glossary                    |
+| Funnels                             | Name                                          | Edit analytics                       |
+| Records of a table                  | ID                                            | Edit records                         |
+
+Tables, assets, feature flags and experiments can be exported, not imported. The export of the assets lists their details, not the image files.
 
 ## Edit a dictionary
 

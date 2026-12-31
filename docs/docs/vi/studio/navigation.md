@@ -91,22 +91,23 @@ Xem [Thành viên và vai trò](https://github.com/aymericzip/intlayer/blob/main
 
 ### Nội dung
 
-| Tôi muốn…                               | Đến                                                   |
-| --------------------------------------- | ----------------------------------------------------- |
-| Xem tiến độ dịch                        | [/](https://studio.intlayer.org), trang **Tổng quan** |
-| Tạo, chỉnh sửa hoặc xóa từ điển         | [/dictionary](https://studio.intlayer.org/dictionary) |
-| Mở một từ điển                          | `/dictionary/<dictionary-key>`                        |
-| Dịch nhiều từ điển song song            | [/translate](https://studio.intlayer.org/translate)   |
-| Chỉnh sửa nội dung trực tiếp trên trang | [/editor](https://studio.intlayer.org/editor)         |
-| Quản lý bộ sưu tập                      | [/collection](https://studio.intlayer.org/collection) |
-| Quản lý biến thể                        | [/variants](https://studio.intlayer.org/variants)     |
-| Đưa hướng dẫn cho AI bằng thẻ           | [/tags](https://studio.intlayer.org/tags)             |
-| Đặt bảng thuật ngữ mà AI tuân theo      | [/glossary](https://studio.intlayer.org/glossary)     |
-| Tải lên hình ảnh                        | [/assets](https://studio.intlayer.org/assets)         |
-| Duyệt bảng và bản ghi                   | [/database](https://studio.intlayer.org/database)     |
-| Nhập hoặc xuất bản ghi                  | `/database/<table>`                                   |
-| Đọc schema của một bảng                 | `/database/<table>/schema`                            |
-| Làm trống hoặc xóa một bảng             | `/database/<table>/settings`                          |
+| Tôi muốn…                                 | Đến                                                             |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| Xem tiến độ dịch                          | [/](https://studio.intlayer.org), trang **Tổng quan**           |
+| Tạo, chỉnh sửa hoặc xóa từ điển           | [/dictionary](https://studio.intlayer.org/dictionary)           |
+| Mở một từ điển                            | `/dictionary/<dictionary-key>`                                  |
+| Dịch nhiều từ điển song song              | [/translate](https://studio.intlayer.org/translate)             |
+| Chỉnh sửa nội dung trực tiếp trên trang   | [/editor](https://studio.intlayer.org/editor)                   |
+| Quản lý bộ sưu tập                        | [/collection](https://studio.intlayer.org/collection)           |
+| Quản lý biến thể                          | [/variants](https://studio.intlayer.org/variants)               |
+| Đưa hướng dẫn cho AI bằng thẻ             | [/tags](https://studio.intlayer.org/tags)                       |
+| Đặt bảng thuật ngữ mà AI tuân theo        | [/glossary](https://studio.intlayer.org/glossary)               |
+| Tải lên hình ảnh                          | [/assets](https://studio.intlayer.org/assets)                   |
+| Duyệt bảng và bản ghi                     | [/database](https://studio.intlayer.org/database)               |
+| Nhập hoặc xuất bản ghi                    | `/database/<table>`                                             |
+| Nhập hoặc xuất danh sách khác ở dạng JSON | **Nhập JSON** và **Xuất JSON** trên thanh công cụ của danh sách |
+| Đọc schema của một bảng                   | `/database/<table>/schema`                                      |
+| Làm trống hoặc xóa một bảng               | `/database/<table>/settings`                                    |
 
 Xem [Quản lý nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/content.md) và [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Xem [Quản lý nội dung](https://github.com/aymericzip/intlayer/blob/main/doc
 - **Tìm kiếm** (`Ctrl + K` hoặc `⌘ K`): mở bất kỳ trang, từ điển, bảng cơ sở dữ liệu hoặc thẻ nào, và đổi giao diện màu.
 - **Vòng mức dùng**: tín dụng AI và dung lượng còn lại.
 - **Trợ lý AI**: trả lời câu hỏi về dự án của bạn và có thể thực hiện thay đổi sau khi bạn phê duyệt.
+
+Nhấp biểu tượng thông tin bên cạnh tiêu đề trang (**Giới thiệu về trang này**) để xem trang dùng để làm gì và mở hướng dẫn của trang.
 
 Ngôn ngữ và giao diện màu của Studio nằm ở cuối trang.
 

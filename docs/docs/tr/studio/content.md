@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 6
 title: "Intlayer Studio'da içerik yönetimi: sözlükler ve çeviriler"
 description: "Intlayer Studio'da sözlük oluşturun, düzenleyin, çevirin, birleştirin ve silin, sitenizde içerik düzenleyin ve etiket, koleksiyon ve varyantlarla düzenleyin."
@@ -47,6 +47,33 @@ Dördü de üst çubukta seçili ortamı kullanır. Düzenlemeden önce kontrol 
 
 <StudioView page="dictionary" highlight="create" />
 
+## Bir listenin sütunlarını yeniden sıralama
+
+Bir sütun başlığını sola veya sağa sürükleyin ya da listede varsa **Sütunlar** menüsündeki bir satırı sürükleyin. Klavyeyle, başlığa odaklanın ve `Alt + Shift + ←` veya `→` tuşlarına basın. Tarayıcınız her listenin sırasını hatırlar.
+
+## Bir listeyi içe ve dışa aktarma
+
+Bir listenin öğelerini indirmek için araç çubuğundaki **JSON dışa aktar** düğmesine tıklayın. Dosyada ne olacağını seçin:
+
+| Seçenek                  | Dışa aktarılan öğeler                                                       |
+| ------------------------ | --------------------------------------------------------------------------- |
+| **Tüm veriler**          | Listenin tüm sayfalarındaki bütün öğeler                                    |
+| **Sayfa filtreleri**     | Arama ve filtrelerle eşleşen öğeler. Bunlardan biri kullanıldığında görünür |
+| **Seçim**                | İşaretlediğiniz satırlar. En az bir satır işaretliyken görünür              |
+| **Öğe sayısını sınırla** | En fazla girdiğiniz sayı kadar                                              |
+
+**JSON içe aktar**, aynı sayfadan dışa aktarılmış bir dosyayı okur. Öğe sayısını kontrol edin, ardından **İçe aktar** düğmesine tıklayın. Var olan öğeler güncellenir, diğerleri eklenir ve hiçbir şey silinmez. Sonunda pencere, içe aktarılamayan öğeleri listeler.
+
+| Liste                                | Öğe, şu değer aynıysa güncellenir        | İçe aktarmak için gereken           |
+| ------------------------------------ | ---------------------------------------- | ----------------------------------- |
+| Sözlükler, koleksiyonlar, varyantlar | ID veya anahtar, item ve varyant         | Dil sınırı olmadan içerik düzenleme |
+| Etiketler                            | Anahtar                                  | Etiketleri düzenleme                |
+| Sözlükçe                             | Terim. Yapılandırmadaki terimler korunur | Sözlükçeyi düzenleme                |
+| Funnel'lar                           | Ad                                       | Analytics düzenleme                 |
+| Bir tablonun kayıtları               | ID                                       | Kayıtları düzenleme                 |
+
+Tablolar, asset'ler, feature flag'ler ve deneyler dışa aktarılabilir ama içe aktarılamaz. Asset'lerin dışa aktarımı görsel dosyalarını değil, bilgilerini içerir.
+
 ## Sözlük düzenleme
 
 [Listede](https://studio.intlayer.org/dictionary) bir sözlüğe tıklayın veya `/dictionary/<dictionary-key>` adresini açın. Sayfada şu sekmeler vardır:
@@ -68,6 +95,27 @@ Siteniz yeni içeriği sonraki build'de veya [Live Content](https://github.com/a
 Yapay zeka çevirisi, projenin kendi yapay zeka anahtarı yoksa organizasyonunuzun [yapay zeka kredilerini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/organization.md#yapay-zeka-kredilerini-ve-depolamayı-izleme) kullanır.
 
 <StudioView page="translate" />
+
+## Sözlükçeyi belirleme
+
+Yapay zekanın ürün adlarınızı ve önemli terimlerinizi nasıl çevireceğini seçmek için [/glossary](https://studio.intlayer.org/glossary) sayfasını açın. **Görünür bölümler** altında **Sözlükçe** seçeneğini işaretleyene kadar sayfa kenar çubuğunda gizlidir.
+
+**Terim ekle** düğmesine tıklayın, ardından her dildeki çevirisini girin. Marka adı gibi olduğu gibi kalması gereken bir terim için **Çevirme** seçeneğini işaretleyin. **Anlam**, bir kelimenin birden fazla anlamı olduğunda yapay zekaya yardımcı olur.
+
+| Kaynak           | Nerede düzenlenir                                                                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**       | Bu sayfada                                                                                                                                                                                                                                     |
+| **Yapılandırma** | `intlayer.config.ts` içindeki [`ai.glossary`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#yapay-zeka-(ai)-yapılandırması>) alanında, ardından `npx intlayer config push` çalıştırın. Studio'da salt okunur |
+
+İkisi de aynı terimi tanımlıyorsa yapılandırma geçerli olur.
+
+- **Yöneticiler** terim ekler, düzenler ve siler.
+- **Üyeler** terim ekler ve düzenler. Bazı dillerle sınırlı bir üye, bu dillerde inceleyici haklarına sahiptir.
+- **İnceleyiciler**, kaynak dil dışında kendi dillerinin çevirilerini düzenler. Bu diller için terim de ekleyebilirler.
+
+> Studio'da eklenen terimler Intlayer'ın yaptığı çevirilere uygulanır: auto-fill ve Intlayer hesabınızla `intlayer fill`. `fill` komutunu `@intlayer/ai` ve kendi anahtarınızla çalıştırırsanız yalnızca yapılandırmanızdaki sözlükçe geçerli olur.
+
+Yeni bir terim mevcut çevirileri değiştirmez.
 
 ## Sitenizde içerik düzenleme
 
@@ -92,7 +140,7 @@ Studio'da bir sözlüğü silmek, kodunuzdaki `.content` dosyasını silmez.
 
 | Sayfa                                                 | Ne için kullanılır                                                                                                                                                          |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Sözlükleri gruplamak ve yapay zekaya ton veya sözlükçe gibi talimatlar vermek                                                                                               |
+| [/tags](https://studio.intlayer.org/tags)             | Sözlükleri gruplamak ve yapay zekaya ton gibi talimatlar vermek                                                                                                             |
 | [/collection](https://studio.intlayer.org/collection) | Tek bir anahtarı paylaşan öğe listelerini yönetmek. Bkz. [Koleksiyonlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Aynı içeriğin birkaç sürümünü yönetmek. Bkz. [Varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md)                   |
 

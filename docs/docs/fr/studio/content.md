@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 6
 title: "Gérer le contenu dans Intlayer Studio : dictionnaires et traductions"
 description: "Créez, modifiez, traduisez, fusionnez et supprimez des dictionnaires dans Intlayer Studio, éditez le contenu sur votre site et organisez-le avec des tags."
@@ -47,6 +47,33 @@ Ces quatre pages utilisent l'environnement sélectionné dans la barre supérieu
 
 <StudioView page="dictionary" highlight="create" />
 
+## Réordonner les colonnes d'une liste
+
+Faites glisser l'en-tête d'une colonne vers la gauche ou la droite, ou une ligne du menu **Colonnes** quand la liste en a un. Au clavier, placez le focus sur l'en-tête et appuyez sur `Alt + Shift + ←` ou `→`. Votre navigateur retient l'ordre de chaque liste.
+
+## Importer et exporter une liste
+
+Cliquez sur **Exporter en JSON** dans la barre d'outils d'une liste pour télécharger ses éléments. Choisissez ce que contient le fichier :
+
+| Choix                            | Éléments exportés                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Toutes les données**           | Tous les éléments, sur toutes les pages de la liste                                                |
+| **Filtres de la page**           | Les éléments qui correspondent à la recherche et aux filtres. Affiché quand l'un d'eux est utilisé |
+| **Sélection**                    | Les lignes cochées. Affiché quand au moins une ligne est cochée                                    |
+| **Limiter le nombre d'éléments** | Au maximum le nombre saisi                                                                         |
+
+**Importer un JSON** lit un fichier exporté depuis la même page. Vérifiez le nombre d'éléments, puis cliquez sur **Importer**. Un élément existant est mis à jour, les autres sont ajoutés, et rien n'est supprimé. À la fin, la fenêtre liste les éléments qui n'ont pas pu être importés.
+
+| Liste                                 | Un élément est mis à jour s'il a le même             | Droit requis pour importer                 |
+| ------------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| Dictionnaires, collections, variantes | ID, ou les mêmes clé, item et variante               | Modifier le contenu, sans limite de langue |
+| Tags                                  | Clé                                                  | Modifier les tags                          |
+| Glossaire                             | Terme. Les termes de la configuration sont conservés | Modifier le glossaire                      |
+| Funnels                               | Nom                                                  | Modifier les analytics                     |
+| Enregistrements d'une table           | ID                                                   | Modifier les enregistrements               |
+
+Les tables, les assets, les feature flags et les expériences s'exportent, mais ne s'importent pas. L'export des assets contient leurs informations, pas les fichiers image.
+
 ## Modifier un dictionnaire
 
 Cliquez sur un dictionnaire dans [la liste](https://studio.intlayer.org/dictionary), ou ouvrez `/dictionary/<dictionary-key>`. La page comporte ces onglets :
@@ -68,6 +95,27 @@ Votre site affiche le nouveau contenu au prochain build, ou immédiatement avec 
 La traduction par IA consomme les [crédits IA](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/organization.md#suivre-les-credits-ia-et-le-stockage) de votre organisation, sauf si le projet a sa propre clé IA.
 
 <StudioView page="translate" />
+
+## Définir le glossaire
+
+Ouvrez [/glossary](https://studio.intlayer.org/glossary) pour choisir comment l'IA traduit vos noms de produits et vos termes clés. La page est masquée dans la barre latérale tant que vous n'avez pas coché **Glossaire** dans **Sections visibles**.
+
+Cliquez sur **Ajouter un terme**, puis saisissez sa traduction dans chaque langue. Cochez **Ne pas traduire** pour un terme à garder tel quel, comme un nom de marque. **Sens** aide l'IA quand un mot a plusieurs sens.
+
+| Source            | Où le modifier                                                                                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**        | Sur cette page                                                                                                                                                                                                   |
+| **Configuration** | Dans [`ai.glossary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#configuration-ai) de `intlayer.config.ts`, puis lancez `npx intlayer config push`. Lecture seule dans Studio |
+
+Si les deux déclarent le même terme, la configuration l'emporte.
+
+- Les **admins** ajoutent, modifient et suppriment des termes.
+- Les **membres** ajoutent et modifient des termes. Un membre limité à certaines langues a les droits d'un relecteur sur celles-ci.
+- Les **relecteurs** modifient les traductions de leurs langues, sauf la langue source. Ils peuvent aussi ajouter un terme pour ces langues.
+
+> Les termes ajoutés dans Studio s'appliquent aux traductions faites par Intlayer : l'auto-fill, et `intlayer fill` avec votre compte Intlayer. Si vous lancez `fill` avec `@intlayer/ai` et votre propre clé, seul le glossaire de votre configuration s'applique.
+
+Un nouveau terme ne modifie pas les traductions existantes.
 
 ## Modifier le contenu sur votre site
 
@@ -92,7 +140,7 @@ Si deux dictionnaires partagent la même clé, un bouton **Fusionner** apparaît
 
 | Page                                                  | Elle sert à                                                                                                                                                                |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Regrouper des dictionnaires et donner des instructions à l'IA, comme un ton ou un glossaire                                                                                |
+| [/tags](https://studio.intlayer.org/tags)             | Regrouper des dictionnaires et donner des instructions à l'IA, comme un ton                                                                                                |
 | [/collection](https://studio.intlayer.org/collection) | Gérer des listes d'éléments partageant une même clé. Voir [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Gérer plusieurs versions d'un même contenu. Voir [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/variants.md)               |
 

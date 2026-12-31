@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-28
+updatedAt: 2026-12-31
 priority: 6
 title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
 description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organise it with tags, collections and variants."
@@ -47,6 +47,33 @@ All four use the environment selected in the top bar. Check it before editing.
 
 <StudioView page="dictionary" highlight="create" />
 
+## Reorder the columns of a list
+
+Drag a column header left or right, or drag a line in the **Columns** menu when the list has one. With the keyboard, focus the header and press `Alt + Shift + ←` or `→`. Your browser remembers the order of each list.
+
+## Import and export a list
+
+Click **Export JSON** in the toolbar of a list to download its items. Choose what goes in the file:
+
+| Choice                        | Exported items                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| **All data**                  | Every item, on every page of the list                                         |
+| **Filters of the page**       | The items matching the search and the filters. Shown when one of them is used |
+| **Selection**                 | The rows you checked. Shown when at least one row is checked                  |
+| **Limit the number of items** | At most the number you enter                                                  |
+
+**Import JSON** reads a file exported from the same page. Check the number of items, then click **Import**. An item that already exists is updated, the others are added, and nothing is deleted. At the end, the dialogue lists the items that could not be imported.
+
+| List                                | An item is updated when it has the same       | Required to import                   |
+| ----------------------------------- | --------------------------------------------- | ------------------------------------ |
+| Dictionaries, collections, variants | ID, or key, item and variant                  | Edit content, without a locale limit |
+| Tags                                | Key                                           | Edit tags                            |
+| Glossary                            | Term. The terms of the configuration are kept | Edit the glossary                    |
+| Funnels                             | Name                                          | Edit analytics                       |
+| Records of a table                  | ID                                            | Edit records                         |
+
+Tables, assets, feature flags and experiments can be exported, not imported. The export of the assets lists their details, not the image files.
+
 ## Edit a dictionary
 
 Click a dictionary in [the list](https://studio.intlayer.org/dictionary), or open `/dictionary/<dictionary-key>`. The page has these tabs:
@@ -68,6 +95,27 @@ Your site shows the new content at the next build, or right away with [Live Cont
 AI translation uses the [AI credits](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/organization.md#follow-ai-credits-and-storage) of your organization, unless the project has its own AI key.
 
 <StudioView page="translate" />
+
+## Set the glossary
+
+Open [/glossary](https://studio.intlayer.org/glossary) to choose how the AI translates your product names and key terms. The page is hidden from the sidebar until you check **Glossary** in **Visible sections**.
+
+Click **Add a term**, then enter its translation in each language. Check **Do not translate** for a term to keep as it is, such as a brand name. **Meaning** helps the AI when a word has several meanings.
+
+| Source            | Where to edit it                                                                                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**        | On this page                                                                                                                                                                                             |
+| **Configuration** | In [`ai.glossary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md#ai-configuration) of `intlayer.config.ts`, then run `npx intlayer config push`. Read only in Studio |
+
+If both declare the same term, the configuration wins.
+
+- **Admins** add, edit and delete terms.
+- **Members** add and edit terms. A member limited to some locales has the rights of a reviewer on these.
+- **Reviewers** edit the translations of their languages, except the source locale. They can also add a term for these languages.
+
+> The terms added in Studio apply to the translations made by Intlayer: auto-fill, and `intlayer fill` with your Intlayer account. If you run `fill` with `@intlayer/ai` and your own key, only the glossary of your configuration applies.
+
+A new term does not change the existing translations.
 
 ## Edit content on your site
 
@@ -92,7 +140,7 @@ If two dictionaries share the same key, a **Merge** button appears above [the li
 
 | Page                                                  | Use it to                                                                                                                                                      |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Group dictionaries and give the AI instructions, such as a tone or a glossary                                                                                  |
+| [/tags](https://studio.intlayer.org/tags)             | Group dictionaries and give the AI instructions, such as a tone                                                                                                |
 | [/collection](https://studio.intlayer.org/collection) | Manage lists of items sharing one key. See [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Manage several versions of the same content. See [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/variants.md) |
 

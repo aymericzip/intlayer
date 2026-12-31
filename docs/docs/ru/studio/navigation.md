@@ -91,22 +91,23 @@ URL Studio не содержат названия проекта. **Каждая
 
 ### Контент
 
-| Я хочу…                                 | Куда перейти                                          |
-| --------------------------------------- | ----------------------------------------------------- |
-| Посмотреть прогресс перевода            | [/](https://studio.intlayer.org), страница **Обзор**  |
-| Создать, изменить или удалить словарь   | [/dictionary](https://studio.intlayer.org/dictionary) |
-| Открыть один словарь                    | `/dictionary/<dictionary-key>`                        |
-| Переводить несколько словарей бок о бок | [/translate](https://studio.intlayer.org/translate)   |
-| Редактировать контент прямо на сайте    | [/editor](https://studio.intlayer.org/editor)         |
-| Управлять коллекциями                   | [/collection](https://studio.intlayer.org/collection) |
-| Управлять вариантами                    | [/variants](https://studio.intlayer.org/variants)     |
-| Давать ИИ инструкции через теги         | [/tags](https://studio.intlayer.org/tags)             |
-| Задать глоссарий, которому следует ИИ   | [/glossary](https://studio.intlayer.org/glossary)     |
-| Загрузить изображения                   | [/assets](https://studio.intlayer.org/assets)         |
-| Просматривать таблицы и записи          | [/database](https://studio.intlayer.org/database)     |
-| Импортировать или экспортировать записи | `/database/<table>`                                   |
-| Посмотреть схему таблицы                | `/database/<table>/schema`                            |
-| Очистить или удалить таблицу            | `/database/<table>/settings`                          |
+| Я хочу…                                                     | Куда перейти                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| Посмотреть прогресс перевода                                | [/](https://studio.intlayer.org), страница **Обзор**          |
+| Создать, изменить или удалить словарь                       | [/dictionary](https://studio.intlayer.org/dictionary)         |
+| Открыть один словарь                                        | `/dictionary/<dictionary-key>`                                |
+| Переводить несколько словарей бок о бок                     | [/translate](https://studio.intlayer.org/translate)           |
+| Редактировать контент прямо на сайте                        | [/editor](https://studio.intlayer.org/editor)                 |
+| Управлять коллекциями                                       | [/collection](https://studio.intlayer.org/collection)         |
+| Управлять вариантами                                        | [/variants](https://studio.intlayer.org/variants)             |
+| Давать ИИ инструкции через теги                             | [/tags](https://studio.intlayer.org/tags)                     |
+| Задать глоссарий, которому следует ИИ                       | [/glossary](https://studio.intlayer.org/glossary)             |
+| Загрузить изображения                                       | [/assets](https://studio.intlayer.org/assets)                 |
+| Просматривать таблицы и записи                              | [/database](https://studio.intlayer.org/database)             |
+| Импортировать или экспортировать записи                     | `/database/<table>`                                           |
+| Импортировать или экспортировать любой другой список в JSON | **Импорт JSON** и **Экспорт JSON** на его панели инструментов |
+| Посмотреть схему таблицы                                    | `/database/<table>/schema`                                    |
+| Очистить или удалить таблицу                                | `/database/<table>/settings`                                  |
 
 См. [Управление контентом](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/content.md) и [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_database.md).
 
@@ -134,6 +135,8 @@ URL Studio не содержат названия проекта. **Каждая
 - **Поиск** (`Ctrl + K` или `⌘ K`): открывает любую страницу, словарь, таблицу базы данных или тег и меняет тему.
 - **Кольцо использования**: оставшиеся кредиты ИИ и хранилище.
 - **ИИ-ассистент**: отвечает на вопросы о проекте и может вносить изменения, которые вы сначала подтверждаете.
+
+Нажмите значок информации рядом с заголовком страницы (**Об этой странице**), чтобы узнать, для чего она нужна, и открыть её руководство.
 
 Язык и тема Studio находятся внизу страницы.
 

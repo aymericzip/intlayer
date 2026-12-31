@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-28
+updatedAt: 2026-12-31
 priority: 6
 title: "在 Intlayer Studio 中管理内容：字典与翻译"
 description: "在 Intlayer Studio 中创建、编辑、翻译、合并和删除字典，在网站上直接编辑内容，并用标签、集合和变体进行整理。"
@@ -47,6 +47,33 @@ author: aymericzip
 
 <StudioView page="dictionary" highlight="create" />
 
+## 调整列表的列顺序
+
+向左或向右拖动列标题；如果列表有 **列** 菜单，也可以拖动其中的一行。使用键盘时，将焦点移到列标题，然后按 `Alt + Shift + ←` 或 `→`。浏览器会记住每个列表的顺序。
+
+## 导入和导出列表
+
+点击列表工具栏中的 **导出 JSON**，即可下载其中的项目。选择文件包含的内容：
+
+| 选项             | 导出的项目                                     |
+| ---------------- | ---------------------------------------------- |
+| **全部数据**     | 列表所有页面中的全部项目                       |
+| **页面筛选**     | 符合搜索和筛选条件的项目。使用搜索或筛选时显示 |
+| **已选**         | 您勾选的行。至少勾选一行时显示                 |
+| **限制项目数量** | 不超过您输入的数量                             |
+
+**导入 JSON** 读取从同一页面导出的文件。检查项目数量，然后点击 **导入**。已存在的项目会更新，其余项目会添加，不会删除任何内容。最后，对话框会列出未能导入的项目。
+
+| 列表             | 以下内容相同时更新项目     | 导入所需权限             |
+| ---------------- | -------------------------- | ------------------------ |
+| 字典、集合、变体 | ID，或键、item 和变体      | 编辑内容，且没有语言限制 |
+| 标签             | 键                         | 编辑标签                 |
+| 术语表           | 术语。配置中的术语保持不变 | 编辑术语表               |
+| 漏斗             | 名称                       | 编辑分析                 |
+| 表的记录         | ID                         | 编辑记录                 |
+
+表、资源、feature flag 和实验只能导出，不能导入。资源的导出文件包含其详细信息，不包含图片文件。
+
 ## 编辑字典
 
 在[列表](https://studio.intlayer.org/dictionary)中点击一个字典，或打开 `/dictionary/<dictionary-key>`。页面包含以下标签页：
@@ -68,6 +95,27 @@ author: aymericzip
 AI 翻译使用组织的 [AI 额度](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/organization.md#查看-ai-额度和存储)，除非项目拥有自己的 AI key。
 
 <StudioView page="translate" />
+
+## 设置术语表
+
+打开 [/glossary](https://studio.intlayer.org/glossary)，选择 AI 如何翻译您的产品名称和关键术语。在 **可见分区** 中勾选 **术语表** 之前，该页面不会显示在侧边栏中。
+
+点击 **添加术语**，然后输入每种语言的翻译。对于品牌名等需要保持原样的术语，请勾选 **不翻译**。当一个词有多个意思时，**含义** 可以帮助 AI 理解。
+
+| 来源       | 编辑位置                                                                                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio** | 在此页面                                                                                                                                                                                                  |
+| **配置**   | 在 `intlayer.config.ts` 的 [`ai.glossary`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#ai-配置-(ai)>) 中编辑，然后运行 `npx intlayer config push`。在 Studio 中为只读 |
+
+如果两处声明了同一术语，以配置为准。
+
+- **管理员**可以添加、编辑和删除术语。
+- **成员**可以添加和编辑术语。仅限部分语言的成员，在这些语言上拥有审阅者的权限。
+- **审阅者**可以编辑其负责语言的翻译，源语言除外。他们也可以为这些语言添加术语。
+
+> 在 Studio 中添加的术语适用于 Intlayer 完成的翻译：auto-fill，以及使用 Intlayer 账户运行的 `intlayer fill`。如果使用 `@intlayer/ai` 和您自己的密钥运行 `fill`，则只应用配置中的术语表。
+
+新术语不会更改现有翻译。
 
 ## 在网站上编辑内容
 
@@ -92,7 +140,7 @@ AI 翻译使用组织的 [AI 额度](https://github.com/aymericzip/intlayer/blob
 
 | 页面                                                  | 用途                                                                                                                                    |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | 为字典分组，并向 AI 提供指令，例如语气或术语表                                                                                          |
+| [/tags](https://studio.intlayer.org/tags)             | 为字典分组，并向 AI 提供指令，例如语气                                                                                                  |
 | [/collection](https://studio.intlayer.org/collection) | 管理共享同一键的项目列表。参见[集合](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | 管理同一内容的多个版本。参见[变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)      |
 

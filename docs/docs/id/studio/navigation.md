@@ -91,22 +91,23 @@ Lihat [Anggota dan peran](https://github.com/aymericzip/intlayer/blob/main/docs/
 
 ### Konten
 
-| Saya ingin…                               | Buka                                                   |
-| ----------------------------------------- | ------------------------------------------------------ |
-| Melihat progres terjemahan                | [/](https://studio.intlayer.org), halaman **Ikhtisar** |
-| Membuat, mengedit, atau menghapus kamus   | [/dictionary](https://studio.intlayer.org/dictionary)  |
-| Membuka satu kamus                        | `/dictionary/<dictionary-key>`                         |
-| Menerjemahkan beberapa kamus berdampingan | [/translate](https://studio.intlayer.org/translate)    |
-| Mengedit konten langsung di situs saya    | [/editor](https://studio.intlayer.org/editor)          |
-| Mengelola koleksi                         | [/collection](https://studio.intlayer.org/collection)  |
-| Mengelola varian                          | [/variants](https://studio.intlayer.org/variants)      |
-| Memberi instruksi ke AI dengan tag        | [/tags](https://studio.intlayer.org/tags)              |
-| Mengatur glosarium yang diikuti AI        | [/glossary](https://studio.intlayer.org/glossary)      |
-| Mengunggah gambar                         | [/assets](https://studio.intlayer.org/assets)          |
-| Menelusuri tabel dan record               | [/database](https://studio.intlayer.org/database)      |
-| Mengimpor atau mengekspor record          | `/database/<table>`                                    |
-| Membaca skema tabel                       | `/database/<table>/schema`                             |
-| Mengosongkan atau menghapus tabel         | `/database/<table>/settings`                           |
+| Saya ingin…                                      | Buka                                                   |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| Melihat progres terjemahan                       | [/](https://studio.intlayer.org), halaman **Ikhtisar** |
+| Membuat, mengedit, atau menghapus kamus          | [/dictionary](https://studio.intlayer.org/dictionary)  |
+| Membuka satu kamus                               | `/dictionary/<dictionary-key>`                         |
+| Menerjemahkan beberapa kamus berdampingan        | [/translate](https://studio.intlayer.org/translate)    |
+| Mengedit konten langsung di situs saya           | [/editor](https://studio.intlayer.org/editor)          |
+| Mengelola koleksi                                | [/collection](https://studio.intlayer.org/collection)  |
+| Mengelola varian                                 | [/variants](https://studio.intlayer.org/variants)      |
+| Memberi instruksi ke AI dengan tag               | [/tags](https://studio.intlayer.org/tags)              |
+| Mengatur glosarium yang diikuti AI               | [/glossary](https://studio.intlayer.org/glossary)      |
+| Mengunggah gambar                                | [/assets](https://studio.intlayer.org/assets)          |
+| Menelusuri tabel dan record                      | [/database](https://studio.intlayer.org/database)      |
+| Mengimpor atau mengekspor record                 | `/database/<table>`                                    |
+| Mengimpor atau mengekspor daftar lain dalam JSON | **Impor JSON** dan **Ekspor JSON** di toolbar-nya      |
+| Membaca skema tabel                              | `/database/<table>/schema`                             |
+| Mengosongkan atau menghapus tabel                | `/database/<table>/settings`                           |
 
 Lihat [Kelola konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/content.md) dan [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Lihat [Kelola konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 - **Pencarian** (`Ctrl + K` atau `⌘ K`): membuka halaman, kamus, tabel database, atau tag apa pun, serta mengubah tema.
 - **Cincin penggunaan**: sisa kredit AI dan penyimpanan.
 - **Asisten AI**: menjawab pertanyaan tentang proyek Anda dan dapat membuat perubahan, yang Anda setujui terlebih dahulu.
+
+Klik ikon info di samping judul halaman (**Tentang halaman ini**) untuk melihat kegunaan halaman dan membuka panduannya.
 
 Bahasa dan tema Studio ada di bagian bawah halaman.
 

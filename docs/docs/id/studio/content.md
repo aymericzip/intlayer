@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 6
 title: "Kelola Konten di Intlayer Studio: Kamus dan Terjemahan"
 description: "Buat, edit, terjemahkan, gabungkan, dan hapus kamus di Intlayer Studio, edit konten di situs Anda, serta atur dengan tag, koleksi, dan varian."
@@ -47,6 +47,33 @@ Keempatnya memakai lingkungan yang dipilih di bilah atas. Periksa dulu sebelum m
 
 <StudioView page="dictionary" highlight="create" />
 
+## Mengurutkan ulang kolom daftar
+
+Seret header kolom ke kiri atau ke kanan, atau seret baris di menu **Kolom** jika daftar memilikinya. Dengan keyboard, fokuskan header lalu tekan `Alt + Shift + ←` atau `→`. Browser Anda mengingat urutan setiap daftar.
+
+## Mengimpor dan mengekspor daftar
+
+Klik **Ekspor JSON** di toolbar daftar untuk mengunduh itemnya. Pilih isi file:
+
+| Pilihan                | Item yang diekspor                                                               |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| **Semua data**         | Semua item, di semua halaman daftar                                              |
+| **Filter halaman**     | Item yang cocok dengan pencarian dan filter. Muncul saat salah satunya digunakan |
+| **Pilihan**            | Baris yang Anda centang. Muncul saat minimal satu baris dicentang                |
+| **Batasi jumlah item** | Paling banyak sejumlah yang Anda masukkan                                        |
+
+**Impor JSON** membaca file yang diekspor dari halaman yang sama. Periksa jumlah item, lalu klik **Impor**. Item yang sudah ada diperbarui, yang lain ditambahkan, dan tidak ada yang dihapus. Di akhir, dialog menampilkan item yang gagal diimpor.
+
+| Daftar                 | Item diperbarui jika memiliki kesamaan          | Diperlukan untuk mengimpor            |
+| ---------------------- | ----------------------------------------------- | ------------------------------------- |
+| Kamus, koleksi, varian | ID, atau key, item, dan varian                  | Mengedit konten, tanpa batasan bahasa |
+| Tag                    | Key                                             | Mengedit tag                          |
+| Glosarium              | Istilah. Istilah dari konfigurasi dipertahankan | Mengedit glosarium                    |
+| Funnel                 | Nama                                            | Mengedit analytics                    |
+| Record tabel           | ID                                              | Mengedit record                       |
+
+Tabel, aset, feature flag, dan eksperimen dapat diekspor, tetapi tidak dapat diimpor. Ekspor aset berisi detailnya, bukan file gambarnya.
+
 ## Mengedit kamus
 
 Klik sebuah kamus di [daftar](https://studio.intlayer.org/dictionary), atau buka `/dictionary/<dictionary-key>`. Halaman ini memiliki tab berikut:
@@ -68,6 +95,27 @@ Situs Anda menampilkan konten baru pada build berikutnya, atau langsung dengan [
 Terjemahan AI memakai [kredit AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/organization.md#memantau-kredit-ai-dan-penyimpanan) organisasi Anda, kecuali proyek memiliki API key AI sendiri.
 
 <StudioView page="translate" />
+
+## Mengatur glosarium
+
+Buka [/glossary](https://studio.intlayer.org/glossary) untuk memilih cara AI menerjemahkan nama produk dan istilah penting Anda. Halaman ini tersembunyi dari sidebar sampai Anda mencentang **Glosarium** di **Bagian yang terlihat**.
+
+Klik **Tambah istilah**, lalu masukkan terjemahannya dalam setiap bahasa. Centang **Jangan terjemahkan** untuk istilah yang harus tetap sama, seperti nama merek. **Arti** membantu AI saat sebuah kata memiliki beberapa arti.
+
+| Sumber          | Tempat mengeditnya                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Studio**      | Di halaman ini                                                                                                                                                                                                     |
+| **Konfigurasi** | Di [`ai.glossary`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#konfigurasi-ai-(ai)>) pada `intlayer.config.ts`, lalu jalankan `npx intlayer config push`. Hanya baca di Studio |
+
+Jika keduanya mendeklarasikan istilah yang sama, konfigurasi yang berlaku.
+
+- **Admin** menambah, mengedit, dan menghapus istilah.
+- **Anggota** menambah dan mengedit istilah. Anggota yang dibatasi pada bahasa tertentu memiliki hak peninjau untuk bahasa tersebut.
+- **Peninjau** mengedit terjemahan bahasa mereka, kecuali bahasa sumber. Mereka juga dapat menambah istilah untuk bahasa tersebut.
+
+> Istilah yang ditambahkan di Studio berlaku untuk terjemahan yang dibuat Intlayer: auto-fill, dan `intlayer fill` dengan akun Intlayer Anda. Jika Anda menjalankan `fill` dengan `@intlayer/ai` dan key Anda sendiri, hanya glosarium di konfigurasi yang berlaku.
+
+Istilah baru tidak mengubah terjemahan yang sudah ada.
 
 ## Mengedit konten di situs Anda
 
@@ -92,7 +140,7 @@ Jika dua kamus memiliki key yang sama, tombol **Gabungkan** muncul di atas [daft
 
 | Halaman                                               | Gunakan untuk                                                                                                                                                   |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Mengelompokkan kamus dan memberi instruksi ke AI, seperti nada bahasa atau glosarium                                                                            |
+| [/tags](https://studio.intlayer.org/tags)             | Mengelompokkan kamus dan memberi instruksi ke AI, seperti nada bahasa                                                                                           |
 | [/collection](https://studio.intlayer.org/collection) | Mengelola daftar item yang berbagi satu key. Lihat [Koleksi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Mengelola beberapa versi dari konten yang sama. Lihat [Varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md)  |
 

@@ -91,22 +91,23 @@ Voir [Membres et rôles](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 ### Contenu
 
-| Je veux…                                     | Aller sur                                                    |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| Voir l'avancement des traductions            | [/](https://studio.intlayer.org), la page **Vue d’ensemble** |
-| Créer, modifier ou supprimer un dictionnaire | [/dictionary](https://studio.intlayer.org/dictionary)        |
-| Ouvrir un dictionnaire                       | `/dictionary/<dictionary-key>`                               |
-| Traduire plusieurs dictionnaires côte à côte | [/translate](https://studio.intlayer.org/translate)          |
-| Modifier le contenu directement sur mon site | [/editor](https://studio.intlayer.org/editor)                |
-| Gérer les collections                        | [/collection](https://studio.intlayer.org/collection)        |
-| Gérer les variantes                          | [/variants](https://studio.intlayer.org/variants)            |
-| Donner des instructions à l'IA avec des tags | [/tags](https://studio.intlayer.org/tags)                    |
-| Définir le glossaire suivi par l'IA          | [/glossary](https://studio.intlayer.org/glossary)            |
-| Téléverser des images                        | [/assets](https://studio.intlayer.org/assets)                |
-| Parcourir les tables et les enregistrements  | [/database](https://studio.intlayer.org/database)            |
-| Importer ou exporter des enregistrements     | `/database/<table>`                                          |
-| Lire le schéma d'une table                   | `/database/<table>/schema`                                   |
-| Vider ou supprimer une table                 | `/database/<table>/settings`                                 |
+| Je veux…                                       | Aller sur                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| Voir l'avancement des traductions              | [/](https://studio.intlayer.org), la page **Vue d’ensemble**        |
+| Créer, modifier ou supprimer un dictionnaire   | [/dictionary](https://studio.intlayer.org/dictionary)               |
+| Ouvrir un dictionnaire                         | `/dictionary/<dictionary-key>`                                      |
+| Traduire plusieurs dictionnaires côte à côte   | [/translate](https://studio.intlayer.org/translate)                 |
+| Modifier le contenu directement sur mon site   | [/editor](https://studio.intlayer.org/editor)                       |
+| Gérer les collections                          | [/collection](https://studio.intlayer.org/collection)               |
+| Gérer les variantes                            | [/variants](https://studio.intlayer.org/variants)                   |
+| Donner des instructions à l'IA avec des tags   | [/tags](https://studio.intlayer.org/tags)                           |
+| Définir le glossaire suivi par l'IA            | [/glossary](https://studio.intlayer.org/glossary)                   |
+| Téléverser des images                          | [/assets](https://studio.intlayer.org/assets)                       |
+| Parcourir les tables et les enregistrements    | [/database](https://studio.intlayer.org/database)                   |
+| Importer ou exporter des enregistrements       | `/database/<table>`                                                 |
+| Importer ou exporter toute autre liste en JSON | **Importer un JSON** et **Exporter en JSON** dans sa barre d'outils |
+| Lire le schéma d'une table                     | `/database/<table>/schema`                                          |
+| Vider ou supprimer une table                   | `/database/<table>/settings`                                        |
 
 Voir [Gérer le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/content.md) et [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Voir [Gérer le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/d
 - **Recherche** (`Ctrl + K` ou `⌘ K`) : ouvre n'importe quelle page, dictionnaire, table ou tag, et change le thème.
 - **Anneau d'utilisation** : crédits IA et stockage restants.
 - **Assistant IA** : répond aux questions sur votre projet et peut effectuer des modifications, que vous approuvez d'abord.
+
+Cliquez sur l'icône d'information à côté du titre d'une page (**À propos de cette page**) pour voir à quoi elle sert et ouvrir son guide.
 
 La langue et le thème de Studio se trouvent en bas de page.
 

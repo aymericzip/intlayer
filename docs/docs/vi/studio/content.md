@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-28
+updatedAt: 2026-12-31
 priority: 6
 title: "Quản lý nội dung trong Intlayer Studio: từ điển và bản dịch"
 description: "Tạo, chỉnh sửa, dịch, hợp nhất và xóa từ điển trong Intlayer Studio, chỉnh sửa nội dung trên trang của bạn và sắp xếp bằng thẻ, bộ sưu tập và biến thể."
@@ -47,6 +47,33 @@ Cả bốn trang dùng môi trường đang chọn ở thanh trên cùng. Hãy k
 
 <StudioView page="dictionary" highlight="create" />
 
+## Sắp xếp lại các cột của danh sách
+
+Kéo tiêu đề cột sang trái hoặc phải, hoặc kéo một dòng trong menu **Cột** nếu danh sách có menu này. Với bàn phím, đưa focus vào tiêu đề rồi nhấn `Alt + Shift + ←` hoặc `→`. Trình duyệt ghi nhớ thứ tự của từng danh sách.
+
+## Nhập và xuất danh sách
+
+Nhấp **Xuất JSON** trên thanh công cụ của danh sách để tải các mục xuống. Chọn nội dung của tệp:
+
+| Lựa chọn                  | Các mục được xuất                                                       |
+| ------------------------- | ----------------------------------------------------------------------- |
+| **Tất cả dữ liệu**        | Mọi mục, trên mọi trang của danh sách                                   |
+| **Bộ lọc của trang**      | Các mục khớp với tìm kiếm và bộ lọc. Hiển thị khi có dùng một trong hai |
+| **Đã chọn**               | Các hàng bạn đã chọn. Hiển thị khi có ít nhất một hàng được chọn        |
+| **Giới hạn số lượng mục** | Tối đa bằng số bạn nhập                                                 |
+
+**Nhập JSON** đọc tệp được xuất từ cùng trang. Kiểm tra số mục, rồi nhấp **Nhập**. Mục đã có được cập nhật, các mục khác được thêm, và không có gì bị xóa. Cuối cùng, hộp thoại liệt kê các mục không nhập được.
+
+| Danh sách                     | Mục được cập nhật khi trùng                             | Quyền cần có để nhập                        |
+| ----------------------------- | ------------------------------------------------------- | ------------------------------------------- |
+| Từ điển, bộ sưu tập, biến thể | ID, hoặc khóa, item và biến thể                         | Chỉnh sửa nội dung, không giới hạn ngôn ngữ |
+| Thẻ                           | Khóa                                                    | Chỉnh sửa thẻ                               |
+| Bảng thuật ngữ                | Thuật ngữ. Các thuật ngữ trong cấu hình được giữ nguyên | Chỉnh sửa bảng thuật ngữ                    |
+| Funnel                        | Tên                                                     | Chỉnh sửa analytics                         |
+| Bản ghi của một bảng          | ID                                                      | Chỉnh sửa bản ghi                           |
+
+Bảng, asset, feature flag và thử nghiệm có thể xuất nhưng không thể nhập. Tệp xuất của asset chứa thông tin của chúng, không chứa tệp hình ảnh.
+
 ## Chỉnh sửa từ điển
 
 Nhấp vào một từ điển trong [danh sách](https://studio.intlayer.org/dictionary), hoặc mở `/dictionary/<dictionary-key>`. Trang có các tab sau:
@@ -68,6 +95,27 @@ Trang của bạn hiển thị nội dung mới ở lần build tiếp theo, ho�
 Dịch bằng AI dùng [tín dụng AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/organization.md#theo-doi-tin-dung-ai-va-dung-luong) của tổ chức, trừ khi dự án có AI key riêng.
 
 <StudioView page="translate" />
+
+## Thiết lập bảng thuật ngữ
+
+Mở [/glossary](https://studio.intlayer.org/glossary) để chọn cách AI dịch tên sản phẩm và các thuật ngữ quan trọng. Trang này bị ẩn khỏi thanh bên cho đến khi bạn chọn **Bảng thuật ngữ** trong **Các mục hiển thị**.
+
+Nhấp **Thêm thuật ngữ**, rồi nhập bản dịch cho từng ngôn ngữ. Chọn **Không dịch** cho thuật ngữ cần giữ nguyên, chẳng hạn tên thương hiệu. **Ý nghĩa** giúp AI khi một từ có nhiều nghĩa.
+
+| Nguồn        | Nơi chỉnh sửa                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Studio**   | Trên trang này                                                                                                                                                                                               |
+| **Cấu hình** | Trong [`ai.glossary`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#cau-hinh-ai-(ai)>) của `intlayer.config.ts`, rồi chạy `npx intlayer config push`. Chỉ đọc trong Studio |
+
+Nếu cả hai khai báo cùng một thuật ngữ, cấu hình được ưu tiên.
+
+- **Admin** thêm, chỉnh sửa và xóa thuật ngữ.
+- **Thành viên** thêm và chỉnh sửa thuật ngữ. Thành viên bị giới hạn ở một số ngôn ngữ có quyền của người duyệt trên các ngôn ngữ đó.
+- **Người duyệt** chỉnh sửa bản dịch của ngôn ngữ mình phụ trách, trừ ngôn ngữ nguồn. Họ cũng có thể thêm thuật ngữ cho các ngôn ngữ này.
+
+> Thuật ngữ thêm trong Studio áp dụng cho các bản dịch do Intlayer thực hiện: auto-fill, và `intlayer fill` với tài khoản Intlayer của bạn. Nếu bạn chạy `fill` với `@intlayer/ai` và khóa riêng, chỉ bảng thuật ngữ trong cấu hình được áp dụng.
+
+Thuật ngữ mới không thay đổi các bản dịch hiện có.
 
 ## Chỉnh sửa nội dung trên trang của bạn
 
@@ -92,7 +140,7 @@ Nếu hai từ điển dùng chung một key, nút **Hợp nhất** xuất hiệ
 
 | Trang                                                 | Dùng để                                                                                                                                                           |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Nhóm các từ điển và đưa hướng dẫn cho AI, chẳng hạn giọng văn hoặc bảng thuật ngữ                                                                                 |
+| [/tags](https://studio.intlayer.org/tags)             | Nhóm các từ điển và đưa hướng dẫn cho AI, chẳng hạn giọng văn                                                                                                     |
 | [/collection](https://studio.intlayer.org/collection) | Quản lý danh sách các mục dùng chung một key. Xem [Bộ sưu tập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Quản lý nhiều phiên bản của cùng một nội dung. Xem [Biến thể](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md)     |
 

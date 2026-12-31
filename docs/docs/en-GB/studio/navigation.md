@@ -105,6 +105,7 @@ See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/do
 | Upload images                               | [/assets](https://studio.intlayer.org/assets)           |
 | Browse tables and records                   | [/database](https://studio.intlayer.org/database)       |
 | Import or export records                    | `/database/<table>`                                     |
+| Import or export any other list in JSON     | **Import JSON** and **Export JSON** in its toolbar      |
 | Read the schema of a table                  | `/database/<table>/schema`                              |
 | Empty or delete a table                     | `/database/<table>/settings`                            |
 
@@ -134,6 +135,8 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 - **Search** (`Ctrl + K` or `⌘ K`): opens any page, dictionary, database table or tag, and changes the theme.
 - **Usage ring**: AI credits and storage left.
 - **AI assistant**: answers questions about your project and can make changes, which you approve first.
+
+Click the info icon next to the title of a page (**About this page**) to see what the page is for and open its guide.
 
 The language and theme of Studio are at the bottom of the page.
 

@@ -91,22 +91,23 @@ Studio URL में प्रोजेक्ट का नाम नहीं �
 
 ### सामग्री
 
-| मैं चाहता हूँ…                           | यहाँ जाएँ                                               |
-| ------------------------------------ | ----------------------------------------------------- |
-| अनुवाद की प्रगति देखना                  | [/](https://studio.intlayer.org), **अवलोकन** पेज       |
-| शब्दकोश बनाना, संपादित करना या हटाना   | [/dictionary](https://studio.intlayer.org/dictionary) |
-| एक शब्दकोश खोलना                      | `/dictionary/<dictionary-key>`                        |
-| कई शब्दकोशों का साथ-साथ अनुवाद करना     | [/translate](https://studio.intlayer.org/translate)   |
-| सीधे अपनी साइट पर सामग्री संपादित करना  | [/editor](https://studio.intlayer.org/editor)         |
-| संग्रह प्रबंधित करना                     | [/collection](https://studio.intlayer.org/collection) |
-| वेरिएंट प्रबंधित करना                    | [/variants](https://studio.intlayer.org/variants)     |
-| टैग से AI को निर्देश देना                 | [/tags](https://studio.intlayer.org/tags)             |
-| AI जिस शब्दावली का पालन करे उसे सेट करना | [/glossary](https://studio.intlayer.org/glossary)     |
-| छवियाँ अपलोड करना                     | [/assets](https://studio.intlayer.org/assets)         |
-| टेबल और रिकॉर्ड देखना                   | [/database](https://studio.intlayer.org/database)     |
-| रिकॉर्ड import या export करना         | `/database/<table>`                                   |
-| टेबल का schema पढ़ना                   | `/database/<table>/schema`                            |
-| टेबल खाली करना या हटाना               | `/database/<table>/settings`                          |
+| मैं चाहता हूँ…                                   | यहाँ जाएँ                                               |
+| -------------------------------------------- | ----------------------------------------------------- |
+| अनुवाद की प्रगति देखना                          | [/](https://studio.intlayer.org), **अवलोकन** पेज       |
+| शब्दकोश बनाना, संपादित करना या हटाना           | [/dictionary](https://studio.intlayer.org/dictionary) |
+| एक शब्दकोश खोलना                              | `/dictionary/<dictionary-key>`                        |
+| कई शब्दकोशों का साथ-साथ अनुवाद करना             | [/translate](https://studio.intlayer.org/translate)   |
+| सीधे अपनी साइट पर सामग्री संपादित करना          | [/editor](https://studio.intlayer.org/editor)         |
+| संग्रह प्रबंधित करना                             | [/collection](https://studio.intlayer.org/collection) |
+| वेरिएंट प्रबंधित करना                            | [/variants](https://studio.intlayer.org/variants)     |
+| टैग से AI को निर्देश देना                         | [/tags](https://studio.intlayer.org/tags)             |
+| AI जिस शब्दावली का पालन करे उसे सेट करना         | [/glossary](https://studio.intlayer.org/glossary)     |
+| छवियाँ अपलोड करना                             | [/assets](https://studio.intlayer.org/assets)         |
+| टेबल और रिकॉर्ड देखना                           | [/database](https://studio.intlayer.org/database)     |
+| रिकॉर्ड import या export करना                 | `/database/<table>`                                   |
+| कोई भी दूसरी सूची JSON में import या export करना | उसके टूलबार में **JSON इम्पोर्ट करें** और **JSON एक्सपोर्ट करें** |
+| टेबल का schema पढ़ना                           | `/database/<table>/schema`                            |
+| टेबल खाली करना या हटाना                       | `/database/<table>/settings`                          |
 
 देखें [सामग्री प्रबंधित करें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/content.md) और [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md)।
 
@@ -134,6 +135,8 @@ Studio URL में प्रोजेक्ट का नाम नहीं �
 - **खोज** (`Ctrl + K` या `⌘ K`): कोई भी पेज, शब्दकोश, डेटाबेस टेबल या टैग खोलता है, और theme बदलता है।
 - **Usage ring**: बचे हुए AI क्रेडिट और स्टोरेज।
 - **एआई सहायक**: आपके प्रोजेक्ट के बारे में सवालों के जवाब देता है और बदलाव कर सकता है, जिन्हें पहले आप मंज़ूर करते हैं।
+
+पेज किस काम का है यह देखने और उसकी गाइड खोलने के लिए पेज के शीर्षक के पास वाले जानकारी आइकन (**इस पेज के बारे में**) पर क्लिक करें।
 
 Studio की भाषा और theme पेज के नीचे हैं।
 

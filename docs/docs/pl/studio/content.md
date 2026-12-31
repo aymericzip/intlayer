@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 6
 title: "Zarządzanie treścią w Intlayer Studio: słowniki i tłumaczenia"
 description: "Twórz, edytuj, tłumacz, scalaj i usuwaj słowniki w Intlayer Studio, edytuj treść na stronie i porządkuj ją tagami, kolekcjami i wariantami."
@@ -47,6 +47,33 @@ Wszystkie cztery używają środowiska wybranego na górnym pasku. Sprawdź je p
 
 <StudioView page="dictionary" highlight="create" />
 
+## Zmiana kolejności kolumn listy
+
+Przeciągnij nagłówek kolumny w lewo lub w prawo albo przeciągnij wiersz w menu **Kolumny**, jeśli lista je ma. Na klawiaturze ustaw fokus na nagłówku i naciśnij `Alt + Shift + ←` lub `→`. Przeglądarka zapamiętuje kolejność dla każdej listy.
+
+## Import i eksport listy
+
+Kliknij **Eksportuj JSON** na pasku narzędzi listy, aby pobrać jej elementy. Wybierz, co ma zawierać plik:
+
+| Wybór                         | Eksportowane elementy                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| **Wszystkie dane**            | Wszystkie elementy ze wszystkich stron listy                                       |
+| **Filtry strony**             | Elementy zgodne z wyszukiwaniem i filtrami. Widoczne, gdy któryś z nich jest użyty |
+| **Zaznaczone**                | Zaznaczone wiersze. Widoczne, gdy zaznaczono co najmniej jeden wiersz              |
+| **Ogranicz liczbę elementów** | Nie więcej niż podana liczba                                                       |
+
+**Importuj JSON** odczytuje plik wyeksportowany z tej samej strony. Sprawdź liczbę elementów i kliknij **Importuj**. Istniejące elementy są aktualizowane, pozostałe dodawane i nic nie jest usuwane. Na koniec okno pokazuje elementy, których nie udało się zaimportować.
+
+| Lista                        | Element jest aktualizowany, gdy zgadza się         | Wymagane do importu                     |
+| ---------------------------- | -------------------------------------------------- | --------------------------------------- |
+| Słowniki, kolekcje, warianty | ID albo klucz, item i wariant                      | Edycja treści, bez ograniczenia języków |
+| Tagi                         | Klucz                                              | Edycja tagów                            |
+| Glosariusz                   | Termin. Terminy z konfiguracji pozostają bez zmian | Edycja glosariusza                      |
+| Funnele                      | Nazwa                                              | Edycja analytics                        |
+| Rekordy tabeli               | ID                                                 | Edycja rekordów                         |
+
+Tabele, assety, feature flagi i eksperymenty można eksportować, ale nie importować. Eksport assetów zawiera ich dane, a nie pliki obrazów.
+
 ## Edycja słownika
 
 Kliknij słownik na [liście](https://studio.intlayer.org/dictionary) albo otwórz `/dictionary/<dictionary-key>`. Strona ma następujące karty:
@@ -68,6 +95,27 @@ Twoja strona pokaże nową treść przy następnym buildzie albo od razu dzięki
 Tłumaczenie AI zużywa [kredyty AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/studio/organization.md#sledzenie-kredytow-ai-i-pamieci) organizacji, chyba że projekt ma własny klucz AI.
 
 <StudioView page="translate" />
+
+## Ustawianie glosariusza
+
+Otwórz [/glossary](https://studio.intlayer.org/glossary), aby wybrać, jak AI tłumaczy nazwy produktów i kluczowe terminy. Strona jest ukryta na pasku bocznym, dopóki nie zaznaczysz **Glosariusz** w **Widoczne sekcje**.
+
+Kliknij **Dodaj termin**, a następnie wpisz tłumaczenie w każdym języku. Zaznacz **Nie tłumacz** dla terminu, który ma pozostać bez zmian, np. nazwy marki. **Znaczenie** pomaga AI, gdy słowo ma kilka znaczeń.
+
+| Źródło           | Gdzie edytować                                                                                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**       | Na tej stronie                                                                                                                                                                                                                   |
+| **Konfiguracja** | W [`ai.glossary`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#konfiguracja-ai-(ai)>) w pliku `intlayer.config.ts`, a następnie uruchom `npx intlayer config push`. W Studio tylko do odczytu |
+
+Jeśli oba źródła deklarują ten sam termin, wygrywa konfiguracja.
+
+- **Administratorzy** dodają, edytują i usuwają terminy.
+- **Członkowie** dodają i edytują terminy. Członek ograniczony do wybranych języków ma w nich uprawnienia recenzenta.
+- **Recenzenci** edytują tłumaczenia w swoich językach, oprócz języka źródłowego. Mogą też dodać termin dla tych języków.
+
+> Terminy dodane w Studio dotyczą tłumaczeń wykonywanych przez Intlayer: auto-fill oraz `intlayer fill` z kontem Intlayer. Jeśli uruchamiasz `fill` z `@intlayer/ai` i własnym kluczem, działa tylko glosariusz z konfiguracji.
+
+Nowy termin nie zmienia istniejących tłumaczeń.
 
 ## Edycja treści na stronie
 
@@ -92,7 +140,7 @@ Jeśli dwa słowniki mają ten sam klucz, nad [listą](https://studio.intlayer.o
 
 | Strona                                                | Do czego służy                                                                                                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Grupowanie słowników i instrukcje dla AI, np. ton lub glosariusz                                                                                                    |
+| [/tags](https://studio.intlayer.org/tags)             | Grupowanie słowników i instrukcje dla AI, np. ton                                                                                                                   |
 | [/collection](https://studio.intlayer.org/collection) | Zarządzanie listami elementów o jednym kluczu. Zobacz [Kolekcje](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Zarządzanie kilkoma wersjami tej samej treści. Zobacz [Warianty](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/variants.md)    |
 

@@ -91,22 +91,23 @@ Studio URL에는 프로젝트 이름이 포함되지 않습니다. **각 페이�
 
 ### 콘텐츠
 
-| 하고 싶은 일                  | 이동할 곳                                             |
-| ----------------------------- | ----------------------------------------------------- |
-| 번역 진행률 확인              | [/](https://studio.intlayer.org), **개요** 페이지     |
-| 사전 생성, 편집, 삭제         | [/dictionary](https://studio.intlayer.org/dictionary) |
-| 사전 하나 열기                | `/dictionary/<dictionary-key>`                        |
-| 여러 사전을 나란히 번역       | [/translate](https://studio.intlayer.org/translate)   |
-| 내 사이트에서 직접 편집       | [/editor](https://studio.intlayer.org/editor)         |
-| 컬렉션 관리                   | [/collection](https://studio.intlayer.org/collection) |
-| 변형 관리                     | [/variants](https://studio.intlayer.org/variants)     |
-| 태그로 AI에 지침 제공         | [/tags](https://studio.intlayer.org/tags)             |
-| AI가 따르는 용어집 설정       | [/glossary](https://studio.intlayer.org/glossary)     |
-| 이미지 업로드                 | [/assets](https://studio.intlayer.org/assets)         |
-| 테이블과 레코드 둘러보기      | [/database](https://studio.intlayer.org/database)     |
-| 레코드 가져오기 또는 내보내기 | `/database/<table>`                                   |
-| 테이블 schema 보기            | `/database/<table>/schema`                            |
-| 테이블 비우기 또는 삭제       | `/database/<table>/settings`                          |
+| 하고 싶은 일                                | 이동할 곳                                             |
+| ------------------------------------------- | ----------------------------------------------------- |
+| 번역 진행률 확인                            | [/](https://studio.intlayer.org), **개요** 페이지     |
+| 사전 생성, 편집, 삭제                       | [/dictionary](https://studio.intlayer.org/dictionary) |
+| 사전 하나 열기                              | `/dictionary/<dictionary-key>`                        |
+| 여러 사전을 나란히 번역                     | [/translate](https://studio.intlayer.org/translate)   |
+| 내 사이트에서 직접 편집                     | [/editor](https://studio.intlayer.org/editor)         |
+| 컬렉션 관리                                 | [/collection](https://studio.intlayer.org/collection) |
+| 변형 관리                                   | [/variants](https://studio.intlayer.org/variants)     |
+| 태그로 AI에 지침 제공                       | [/tags](https://studio.intlayer.org/tags)             |
+| AI가 따르는 용어집 설정                     | [/glossary](https://studio.intlayer.org/glossary)     |
+| 이미지 업로드                               | [/assets](https://studio.intlayer.org/assets)         |
+| 테이블과 레코드 둘러보기                    | [/database](https://studio.intlayer.org/database)     |
+| 레코드 가져오기 또는 내보내기               | `/database/<table>`                                   |
+| 다른 목록을 JSON으로 가져오기 또는 내보내기 | 도구 모음의 **JSON 가져오기** 및 **JSON 내보내기**    |
+| 테이블 schema 보기                          | `/database/<table>/schema`                            |
+| 테이블 비우기 또는 삭제                     | `/database/<table>/settings`                          |
 
 [콘텐츠 관리](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/content.md)와 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md)를 참고하세요.
 
@@ -134,6 +135,8 @@ Studio URL에는 프로젝트 이름이 포함되지 않습니다. **각 페이�
 - **검색**(`Ctrl + K` 또는 `⌘ K`): 페이지, 사전, 데이터베이스 테이블, 태그를 열고 테마를 변경합니다.
 - **사용량 링**: 남은 AI 크레딧과 스토리지.
 - **AI 어시스턴트**: 프로젝트에 대한 질문에 답하고, 사용자가 먼저 승인하면 변경 작업을 수행합니다.
+
+페이지 제목 옆의 정보 아이콘(**이 페이지 정보**)을 클릭하면 페이지의 용도를 확인하고 가이드를 열 수 있습니다.
 
 Studio의 언어와 테마는 페이지 하단에 있습니다.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 6
 title: "Inhalte in Intlayer Studio verwalten: Wörterbücher und Übersetzungen"
 description: "Erstellen, bearbeiten, übersetzen, zusammenführen und löschen Sie Wörterbücher in Intlayer Studio, bearbeiten Sie Inhalte auf Ihrer Website und organisieren Sie sie mit Tags, Sammlungen und Varianten."
@@ -47,6 +47,33 @@ Alle vier verwenden die in der oberen Leiste ausgewählte Umgebung. Prüfen Sie 
 
 <StudioView page="dictionary" highlight="create" />
 
+## Spalten einer Liste neu anordnen
+
+Ziehen Sie eine Spaltenüberschrift nach links oder rechts, oder eine Zeile im Menü **Spalten**, falls die Liste eines hat. Mit der Tastatur: Fokussieren Sie die Überschrift und drücken Sie `Alt + Shift + ←` oder `→`. Ihr Browser merkt sich die Reihenfolge jeder Liste.
+
+## Eine Liste importieren und exportieren
+
+Klicken Sie in der Symbolleiste einer Liste auf **JSON exportieren**, um ihre Einträge herunterzuladen. Wählen Sie, was die Datei enthält:
+
+| Auswahl                           | Exportierte Einträge                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Alle Daten**                    | Alle Einträge auf allen Seiten der Liste                                                            |
+| **Filter der Seite**              | Die Einträge, die der Suche und den Filtern entsprechen. Wird angezeigt, wenn eines davon aktiv ist |
+| **Auswahl**                       | Die markierten Zeilen. Wird angezeigt, wenn mindestens eine Zeile markiert ist                      |
+| **Anzahl der Einträge begrenzen** | Höchstens die eingegebene Anzahl                                                                    |
+
+**JSON importieren** liest eine Datei, die von derselben Seite exportiert wurde. Prüfen Sie die Anzahl der Einträge und klicken Sie auf **Importieren**. Vorhandene Einträge werden aktualisiert, die anderen hinzugefügt, und nichts wird gelöscht. Am Ende zeigt der Dialog die Einträge, die nicht importiert werden konnten.
+
+| Liste                               | Ein Eintrag wird aktualisiert bei gleichem Wert für      | Zum Importieren erforderlich                |
+| ----------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
+| Wörterbücher, Sammlungen, Varianten | ID, oder Schlüssel, Item und Variante                    | Inhalte bearbeiten, ohne Sprachbeschränkung |
+| Tags                                | Schlüssel                                                | Tags bearbeiten                             |
+| Glossar                             | Begriff. Begriffe aus der Konfiguration bleiben erhalten | Glossar bearbeiten                          |
+| Funnels                             | Name                                                     | Analytics bearbeiten                        |
+| Datensätze einer Tabelle            | ID                                                       | Datensätze bearbeiten                       |
+
+Tabellen, Assets, Feature Flags und Experimente lassen sich exportieren, aber nicht importieren. Der Export der Assets enthält ihre Angaben, nicht die Bilddateien.
+
 ## Ein Wörterbuch bearbeiten
 
 Klicken Sie in [der Liste](https://studio.intlayer.org/dictionary) auf ein Wörterbuch oder öffnen Sie `/dictionary/<dictionary-key>`. Die Seite hat diese Tabs:
@@ -68,6 +95,27 @@ Ihre Website zeigt den neuen Inhalt beim nächsten Build oder sofort mit [Live C
 KI-Übersetzung verbraucht die [KI-Credits](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/organization.md#ki-credits-und-speicher-verfolgen) Ihrer Organisation, sofern das Projekt keinen eigenen KI-Schlüssel hat.
 
 <StudioView page="translate" />
+
+## Das Glossar festlegen
+
+Öffnen Sie [/glossary](https://studio.intlayer.org/glossary), um festzulegen, wie die KI Ihre Produktnamen und wichtigen Begriffe übersetzt. Die Seite ist in der Seitenleiste ausgeblendet, bis Sie **Glossar** unter **Sichtbare Bereiche** aktivieren.
+
+Klicken Sie auf **Begriff hinzufügen** und geben Sie die Übersetzung in jeder Sprache ein. Aktivieren Sie **Nicht übersetzen** für einen Begriff, der unverändert bleiben soll, etwa einen Markennamen. **Bedeutung** hilft der KI, wenn ein Wort mehrere Bedeutungen hat.
+
+| Quelle            | Wo Sie ihn bearbeiten                                                                                                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**        | Auf dieser Seite                                                                                                                                                                                                      |
+| **Konfiguration** | In [`ai.glossary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md#ki-konfiguration) der `intlayer.config.ts`, danach `npx intlayer config push` ausführen. In Studio schreibgeschützt |
+
+Wenn beide denselben Begriff deklarieren, gilt die Konfiguration.
+
+- **Admins** können Begriffe hinzufügen, bearbeiten und löschen.
+- **Mitglieder** können Begriffe hinzufügen und bearbeiten. Ein auf bestimmte Sprachen beschränktes Mitglied hat für diese die Rechte eines Prüfers.
+- **Prüfer** bearbeiten die Übersetzungen ihrer Sprachen, außer der Ausgangssprache. Sie können auch einen Begriff für diese Sprachen hinzufügen.
+
+> Die in Studio hinzugefügten Begriffe gelten für Übersetzungen durch Intlayer: Auto-Fill und `intlayer fill` mit Ihrem Intlayer-Konto. Wenn Sie `fill` mit `@intlayer/ai` und eigenem Schlüssel ausführen, gilt nur das Glossar Ihrer Konfiguration.
+
+Ein neuer Begriff ändert vorhandene Übersetzungen nicht.
 
 ## Inhalte auf Ihrer Website bearbeiten
 
@@ -92,7 +140,7 @@ Wenn zwei Wörterbücher denselben Schlüssel haben, erscheint über [der Liste]
 
 | Seite                                                 | Verwenden Sie sie, um                                                                                                                                                               |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Wörterbücher zu gruppieren und der KI Anweisungen zu geben, etwa einen Tonfall oder ein Glossar                                                                                     |
+| [/tags](https://studio.intlayer.org/tags)             | Wörterbücher zu gruppieren und der KI Anweisungen zu geben, etwa einen Tonfall                                                                                                      |
 | [/collection](https://studio.intlayer.org/collection) | Listen von Elementen mit gemeinsamem Schlüssel zu verwalten. Siehe [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | mehrere Versionen desselben Inhalts zu verwalten. Siehe [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/variants.md)                  |
 

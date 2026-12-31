@@ -105,6 +105,7 @@ See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/do
 | Upload images                               | [/assets](https://studio.intlayer.org/assets)           |
 | Browse tables and records                   | [/database](https://studio.intlayer.org/database)       |
 | Import or export records                    | `/database/<table>`                                     |
+| Import or export any other list in JSON     | **Import JSON** and **Export JSON** in its toolbar      |
 | Read the schema of a table                  | `/database/<table>/schema`                              |
 | Empty or delete a table                     | `/database/<table>/settings`                            |
 

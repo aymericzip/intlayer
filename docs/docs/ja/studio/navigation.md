@@ -91,22 +91,23 @@ Studio の URL にはプロジェクト名が含まれません。**各ページ
 
 ### コンテンツ
 
-| やりたいこと                       | 移動先                                                |
-| ---------------------------------- | ----------------------------------------------------- |
-| 翻訳の進捗を確認する               | [/](https://studio.intlayer.org)、**概要** ページ     |
-| 辞書の作成、編集、削除             | [/dictionary](https://studio.intlayer.org/dictionary) |
-| 1 つの辞書を開く                   | `/dictionary/<dictionary-key>`                        |
-| 複数の辞書を並べて翻訳する         | [/translate](https://studio.intlayer.org/translate)   |
-| サイト上でコンテンツを直接編集する | [/editor](https://studio.intlayer.org/editor)         |
-| コレクションを管理する             | [/collection](https://studio.intlayer.org/collection) |
-| バリアントを管理する               | [/variants](https://studio.intlayer.org/variants)     |
-| タグで AI に指示する               | [/tags](https://studio.intlayer.org/tags)             |
-| AI が従う用語集の設定              | [/glossary](https://studio.intlayer.org/glossary)     |
-| 画像をアップロードする             | [/assets](https://studio.intlayer.org/assets)         |
-| テーブルとレコードを閲覧する       | [/database](https://studio.intlayer.org/database)     |
-| レコードのインポートやエクスポート | `/database/<table>`                                   |
-| テーブルのスキーマを確認する       | `/database/<table>/schema`                            |
-| テーブルを空にする、または削除する | `/database/<table>/settings`                          |
+| やりたいこと                                     | 移動先                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| 翻訳の進捗を確認する                             | [/](https://studio.intlayer.org)、**概要** ページ             |
+| 辞書の作成、編集、削除                           | [/dictionary](https://studio.intlayer.org/dictionary)         |
+| 1 つの辞書を開く                                 | `/dictionary/<dictionary-key>`                                |
+| 複数の辞書を並べて翻訳する                       | [/translate](https://studio.intlayer.org/translate)           |
+| サイト上でコンテンツを直接編集する               | [/editor](https://studio.intlayer.org/editor)                 |
+| コレクションを管理する                           | [/collection](https://studio.intlayer.org/collection)         |
+| バリアントを管理する                             | [/variants](https://studio.intlayer.org/variants)             |
+| タグで AI に指示する                             | [/tags](https://studio.intlayer.org/tags)                     |
+| AI が従う用語集の設定                            | [/glossary](https://studio.intlayer.org/glossary)             |
+| 画像をアップロードする                           | [/assets](https://studio.intlayer.org/assets)                 |
+| テーブルとレコードを閲覧する                     | [/database](https://studio.intlayer.org/database)             |
+| レコードのインポートやエクスポート               | `/database/<table>`                                           |
+| その他のリストを JSON でインポート・エクスポート | ツールバーの **JSON をインポート** と **JSON をエクスポート** |
+| テーブルのスキーマを確認する                     | `/database/<table>/schema`                                    |
+| テーブルを空にする、または削除する               | `/database/<table>/settings`                                  |
 
 [コンテンツを管理する](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/content.md)と [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md) を参照してください。
 
@@ -134,6 +135,8 @@ Studio の URL にはプロジェクト名が含まれません。**各ページ
 - **検索**（`Ctrl + K` または `⌘ K`）：任意のページ、辞書、データベーステーブル、タグを開いたり、テーマを変更したりできます。
 - **使用量リング**：残りの AI クレジットとストレージ。
 - **AIアシスタント**：プロジェクトに関する質問に答え、変更も行えます。変更は事前に承認します。
+
+ページタイトルの横にある情報アイコン（**このページについて**）をクリックすると、ページの用途を確認し、ガイドを開けます。
 
 Studio の言語とテーマはページの下部にあります。
 

@@ -91,22 +91,23 @@ Zobacz [Członkowie i role](https://github.com/aymericzip/intlayer/blob/main/doc
 
 ### Treść
 
-| Chcę…                                     | Przejdź do                                            |
-| ----------------------------------------- | ----------------------------------------------------- |
-| Zobaczyć postęp tłumaczeń                 | [/](https://studio.intlayer.org), strona **Przegląd** |
-| Utworzyć, edytować lub usunąć słownik     | [/dictionary](https://studio.intlayer.org/dictionary) |
-| Otworzyć jeden słownik                    | `/dictionary/<dictionary-key>`                        |
-| Tłumaczyć kilka słowników obok siebie     | [/translate](https://studio.intlayer.org/translate)   |
-| Edytować treść bezpośrednio na stronie    | [/editor](https://studio.intlayer.org/editor)         |
-| Zarządzać kolekcjami                      | [/collection](https://studio.intlayer.org/collection) |
-| Zarządzać wariantami                      | [/variants](https://studio.intlayer.org/variants)     |
-| Dać AI instrukcje za pomocą tagów         | [/tags](https://studio.intlayer.org/tags)             |
-| Ustawić glosariusz, którego trzyma się AI | [/glossary](https://studio.intlayer.org/glossary)     |
-| Przesłać obrazy                           | [/assets](https://studio.intlayer.org/assets)         |
-| Przeglądać tabele i rekordy               | [/database](https://studio.intlayer.org/database)     |
-| Importować lub eksportować rekordy        | `/database/<table>`                                   |
-| Odczytać schemat tabeli                   | `/database/<table>/schema`                            |
-| Opróżnić lub usunąć tabelę                | `/database/<table>/settings`                          |
+| Chcę…                                                | Przejdź do                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| Zobaczyć postęp tłumaczeń                            | [/](https://studio.intlayer.org), strona **Przegląd**        |
+| Utworzyć, edytować lub usunąć słownik                | [/dictionary](https://studio.intlayer.org/dictionary)        |
+| Otworzyć jeden słownik                               | `/dictionary/<dictionary-key>`                               |
+| Tłumaczyć kilka słowników obok siebie                | [/translate](https://studio.intlayer.org/translate)          |
+| Edytować treść bezpośrednio na stronie               | [/editor](https://studio.intlayer.org/editor)                |
+| Zarządzać kolekcjami                                 | [/collection](https://studio.intlayer.org/collection)        |
+| Zarządzać wariantami                                 | [/variants](https://studio.intlayer.org/variants)            |
+| Dać AI instrukcje za pomocą tagów                    | [/tags](https://studio.intlayer.org/tags)                    |
+| Ustawić glosariusz, którego trzyma się AI            | [/glossary](https://studio.intlayer.org/glossary)            |
+| Przesłać obrazy                                      | [/assets](https://studio.intlayer.org/assets)                |
+| Przeglądać tabele i rekordy                          | [/database](https://studio.intlayer.org/database)            |
+| Importować lub eksportować rekordy                   | `/database/<table>`                                          |
+| Importować lub eksportować dowolną inną listę w JSON | **Importuj JSON** i **Eksportuj JSON** na jej pasku narzędzi |
+| Odczytać schemat tabeli                              | `/database/<table>/schema`                                   |
+| Opróżnić lub usunąć tabelę                           | `/database/<table>/settings`                                 |
 
 Zobacz [Zarządzanie treścią](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/studio/content.md) i [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Zobacz [Zarządzanie treścią](https://github.com/aymericzip/intlayer/blob/main
 - **Wyszukiwarka** (`Ctrl + K` lub `⌘ K`): otwiera dowolną stronę, słownik, tabelę bazy danych lub tag i zmienia motyw.
 - **Pierścień użycia**: pozostałe kredyty AI i pamięć.
 - **Asystent AI**: odpowiada na pytania o projekt i może wprowadzać zmiany, które najpierw zatwierdzasz.
+
+Kliknij ikonę informacji obok tytułu strony (**O tej stronie**), aby zobaczyć, do czego służy, i otworzyć jej przewodnik.
 
 Język i motyw Studio znajdują się na dole strony.
 

@@ -91,22 +91,23 @@ Siehe [Mitglieder und Rollen](https://github.com/aymericzip/intlayer/blob/main/d
 
 ### Inhalt
 
-| Ich möchte…                                       | Gehe zu                                                   |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| Den Übersetzungsfortschritt sehen                 | [/](https://studio.intlayer.org), die Seite **Übersicht** |
-| Ein Wörterbuch erstellen, bearbeiten oder löschen | [/dictionary](https://studio.intlayer.org/dictionary)     |
-| Ein einzelnes Wörterbuch öffnen                   | `/dictionary/<dictionary-key>`                            |
-| Mehrere Wörterbücher nebeneinander übersetzen     | [/translate](https://studio.intlayer.org/translate)       |
-| Inhalte direkt auf meiner Website bearbeiten      | [/editor](https://studio.intlayer.org/editor)             |
-| Sammlungen verwalten                              | [/collection](https://studio.intlayer.org/collection)     |
-| Varianten verwalten                               | [/variants](https://studio.intlayer.org/variants)         |
-| Der KI mit Tags Anweisungen geben                 | [/tags](https://studio.intlayer.org/tags)                 |
-| Das Glossar festlegen, dem die KI folgt           | [/glossary](https://studio.intlayer.org/glossary)         |
-| Bilder hochladen                                  | [/assets](https://studio.intlayer.org/assets)             |
-| Tabellen und Datensätze durchsuchen               | [/database](https://studio.intlayer.org/database)         |
-| Datensätze importieren oder exportieren           | `/database/<table>`                                       |
-| Das Schema einer Tabelle lesen                    | `/database/<table>/schema`                                |
-| Eine Tabelle leeren oder löschen                  | `/database/<table>/settings`                              |
+| Ich möchte…                                             | Gehe zu                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| Den Übersetzungsfortschritt sehen                       | [/](https://studio.intlayer.org), die Seite **Übersicht**           |
+| Ein Wörterbuch erstellen, bearbeiten oder löschen       | [/dictionary](https://studio.intlayer.org/dictionary)               |
+| Ein einzelnes Wörterbuch öffnen                         | `/dictionary/<dictionary-key>`                                      |
+| Mehrere Wörterbücher nebeneinander übersetzen           | [/translate](https://studio.intlayer.org/translate)                 |
+| Inhalte direkt auf meiner Website bearbeiten            | [/editor](https://studio.intlayer.org/editor)                       |
+| Sammlungen verwalten                                    | [/collection](https://studio.intlayer.org/collection)               |
+| Varianten verwalten                                     | [/variants](https://studio.intlayer.org/variants)                   |
+| Der KI mit Tags Anweisungen geben                       | [/tags](https://studio.intlayer.org/tags)                           |
+| Das Glossar festlegen, dem die KI folgt                 | [/glossary](https://studio.intlayer.org/glossary)                   |
+| Bilder hochladen                                        | [/assets](https://studio.intlayer.org/assets)                       |
+| Tabellen und Datensätze durchsuchen                     | [/database](https://studio.intlayer.org/database)                   |
+| Datensätze importieren oder exportieren                 | `/database/<table>`                                                 |
+| Jede andere Liste als JSON importieren oder exportieren | **JSON importieren** und **JSON exportieren** in ihrer Symbolleiste |
+| Das Schema einer Tabelle lesen                          | `/database/<table>/schema`                                          |
+| Eine Tabelle leeren oder löschen                        | `/database/<table>/settings`                                        |
 
 Siehe [Inhalte verwalten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/content.md) und [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_database.md).
 
@@ -134,6 +135,8 @@ Siehe [Inhalte verwalten](https://github.com/aymericzip/intlayer/blob/main/docs/
 - **Suche** (`Ctrl + K` oder `⌘ K`): öffnet jede Seite, jedes Wörterbuch, jede Datenbanktabelle oder jeden Tag und wechselt das Theme.
 - **Nutzungsring**: verbleibende KI-Credits und Speicher.
 - **KI-Assistent**: beantwortet Fragen zu Ihrem Projekt und kann Änderungen vornehmen, die Sie zuerst genehmigen.
+
+Klicken Sie auf das Infosymbol neben dem Titel einer Seite (**Über diese Seite**), um zu sehen, wofür sie dient, und ihre Anleitung zu öffnen.
 
 Sprache und Theme von Studio finden Sie am unteren Seitenrand.
 
