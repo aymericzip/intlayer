@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и Svelte: переведённый контент через stores, переключатель языка, локализованные маршруты и типизированные словари."
@@ -942,6 +942,24 @@ console.log("SEO files generated successfully.");
 <Question title="Как использовать переведённый контент в компоненте Svelte?">
 
 Вызовите `useIntlayer` в вашем компоненте и прочитайте возвращённый контент. Значение реактивно, поэтому смена локали перерисовывает компоненты, которые его используют, без перезагрузки страницы. Шаг 6 показывает компонент, а шаг 8 охватывает рендеринг контента Markdown и HTML.
+
+</Question>
+<Question title="Можно ли деструктурировать контент, который возвращает `useIntlayer`?">
+
+Да, через `$derived`. `useIntlayer` возвращает стор Svelte, поэтому `const { title } = useIntlayer("app")` даёт `undefined`. Сначала прочитайте стор через `$`, затем деструктурируйте его:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` синхронизирует каждое поле с локалью. Без него `const { title } = $content` читает контент один раз и не обновляется при смене локали.
 
 </Question>
 <Question title="Работает ли Intlayer с dev-сервером Vite и горячей перезагрузкой?">

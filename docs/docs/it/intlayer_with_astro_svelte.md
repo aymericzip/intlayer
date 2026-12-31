@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Astro con isole Svelte: componenti tradotti, route localizzate e hreflang, con contenuti tipizzati per componente."
@@ -852,6 +852,24 @@ Cinque componenti, tutti opzionali:
 <Question title="Ho bisogno di una libreria i18n separata all'interno della mia island Svelte?">
 
 No. `svelte-intlayer` legge gli stessi dizionari del lato Astro, quindi non installi `svelte-i18n` accanto ad esso. Il passo 7 mostra il componente island che riceve la locale attiva dalla pagina invece di risolverla di nuovo.
+
+</Question>
+<Question title="Posso destrutturare il contenuto restituito da `useIntlayer`?">
+
+In un file `.astro` sì, direttamente: `useIntlayer` di `astro-intlayer` restituisce il contenuto stesso. In un'island Svelte, usa `$derived`: `useIntlayer` di `svelte-intlayer` restituisce uno store Svelte, quindi `const { title } = useIntlayer("app")` dà `undefined`. Leggi prima lo store con `$`, poi destrutturalo:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` mantiene ogni campo sincronizzato con la locale. Senza, `const { title } = $content` legge il contenuto una sola volta e non si aggiorna quando la locale cambia.
 
 </Question>
 <Question title="Come fa l'island a sapere quale locale sta renderizzando la pagina?">

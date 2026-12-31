@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "SvelteKit'te Intlayer kurulumu: hooks ile locale yönlendirme, load fonksiyonlarında ve bileşenlerde çevrilmiş içerik, hreflang ve sitemap."
@@ -949,6 +949,24 @@ Beş araç, hepsi isteğe bağlı:
 - **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'yi Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; asistan tahmin yürütmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
 - **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklı skill'ler ve her framework için bir tane; ajana yönlendirme kurulumunuzu ve içerik düğümü tiplerini öğretir.
 - **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` sabit yazılmış string'leri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için başka kurallar da vardır.
+
+</Question>
+<Question title="`useIntlayer` tarafından döndürülen içeriği destructure edebilir miyim?">
+
+Evet, `$derived` ile. `useIntlayer` bir Svelte store döndürür, bu yüzden `const { title } = useIntlayer("home")` sonucu `undefined` olur. Önce store'u `$` ile okuyun, sonra destructure edin:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` her alanı yerel ayarla senkron tutar. O olmadan `const { title } = $content` içeriği yalnızca bir kez okur ve yerel ayar değiştiğinde güncellenmez.
 
 </Question>
 <Question title="Intlayer SvelteKit sunucu tarafı render ve ön render ile çalışır mı?">

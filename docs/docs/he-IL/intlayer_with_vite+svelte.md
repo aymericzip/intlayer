@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Svelte: תוכן מתורגם באמצעות stores, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
@@ -944,6 +944,24 @@ console.log("SEO files generated successfully.");
 <Question title="כיצד אני משתמש בתוכן מתורגם ברכיב Svelte?">
 
 קרא ל-`useIntlayer` ברכיב שלך וקרא את התוכן המוחזר. הערך הוא ריאקטיבי, כך ששינוי השפה מרנדר מחדש את הרכיבים המשתמשים בו ללא טעינה מחדש של הדף. שלב 6 מציג את הרכיב, ושלב 8 עוסק ברינדור תוכן Markdown ו-HTML.
+
+</Question>
+<Question title="האם אפשר לבצע destructuring לתוכן שמוחזר מ-`useIntlayer`?">
+
+כן, באמצעות `$derived`. `useIntlayer` מחזיר store של Svelte, ולכן `const { title } = useIntlayer("app")` נותן `undefined`. קרא קודם את ה-store עם `$`, ואז בצע destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` שומר על כל שדה מסונכרן עם השפה. בלעדיו, `const { title } = $content` קורא את התוכן פעם אחת בלבד ואינו מתעדכן כשהשפה משתנה.
 
 </Question>
 <Question title="האם Intlayer עובד עם שרת הפיתוח של Vite וטעינה חמה (hot reload)?">

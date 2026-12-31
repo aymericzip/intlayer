@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en SvelteKit: enrutamiento por locale con hooks, contenido traducido en funciones load y componentes, hreflang y sitemap."
@@ -949,6 +949,24 @@ Cinco piezas, todas opcionales:
 - **[Servidor MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)**: expone la documentación y la CLI de Intlayer a Cursor, VS Code, Claude Desktop, Claude Code y ChatGPT, para que un asistente responda a partir de la documentación actual en lugar de adivinar, y pueda ejecutar comandos como `intlayer fill` por sí mismo.
 - **[Habilidades para agentes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md)**: habilidades específicas como `intlayer-config`, `intlayer-cli` e `intlayer-content`, además de una por framework, que enseñan a un agente tu configuración de enrutamiento y los tipos de nodo de contenido.
 - **[Plugin de ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/eslint.md)**: `no-raw-text` marca las cadenas codificadas de forma fija, con reglas adicionales para claves de diccionario estáticas y contenido sin usar.
+
+</Question>
+<Question title="¿Puedo desestructurar el contenido que devuelve `useIntlayer`?">
+
+Sí, con `$derived`. `useIntlayer` devuelve un store de Svelte, así que `const { title } = useIntlayer("home")` da `undefined`. Lee primero el store con `$` y luego desestructúralo:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` mantiene cada campo sincronizado con el idioma. Sin él, `const { title } = $content` lee el contenido una sola vez y no se actualiza cuando cambia el idioma.
 
 </Question>
 <Question title="¿Intlayer funciona con el renderizado en el servidor y el prerenderizado de SvelteKit?">

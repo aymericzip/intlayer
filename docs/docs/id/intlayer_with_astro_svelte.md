@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Astro dengan island Svelte: komponen terjemahan, rute terlokalisasi dan hreflang, dengan konten bertipe per komponen."
@@ -852,6 +852,24 @@ Lima bagian, semuanya opsional:
 <Question title="Apakah saya memerlukan library i18n terpisah di dalam pulau Svelte saya?">
 
 Tidak. Paket `svelte-intlayer` membaca kamus yang sama dengan Astro, jadi Anda tidak menginstal `svelte-i18n` di sampingnya. Langkah 7 menunjukkan bagaimana komponen pulau menerima locale langsung dari halaman.
+
+</Question>
+<Question title="Bisakah saya melakukan destructuring pada konten yang dikembalikan `useIntlayer`?">
+
+Di file `.astro`, bisa secara langsung: `useIntlayer` dari `astro-intlayer` mengembalikan kontennya sendiri. Di island Svelte, gunakan `$derived`: `useIntlayer` dari `svelte-intlayer` mengembalikan store Svelte, sehingga `const { title } = useIntlayer("app")` menghasilkan `undefined`. Baca dulu store dengan `$`, lalu lakukan destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` menjaga setiap field tetap sinkron dengan locale. Tanpanya, `const { title } = $content` hanya membaca konten sekali dan tidak diperbarui saat locale berubah.
 
 </Question>
 <Question title="Bagaimana pulau mengetahui bahasa apa yang di-render halaman?">

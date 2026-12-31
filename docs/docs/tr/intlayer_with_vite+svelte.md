@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Svelte uygulamasında Intlayer kurulumu: store'lar üzerinden çevrilmiş içerik, dil seçici, yerelleştirilmiş rotalar ve tipli sözlükler."
@@ -940,6 +940,24 @@ Beş araç, hepsi isteğe bağlı:
 <Question title="Svelte bileşeninde çevrilmiş içeriği nasıl kullanırım?">
 
 Bileşeninizde `useIntlayer` çağırın ve dönen içeriği okuyun. Değer reaktiftir; yerel değişince onu kullanan bileşenler sayfa yenilenmeden yeniden render edilir. 6. adım bileşeni gösterir, 8. adım Markdown ve HTML içeriğinin render edilmesini anlatır.
+
+</Question>
+<Question title="`useIntlayer` tarafından döndürülen içeriği destructure edebilir miyim?">
+
+Evet, `$derived` ile. `useIntlayer` bir Svelte store döndürür, bu yüzden `const { title } = useIntlayer("app")` sonucu `undefined` olur. Önce store'u `$` ile okuyun, sonra destructure edin:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` her alanı yerel ayarla senkron tutar. O olmadan `const { title } = $content` içeriği yalnızca bir kez okur ve yerel ayar değiştiğinde güncellenmez.
 
 </Question>
 <Question title="Intlayer, Vite geliştirme sunucusu ve HMR ile çalışır mı?">

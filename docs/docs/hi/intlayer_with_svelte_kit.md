@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "SvelteKit में Intlayer सेट करें: hooks से लोकेल रूटिंग, load फ़ंक्शन और कंपोनेंट में अनुवादित कंटेंट, hreflang और साइटमैप।"
@@ -949,6 +949,24 @@ SvelteKit में अंतर server-side हिस्सों में द
 - **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Intlayer documentation और CLI को Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए उपलब्ध कराता है, ताकि assistant अनुमान के बजाय मौजूदा docs से जवाब दे और `intlayer fill` जैसे commands खुद चला सके।
 - **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: `intlayer-config`, `intlayer-cli` और `intlayer-content` जैसी skills, और हर framework के लिए एक, जो agent को आपका routing setup और content node types सिखाती हैं।
 - **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` hardcoded strings पकड़ता है; static dictionary keys और unused content के लिए और rules हैं।
+
+</Question>
+<Question title="क्या मैं `useIntlayer` से लौटे content को destructure कर सकता हूँ?">
+
+हाँ, `$derived` के ज़रिए। `useIntlayer` एक Svelte store लौटाता है, इसलिए `const { title } = useIntlayer("home")` से `undefined` मिलता है। पहले store को `$` से पढ़ें, फिर उसे destructure करें:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` हर field को locale के साथ sync में रखता है। इसके बिना, `const { title } = $content` content को केवल एक बार पढ़ता है और locale बदलने पर update नहीं होता।
 
 </Question>
 <Question title="क्या Intlayer SvelteKit में सर्वर साइड रेंडरिंग और प्रीरेंडर के साथ काम करता है?">

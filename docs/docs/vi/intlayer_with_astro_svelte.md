@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Astro với island Svelte: component đã dịch, route bản địa hóa và hreflang, nội dung có kiểu theo component."
@@ -852,6 +852,24 @@ Năm công cụ, tất cả đều là tùy chọn:
 <Question title="Tôi có cần một thư viện i18n riêng bên trong các đảo Svelte của mình không?">
 
 Không. Gói `svelte-intlayer` đọc cùng các từ điển như Astro, vì vậy bạn không cần cài đặt `svelte-i18n` đi kèm. Bước 7 cho thấy cách các component đảo nhận locale trực tiếp từ trang.
+
+</Question>
+<Question title="Tôi có thể destructure nội dung do `useIntlayer` trả về không?">
+
+Trong file `.astro` thì có, trực tiếp: `useIntlayer` từ `astro-intlayer` trả về chính nội dung. Trong một island Svelte, hãy dùng `$derived`: `useIntlayer` từ `svelte-intlayer` trả về một store của Svelte, nên `const { title } = useIntlayer("app")` cho ra `undefined`. Trước tiên hãy đọc store bằng `$`, rồi destructure:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` giữ cho từng trường đồng bộ với locale. Nếu không có nó, `const { title } = $content` chỉ đọc nội dung một lần và không cập nhật khi locale thay đổi.
 
 </Question>
 <Question title="Làm thế nào đảo biết trang đang hiển thị ngôn ngữ nào?">

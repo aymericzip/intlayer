@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "تدويل Astro + Svelte - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro مع جزر Svelte: مكوّنات مترجمة، ومسارات مترجمة وhreflang، ومحتوى مُنمَّط لكل مكوّن."
@@ -856,6 +856,24 @@ bun run build # Or bun run dev
 <Question title="هل أحتاج إلى مكتبة i18n منفصلة داخل جزر Svelte الخاصة بي؟">
 
 لا. تقرأ الحزمة `svelte-intlayer` نفس القواميس مثل Astro، لذلك لا تقوم بتثبيت `svelte-i18n` بجانبها. توضح الخطوة 7 كيف تستقبل مكونات الجزيرة اللغة مباشرة من الصفحة.
+
+</Question>
+<Question title="هل يمكنني تفكيك المحتوى الذي يعيده `useIntlayer`؟">
+
+في ملف `.astro` نعم، مباشرةً: يعيد `useIntlayer` من `astro-intlayer` المحتوى نفسه. أما في جزيرة Svelte فاستخدم `$derived`: يعيد `useIntlayer` من `svelte-intlayer` مخزن Svelte (store)، لذا يعطي `const { title } = useIntlayer("app")` القيمة `undefined`. اقرأ المخزن أولًا باستخدام `$`، ثم فكّكه:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+يُبقي `$derived` كل حقل متزامنًا مع اللغة. ومن دونه، يقرأ `const { title } = $content` المحتوى مرة واحدة ولا يتحدّث عند تغيير اللغة.
 
 </Question>
 <Question title="كيف تعرف الجزيرة اللغة التي تعرضها الصفحة؟">

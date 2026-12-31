@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Astro mit Svelte-Islands einrichten: übersetzte Komponenten, lokalisierte Routen und hreflang, mit typisierten Inhalten pro Komponente."
@@ -852,6 +852,24 @@ Fünf Bausteine, alle optional:
 <Question title="Brauche ich eine separate i18n-Bibliothek innerhalb meiner Svelte-Island?">
 
 Nein. `svelte-intlayer` liest dieselben Wörterbücher wie die Astro-Seite, sodass Sie `svelte-i18n` nicht daneben installieren. Schritt 7 zeigt, wie die Island-Komponente die aktive Locale von der Seite erhält, statt sie erneut aufzulösen.
+
+</Question>
+<Question title="Kann ich den von `useIntlayer` zurückgegebenen Inhalt destrukturieren?">
+
+In einer `.astro`-Datei ja, direkt: `useIntlayer` aus `astro-intlayer` gibt den Inhalt selbst zurück. Verwenden Sie in einer Svelte-Island `$derived`: `useIntlayer` aus `svelte-intlayer` gibt einen Svelte-Store zurück, daher ergibt `const { title } = useIntlayer("app")` den Wert `undefined`. Lesen Sie zuerst den Store mit `$` und destrukturieren Sie ihn dann:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` hält jedes Feld mit der Locale synchron. Ohne `$derived` liest `const { title } = $content` den Inhalt nur einmal und wird bei einem Wechsel der Locale nicht aktualisiert.
 
 </Question>
 <Question title="Woher weiß die Island, welche Locale die Seite rendert?">

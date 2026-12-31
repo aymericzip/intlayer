@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in SvelteKit einrichten: Locale-Routing mit Hooks, übersetzte Inhalte in load-Funktionen und Komponenten, hreflang und Sitemap."
@@ -949,6 +949,24 @@ Fünf Bausteine, alle optional:
 - **[MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)**: stellt die Intlayer-Dokumentation und -CLI für Cursor, VS Code, Claude Desktop, Claude Code und ChatGPT bereit, sodass ein Assistent aus der aktuellen Doku antwortet statt zu raten und Befehle wie `intlayer fill` selbst ausführen kann.
 - **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)**: fokussierte Skills wie `intlayer-config`, `intlayer-cli` und `intlayer-content` sowie eines pro Framework, die einem Agenten Ihr Routing-Setup und die Inhaltsknoten-Typen beibringen.
 - **[ESLint-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/eslint.md)**: `no-raw-text` markiert fest kodierte Strings, mit weiteren Regeln für statische Wörterbuchschlüssel und ungenutzte Inhalte.
+
+</Question>
+<Question title="Kann ich den von `useIntlayer` zurückgegebenen Inhalt destrukturieren?">
+
+Ja, mit `$derived`. `useIntlayer` gibt einen Svelte-Store zurück, daher ergibt `const { title } = useIntlayer("home")` den Wert `undefined`. Lesen Sie zuerst den Store mit `$` und destrukturieren Sie ihn dann:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` hält jedes Feld mit der Locale synchron. Ohne `$derived` liest `const { title } = $content` den Inhalt nur einmal und wird bei einem Wechsel der Locale nicht aktualisiert.
 
 </Question>
 <Question title="Funktioniert Intlayer mit serverseitigem Rendering und Prerendering von SvelteKit?">

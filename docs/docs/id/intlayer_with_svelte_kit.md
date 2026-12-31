@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di SvelteKit: routing locale dengan hooks, konten terjemahan di fungsi load dan komponen, hreflang, dan sitemap."
@@ -949,6 +949,24 @@ Lima bagian, semuanya opsional:
 - **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: menyediakan dokumentasi dan CLI Intlayer untuk Cursor, VS Code, Claude Desktop, Claude Code, dan ChatGPT, sehingga asisten menjawab dari dokumentasi terkini alih-alih menebak, dan dapat menjalankan perintah seperti `intlayer fill` sendiri.
 - **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: skill terfokus seperti `intlayer-config`, `intlayer-cli`, dan `intlayer-content`, ditambah satu per framework, yang mengajarkan agen pengaturan routing Anda dan jenis content node.
 - **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: `no-raw-text` menandai string hardcode, dengan aturan lain untuk kunci kamus statis dan konten yang tidak terpakai.
+
+</Question>
+<Question title="Bisakah saya melakukan destructuring pada konten yang dikembalikan `useIntlayer`?">
+
+Bisa, melalui `$derived`. `useIntlayer` mengembalikan store Svelte, sehingga `const { title } = useIntlayer("home")` menghasilkan `undefined`. Baca dulu store dengan `$`, lalu lakukan destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` menjaga setiap field tetap sinkron dengan locale. Tanpanya, `const { title } = $content` hanya membaca konten sekali dan tidak diperbarui saat locale berubah.
 
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server side rendering dan prerender di SvelteKit?">

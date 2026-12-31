@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "تدويل Vite + Svelte - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق Vite وSvelte: محتوى مترجم عبر stores، ومبدّل لغة، ومسارات مترجمة، وقواميس مُنمَّطة."
@@ -938,6 +938,24 @@ console.log("SEO files generated successfully.");
 <Question title="كيف أستخدم المحتوى المترجم داخل مكون Svelte؟">
 
 استدعِ `useIntlayer` في مكوّنك واقرأ المحتوى المُعاد. القيمة تفاعلية، فتغيير اللغة يعيد عرض المكونات التي تستخدمها دون إعادة تحميل الصفحة. تعرض الخطوة 6 المكوّن، وتغطي الخطوة 8 عرض محتوى Markdown وHTML.
+
+</Question>
+<Question title="هل يمكنني تفكيك المحتوى الذي يعيده `useIntlayer`؟">
+
+نعم، عبر `$derived`. يعيد `useIntlayer` مخزن Svelte (store)، لذا يعطي `const { title } = useIntlayer("app")` القيمة `undefined`. اقرأ المخزن أولًا باستخدام `$`، ثم فكّكه:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+يُبقي `$derived` كل حقل متزامنًا مع اللغة. ومن دونه، يقرأ `const { title } = $content` المحتوى مرة واحدة ولا يتحدّث عند تغيير اللغة.
 
 </Question>
 <Question title="هل يعمل Intlayer مع خادم تطوير Vite و HMR؟">

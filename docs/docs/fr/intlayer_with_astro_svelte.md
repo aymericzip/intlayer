@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Astro avec des îlots Svelte : composants traduits, routes localisées et hreflang, avec du contenu typé par composant."
@@ -850,6 +850,24 @@ Cinq éléments, tous optionnels :
 <Question title="Ai-je besoin d'une bibliothèque d'i18n séparée à l'intérieur de mon îlot Svelte ?">
 
 Non. `svelte-intlayer` lit les mêmes dictionnaires que le côté Astro, vous n'installez donc pas `svelte-i18n` à côté. L'étape 7 montre le composant d'îlot recevant la locale active de la page au lieu de la résoudre à nouveau.
+
+</Question>
+<Question title="Puis-je destructurer le contenu renvoyé par `useIntlayer` ?">
+
+Dans un fichier `.astro`, oui, directement : `useIntlayer` de `astro-intlayer` renvoie le contenu lui-même. Dans un îlot Svelte, passez par `$derived` : `useIntlayer` de `svelte-intlayer` renvoie un store Svelte, donc `const { title } = useIntlayer("app")` donne `undefined`. Lisez d'abord le store avec `$`, puis destructurez-le :
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` garde chaque champ synchronisé avec la locale. Sans lui, `const { title } = $content` lit le contenu une seule fois et ne se met pas à jour quand la locale change.
 
 </Question>
 <Question title="Comment l'îlot sait-il quelle locale la page affiche ?">

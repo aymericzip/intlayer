@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в Astro з островами Svelte: перекладені компоненти, локалізовані маршрути та hreflang, типізований контент за компонентами."
@@ -852,6 +852,24 @@ Intlayer використовує розширення модулів (module au
 <Question title="Чи потрібна мені окрема бібліотека i18n всередині мого острова Svelte?">
 
 Ні. Пакет `svelte-intlayer` читає ті самі словники, що й Astro, тому встановлювати `svelte-i18n` поруч не потрібно. Крок 7 показує, як компонент острова отримує локаль безпосередньо зі сторінки.
+
+</Question>
+<Question title="Чи можна деструктурувати контент, який повертає `useIntlayer`?">
+
+У файлі `.astro` так, напряму: `useIntlayer` з `astro-intlayer` повертає сам контент. В острові Svelte використовуйте `$derived`: `useIntlayer` з `svelte-intlayer` повертає стор Svelte, тому `const { title } = useIntlayer("app")` дає `undefined`. Спочатку прочитайте стор через `$`, а потім деструктуруйте його:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` синхронізує кожне поле з локаллю. Без нього `const { title } = $content` читає контент один раз і не оновлюється після зміни локалі.
 
 </Question>
 <Question title="Як острів дізнається, якою мовою була відрендерена сторінка?">

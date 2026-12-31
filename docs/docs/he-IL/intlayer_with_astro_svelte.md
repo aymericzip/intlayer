@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro עם islands של Svelte: רכיבים מתורגמים, נתיבים מותאמי שפה ו-hreflang, עם תוכן בעל טיפוסיות לכל רכיב."
@@ -858,6 +858,24 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 <Question title="האם אני זקוק לספריית i18n נפרדת בתוך ה-Svelte island שלי?">
 
 לא. `svelte-intlayer` קורא את אותם מילונים כמו צד ה-Astro, כך שאין צורך להתקין את `svelte-i18n` לצידו. שלב 7 מציג את רכיב ה-island המקבל את ה-locale הפעיל מהדף במקום לפענח אותו מחדש.
+
+</Question>
+<Question title="האם אפשר לבצע destructuring לתוכן שמוחזר מ-`useIntlayer`?">
+
+בקובץ `.astro` כן, ישירות: `useIntlayer` מ-`astro-intlayer` מחזיר את התוכן עצמו. באי של Svelte, השתמש ב-`$derived`: `useIntlayer` מ-`svelte-intlayer` מחזיר store של Svelte, ולכן `const { title } = useIntlayer("app")` נותן `undefined`. קרא קודם את ה-store עם `$`, ואז בצע destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` שומר על כל שדה מסונכרן עם השפה. בלעדיו, `const { title } = $content` קורא את התוכן פעם אחת בלבד ואינו מתעדכן כשהשפה משתנה.
 
 </Question>
 <Question title="כיצד ה-island יודע איזה locale הדף מרנדר?">

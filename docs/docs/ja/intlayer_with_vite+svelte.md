@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Svelte のアプリに Intlayer を導入：ストアを通じた翻訳コンテンツ、言語切り替え、ローカライズされたルート、型付き辞書。"
@@ -943,6 +943,24 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 <Question title="Svelte コンポーネントで翻訳されたコンテンツを使用するにはどうすればよいですか？">
 
 コンポーネントで `useIntlayer` を呼び出し、返されたコンテンツを読み込みます。値はリアクティブなため、ロケールを変更するとページをリロードせずにそれを使用するコンポーネントを再レンダリングします。ステップ 6 はコンポーネントを示し、ステップ 8 は Markdown と HTML コンテンツのレンダリングをカバーしています。
+
+</Question>
+<Question title="`useIntlayer` が返すコンテンツを分割代入できますか？">
+
+はい、`$derived` を使えば可能です。`useIntlayer` は Svelte のストアを返すため、`const { title } = useIntlayer("app")` は `undefined` になります。まず `$` でストアを読み取り、それから分割代入します：
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` は各フィールドをロケールと同期させます。これを使わない場合、`const { title } = $content` はコンテンツを一度だけ読み取り、ロケールが変わっても更新されません。
 
 </Question>
 <Question title="Intlayer は Vite dev サーバーと hot reload で機能しますか？">

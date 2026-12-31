@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans SvelteKit : routage par locale avec les hooks, contenu traduit dans les fonctions load et les composants, hreflang et sitemap."
@@ -949,6 +949,24 @@ Cinq éléments, tous optionnels :
 - **[Serveur MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/mcp_server.md)** : expose la documentation et la CLI d'Intlayer à Cursor, VS Code, Claude Desktop, Claude Code et ChatGPT, afin qu'un assistant réponde à partir de la documentation actuelle au lieu de deviner, et puisse exécuter lui-même des commandes telles que `intlayer fill`.
 - **[Compétences d'agent](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/agent_skills.md)** : des compétences ciblées telles que `intlayer-config`, `intlayer-cli` et `intlayer-content`, plus une par framework, qui apprennent à un agent votre configuration de routage et les types de nœuds de contenu.
 - **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/eslint.md)** : `no-raw-text` signale les chaînes codées en dur, avec d'autres règles pour les clés de dictionnaire statiques et le contenu inutilisé.
+
+</Question>
+<Question title="Puis-je destructurer le contenu renvoyé par `useIntlayer` ?">
+
+Oui, avec `$derived`. `useIntlayer` renvoie un store Svelte, donc `const { title } = useIntlayer("home")` donne `undefined`. Lisez d'abord le store avec `$`, puis destructurez-le :
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` garde chaque champ synchronisé avec la locale. Sans lui, `const { title } = $content` lit le contenu une seule fois et ne se met pas à jour quand la locale change.
 
 </Question>
 <Question title="Intlayer fonctionne-t-il avec le rendu côté serveur et le prérendu de SvelteKit ?">

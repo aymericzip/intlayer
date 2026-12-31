@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "SvelteKit i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SvelteKit: ניתוב שפות באמצעות hooks, תוכן מתורגם בפונקציות load וברכיבים, hreflang ומפת אתר."
@@ -954,6 +954,24 @@ bun run build # או bun run dev
 - **[שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**: חושף את התיעוד וה-CLI של Intlayer ל-Cursor, VS Code, Claude Desktop, Claude Code ו-ChatGPT, כך שעוזר בינה מלאכותית משיב מתוך התיעוד העדכני במקום לנחש, ויכול להריץ פקודות כגון `intlayer fill` בעצמו.
 - **[כישורי סוכן (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**: כישורים ממוקדים כגון `intlayer-config`, `intlayer-cli` ו-`intlayer-content`, בתוספת כישור לכל framework, המלמדים סוכן את הגדרות הניתוב שלך ואת סוגי צומתי התוכן.
 - **[תוסף ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md)**: הכלל `no-raw-text` מסמן מחרוזות מקודדות (hardcoded), עם כללים נוספים עבור מפתחות מילון סטטיים ותוכן שאינו בשימוש.
+
+</Question>
+<Question title="האם אפשר לבצע destructuring לתוכן שמוחזר מ-`useIntlayer`?">
+
+כן, באמצעות `$derived`. `useIntlayer` מחזיר store של Svelte, ולכן `const { title } = useIntlayer("home")` נותן `undefined`. קרא קודם את ה-store עם `$`, ואז בצע destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` שומר על כל שדה מסונכרן עם השפה. בלעדיו, `const { title } = $content` קורא את התוכן פעם אחת בלבד ואינו מתעדכן כשהשפה משתנה.
 
 </Question>
 <Question title="האם Intlayer עובד עם רינדור צד שרת (SSR) ורינדור מוקדם (prerendering) ב-SvelteKit?">

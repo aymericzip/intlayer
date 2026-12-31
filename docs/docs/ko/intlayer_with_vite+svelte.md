@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Svelte 앱에 Intlayer 설정: 스토어를 통한 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -943,6 +943,24 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 <Question title="Svelte 컴포넌트에서 번역된 콘텐츠를 어떻게 사용하나요?">
 
 컴포넌트에서 `useIntlayer`를 호출하고 반환된 콘텐츠를 읽으면 됩니다. 값은 반응형이므로 로케일을 변경하면 페이지 새로고침 없이 해당 컴포넌트가 다시 렌더링됩니다. 6단계에서 컴포넌트를 보여주며, 8단계에서는 Markdown 및 HTML 콘텐츠 렌더링을 다룹니다.
+
+</Question>
+<Question title="`useIntlayer`가 반환하는 콘텐츠를 구조 분해할 수 있나요?">
+
+네, `$derived`를 사용하면 됩니다. `useIntlayer`는 Svelte 스토어를 반환하므로 `const { title } = useIntlayer("app")`의 결과는 `undefined`입니다. 먼저 `$`로 스토어를 읽은 다음 구조 분해하세요:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived`는 각 필드를 로케일과 동기화합니다. 이것이 없으면 `const { title } = $content`는 콘텐츠를 한 번만 읽고 로케일이 변경되어도 업데이트되지 않습니다.
 
 </Question>
 <Question title="Intlayer는 Vite 개발 서버 및 핫 리로드(Hot Reload)와 호환되나요?">

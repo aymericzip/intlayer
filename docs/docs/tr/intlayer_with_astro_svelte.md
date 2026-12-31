@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Svelte adaları kullanan Astro'da Intlayer kurulumu: çevrilmiş bileşenler, yerelleştirilmiş rotalar ve hreflang, bileşen başına tipli içerik."
@@ -852,6 +852,24 @@ Beş araç, hepsi isteğe bağlı:
 <Question title="Svelte adamın içinde ayrı bir i18n kütüphanesine ihtiyacım var mı?">
 
 Hayır. `svelte-intlayer` Astro tarafıyla aynı sözlükleri okur, bu nedenle yanına `svelte-i18n` kurmazsınız. Adım 7, ada bileşeninin yereli tekrar çözmek yerine sayfadan doğrudan aldığını gösterir.
+
+</Question>
+<Question title="`useIntlayer` tarafından döndürülen içeriği destructure edebilir miyim?">
+
+Bir `.astro` dosyasında evet, doğrudan: `astro-intlayer` paketindeki `useIntlayer` içeriğin kendisini döndürür. Bir Svelte adasında `$derived` kullanın: `svelte-intlayer` paketindeki `useIntlayer` bir Svelte store döndürür, bu yüzden `const { title } = useIntlayer("app")` sonucu `undefined` olur. Önce store'u `$` ile okuyun, sonra destructure edin:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` her alanı yerel ayarla senkron tutar. O olmadan `const { title } = $content` içeriği yalnızca bir kez okur ve yerel ayar değiştiğinde güncellenmez.
 
 </Question>
 <Question title="Ada, sayfanın hangi dilde render edildiğini nasıl anlar?">

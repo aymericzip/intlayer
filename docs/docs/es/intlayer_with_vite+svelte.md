@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y Svelte: contenido traducido mediante stores, selector de idioma, rutas localizadas y diccionarios tipados."
@@ -938,6 +938,24 @@ Cinco piezas, todas opcionales:
 <Question title="¿Cómo uso contenido traducido en un componente Svelte?">
 
 Llama a `useIntlayer` en tu componente y lee el contenido devuelto. El valor es reactivo, así que cambiar el idioma vuelve a renderizar los componentes que lo usan sin recargar la página. El paso 6 muestra el componente, y el paso 8 cubre el renderizado de contenido Markdown y HTML.
+
+</Question>
+<Question title="¿Puedo desestructurar el contenido que devuelve `useIntlayer`?">
+
+Sí, con `$derived`. `useIntlayer` devuelve un store de Svelte, así que `const { title } = useIntlayer("app")` da `undefined`. Lee primero el store con `$` y luego desestructúralo:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` mantiene cada campo sincronizado con el idioma. Sin él, `const { title } = $content` lee el contenido una sola vez y no se actualiza cuando cambia el idioma.
 
 </Question>
 <Question title="¿Intlayer funciona con el servidor de desarrollo de Vite y la recarga en caliente?">

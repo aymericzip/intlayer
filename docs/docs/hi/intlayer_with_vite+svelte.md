@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Svelte ऐप में Intlayer सेट करें: store से अनुवादित कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और टाइप्ड डिक्शनरी।"
@@ -939,6 +939,24 @@ Vite में खास फ़ायदा यह है कि अनुवा
 <Question title="Svelte घटक के अंदर अनुवादित सामग्री का उपयोग कैसे करें?">
 
 अपने component में `useIntlayer` call करें और लौटा हुआ content पढ़ें। Value reactive है, इसलिए locale बदलने पर उसका उपयोग करने वाले components पेज reload किए बिना re-render होते हैं। Step 6 में component दिखाया गया है, और step 8 में Markdown और HTML content की rendering।
+
+</Question>
+<Question title="क्या मैं `useIntlayer` से लौटे content को destructure कर सकता हूँ?">
+
+हाँ, `$derived` के ज़रिए। `useIntlayer` एक Svelte store लौटाता है, इसलिए `const { title } = useIntlayer("app")` से `undefined` मिलता है। पहले store को `$` से पढ़ें, फिर उसे destructure करें:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` हर field को locale के साथ sync में रखता है। इसके बिना, `const { title } = $content` content को केवल एक बार पढ़ता है और locale बदलने पर update नहीं होता।
 
 </Question>
 <Question title="क्या Intlayer Vite देव सर्वर और HMR के साथ काम करता है?">

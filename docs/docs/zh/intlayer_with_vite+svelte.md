@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Svelte 应用中配置 Intlayer：通过 store 提供翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -938,6 +938,24 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Svelte 生态�
 <Question title="如何在 Svelte 组件中使用翻译内容？">
 
 在组件中调用 `useIntlayer` 并读取返回的内容。该值是响应式的，因此更改语言环境会重新渲染使用它的组件，而无需重新加载页面。第 6 步展示了该组件，第 8 步介绍了渲染 Markdown 和 HTML 内容。
+
+</Question>
+<Question title="可以解构 `useIntlayer` 返回的内容吗？">
+
+可以，通过 `$derived`。`useIntlayer` 返回一个 Svelte store，因此 `const { title } = useIntlayer("app")` 得到的是 `undefined`。请先用 `$` 读取 store，再进行解构：
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` 让每个字段与语言环境保持同步。如果不使用它，`const { title } = $content` 只会读取一次内容，语言环境更改时不会更新。
 
 </Question>
 <Question title="Intlayer 是否支持 Vite 开发服务器和热重载？">

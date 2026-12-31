@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - 앱을 번역하는 완전 가이드"
 description: "Svelte 아일랜드를 사용하는 Astro에 Intlayer 설정: 번역된 컴포넌트, 현지화된 라우트와 hreflang, 컴포넌트별 타입 콘텐츠."
@@ -855,6 +855,24 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 <Question title="Svelte 아일랜드 내부에 별도의 i18n 라이브러리가 필요한가요?">
 
 아닙니다. `svelte-intlayer`는 Astro 측과 동일한 사전을 읽으므로 `svelte-i18n`을 함께 설치할 필요가 없습니다. 7단계에서 아일랜드 컴포넌트가 로케일을 다시 확인하는 대신 페이지로부터 활성 로케일을 직접 전달받는 모습을 보여줍니다.
+
+</Question>
+<Question title="`useIntlayer`가 반환하는 콘텐츠를 구조 분해할 수 있나요?">
+
+`.astro` 파일에서는 바로 할 수 있습니다. `astro-intlayer`의 `useIntlayer`는 콘텐츠 자체를 반환합니다. Svelte 아일랜드에서는 `$derived`를 사용하세요. `svelte-intlayer`의 `useIntlayer`는 Svelte 스토어를 반환하므로 `const { title } = useIntlayer("app")`의 결과는 `undefined`입니다. 먼저 `$`로 스토어를 읽은 다음 구조 분해하세요:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived`는 각 필드를 로케일과 동기화합니다. 이것이 없으면 `const { title } = $content`는 콘텐츠를 한 번만 읽고 로케일이 변경되어도 업데이트되지 않습니다.
 
 </Question>
 <Question title="아일랜드는 페이지가 어떤 로케일을 렌더링하는지 어떻게 아나요?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Astro z wyspami Svelte: przetłumaczone komponenty, zlokalizowane trasy i hreflang, typowana treść per komponent."
@@ -852,6 +852,24 @@ Pięć narzędzi, wszystkie opcjonalne:
 <Question title="Czy potrzebuję osobnej biblioteki i18n wewnątrz mojej wyspy (island) Svelte?">
 
 Nie. Pakiet `svelte-intlayer` czyta te same słowniki co strona Astro, więc nie instalujesz obok `svelte-i18n`. Krok 7 pokazuje komponent wyspy odbierający aktywny język ze strony zamiast rozwiązywać go ponownie.
+
+</Question>
+<Question title="Czy mogę destrukturyzować treść zwracaną przez `useIntlayer`?">
+
+W pliku `.astro` tak, bezpośrednio: `useIntlayer` z `astro-intlayer` zwraca samą treść. W wyspie Svelte użyj `$derived`: `useIntlayer` z `svelte-intlayer` zwraca store Svelte, więc `const { title } = useIntlayer("app")` daje `undefined`. Najpierw odczytaj store za pomocą `$`, a potem go zdestrukturyzuj:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` utrzymuje każde pole w synchronizacji z językiem. Bez niego `const { title } = $content` odczytuje treść tylko raz i nie aktualizuje się po zmianie języka.
 
 </Question>
 <Question title="Skąd wyspa (island) wie, który język jest renderowany na stronie?">

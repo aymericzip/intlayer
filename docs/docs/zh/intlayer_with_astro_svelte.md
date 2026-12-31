@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - 翻译你的应用的完整指南"
 description: "在使用 Svelte 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
@@ -851,6 +851,24 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 <Question title="我是否需要在 Svelte 孤岛内单独安装 i18n 库？">
 
 不需要。`svelte-intlayer` 读取与 Astro 侧相同的字典，因此您无需在孤岛中安装 `svelte-i18n`。第 7 步展示了孤岛组件直接从页面接收活动语言环境，而无需在浏览器中重新检测。
+
+</Question>
+<Question title="可以解构 `useIntlayer` 返回的内容吗？">
+
+在 `.astro` 文件中可以直接解构：`astro-intlayer` 的 `useIntlayer` 返回内容本身。在 Svelte 孤岛中，请使用 `$derived`：`svelte-intlayer` 的 `useIntlayer` 返回一个 Svelte store，因此 `const { title } = useIntlayer("app")` 得到的是 `undefined`。请先用 `$` 读取 store，再进行解构：
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` 让每个字段与语言环境保持同步。如果不使用它，`const { title } = $content` 只会读取一次内容，语言环境更改时不会更新。
 
 </Question>
 <Question title="孤岛如何知道页面正在渲染哪种语言？">

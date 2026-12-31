@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "تدويل SvelteKit - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في SvelteKit: توجيه اللغات عبر hooks، ومحتوى مترجم في دوال load والمكوّنات، وhreflang وخريطة موقع."
@@ -949,6 +949,24 @@ bun run build # Or bun run dev
 - **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer وCLI لـ Cursor وVS Code وClaude Desktop وClaude Code وChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
 - **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و`intlayer-cli` و`intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه وأنواع عقد المحتوى.
 - **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة، مع قواعد أخرى لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
+
+</Question>
+<Question title="هل يمكنني تفكيك المحتوى الذي يعيده `useIntlayer`؟">
+
+نعم، عبر `$derived`. يعيد `useIntlayer` مخزن Svelte (store)، لذا يعطي `const { title } = useIntlayer("home")` القيمة `undefined`. اقرأ المخزن أولًا باستخدام `$`، ثم فكّكه:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("home");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+يُبقي `$derived` كل حقل متزامنًا مع اللغة. ومن دونه، يقرأ `const { title } = $content` المحتوى مرة واحدة ولا يتحدّث عند تغيير اللغة.
 
 </Question>
 <Question title="هل يعمل Intlayer مع العرض من جانب الخادم والعرض المسبق في SvelteKit؟">

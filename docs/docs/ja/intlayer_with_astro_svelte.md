@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Svelte アイランドを使う Astro に Intlayer を導入：翻訳済みコンポーネント、ローカライズされたルートと hreflang、コンポーネント単位の型付きコンテンツ。"
@@ -855,6 +855,24 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 <Question title="Svelte island 内に別の i18n ライブラリが必要ですか？">
 
 いいえ。`svelte-intlayer` は Astro 側と同じ辞書を読み込むため、`svelte-i18n` を一緒にインストールする必要はありません。ステップ7では、island コンポーネントがアクティブなロケールをページから受け取り、再度解決しない様子を示しています。
+
+</Question>
+<Question title="`useIntlayer` が返すコンテンツを分割代入できますか？">
+
+`.astro` ファイルでは、そのまま分割代入できます。`astro-intlayer` の `useIntlayer` はコンテンツ自体を返すためです。Svelte island では `$derived` を使います。`svelte-intlayer` の `useIntlayer` は Svelte のストアを返すため、`const { title } = useIntlayer("app")` は `undefined` になります。まず `$` でストアを読み取り、それから分割代入します：
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` は各フィールドをロケールと同期させます。これを使わない場合、`const { title } = $content` はコンテンツを一度だけ読み取り、ロケールが変わっても更新されません。
 
 </Question>
 <Question title="island はページがどのロケールをレンダリングしているかをどのように知りますか？">

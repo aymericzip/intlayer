@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Svelte: nội dung dịch qua store, bộ chuyển ngôn ngữ, route bản địa hóa và từ điển có kiểu."
@@ -940,6 +940,24 @@ Năm công cụ, tất cả đều là tùy chọn:
 <Question title="Làm cách nào để sử dụng nội dung dịch bên trong component Svelte?">
 
 Gọi `useIntlayer` trong component và đọc nội dung trả về. Giá trị có tính phản ứng, nên đổi locale sẽ render lại các component dùng nó mà không tải lại trang. Bước 6 minh họa component, còn bước 8 nói về render nội dung Markdown và HTML.
+
+</Question>
+<Question title="Tôi có thể destructure nội dung do `useIntlayer` trả về không?">
+
+Có, thông qua `$derived`. `useIntlayer` trả về một store của Svelte, nên `const { title } = useIntlayer("app")` cho ra `undefined`. Trước tiên hãy đọc store bằng `$`, rồi destructure:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` giữ cho từng trường đồng bộ với locale. Nếu không có nó, `const { title } = $content` chỉ đọc nội dung một lần và không cập nhật khi locale thay đổi.
 
 </Question>
 <Question title="Intlayer có hoạt động với dev server Vite và HMR không?">

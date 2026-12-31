@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Astro + Svelte i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Svelte आइलैंड वाले Astro में Intlayer सेट करें: अनुवादित कंपोनेंट, स्थानीयकृत रूट और hreflang, प्रति कंपोनेंट टाइप्ड कंटेंट।"
@@ -852,6 +852,24 @@ Compiler की दो सीमाएँ हैं। यह static analysis �
 <Question title="क्या मुझे अपने Svelte आइलैंड के अंदर एक अलग i18n लाइब्रेरी की आवश्यकता है?">
 
 नहीं। `svelte-intlayer` पैकेज Astro के समान शब्दकोश पढ़ता है, इसलिए आपको इसके साथ `svelte-i18n` स्थापित करने की आवश्यकता नहीं है। चरण 7 दिखाता है कि कैसे आइलैंड घटक सीधे पृष्ठ से लोकेल प्राप्त करते हैं।
+
+</Question>
+<Question title="क्या मैं `useIntlayer` से लौटे content को destructure कर सकता हूँ?">
+
+`.astro` file में हाँ, सीधे: `astro-intlayer` का `useIntlayer` खुद content लौटाता है। Svelte island में `$derived` का उपयोग करें: `svelte-intlayer` का `useIntlayer` एक Svelte store लौटाता है, इसलिए `const { title } = useIntlayer("app")` से `undefined` मिलता है। पहले store को `$` से पढ़ें, फिर उसे destructure करें:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` हर field को locale के साथ sync में रखता है। इसके बिना, `const { title } = $content` content को केवल एक बार पढ़ता है और locale बदलने पर update नहीं होता।
 
 </Question>
 <Question title="आइलैंड को कैसे पता चलता है कि पृष्ठ किस भाषा में रेंडर हो रहा है?">

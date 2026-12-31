@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-23
+updatedAt: 2026-12-30
 priority: 9
 title: "Vite + Svelte i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Svelte: konten terjemahan melalui store, pengalih bahasa, rute terlokalisasi, dan kamus bertipe."
@@ -938,6 +938,24 @@ Lima bagian, semuanya opsional:
 <Question title="Bagaimana cara menggunakan konten terjemahan di dalam komponen Svelte?">
 
 Panggil `useIntlayer` di komponen Anda dan baca konten yang dikembalikan. Nilainya reaktif, jadi mengganti locale merender ulang komponen yang memakainya tanpa memuat ulang halaman. Langkah 6 menunjukkan komponennya, dan langkah 8 membahas rendering konten Markdown dan HTML.
+
+</Question>
+<Question title="Bisakah saya melakukan destructuring pada konten yang dikembalikan `useIntlayer`?">
+
+Bisa, melalui `$derived`. `useIntlayer` mengembalikan store Svelte, sehingga `const { title } = useIntlayer("app")` menghasilkan `undefined`. Baca dulu store dengan `$`, lalu lakukan destructuring:
+
+```svelte
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  const content = useIntlayer("app");
+  const { title } = $derived($content);
+</script>
+
+<h1>{title}</h1>
+```
+
+`$derived` menjaga setiap field tetap sinkron dengan locale. Tanpanya, `const { title } = $content` hanya membaca konten sekali dan tidak diperbarui saat locale berubah.
 
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server pengembangan Vite dan HMR?">
