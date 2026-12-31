@@ -5,14 +5,18 @@
  */
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useIntlayer } from 'vue-intlayer';
+import { useTracker } from 'vue-intlayer/analytics';
 import type { FeatureCardId } from '../../features/featureCardId';
+import { trackSectionViews } from './trackSectionViews';
 
 const props = defineProps<{ cardIds: readonly FeatureCardId[] }>();
 
 const content = useIntlayer('showcase');
+const { track } = useTracker();
 const activeId = ref<FeatureCardId | undefined>(props.cardIds[0]);
 
 let observer: IntersectionObserver | undefined;
+let stopTrackingSections: (() => void) | undefined;
 
 onMounted(() => {
   observer = new IntersectionObserver(
@@ -31,9 +35,14 @@ onMounted(() => {
     const element = document.getElementById(cardId);
     if (element) observer.observe(element);
   }
+
+  stopTrackingSections = trackSectionViews(props.cardIds, track);
 });
 
-onUnmounted(() => observer?.disconnect());
+onUnmounted(() => {
+  observer?.disconnect();
+  stopTrackingSections?.();
+});
 
 /** Writes a position as two digits: `1` → `01`. */
 const formatPosition = (position: number): string =>

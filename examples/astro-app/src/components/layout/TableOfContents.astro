@@ -33,6 +33,11 @@ const { cards, tableOfContents } = useIntlayer('showcase');
 </nav>
 
 <script>
+  import { useTracker } from 'react-intlayer/analytics';
+  import { trackSectionViews } from './trackSectionViews';
+
+  const { track } = useTracker();
+
   document.addEventListener('astro:page-load', () => {
     const links = [
       ...document.querySelectorAll<HTMLAnchorElement>(
@@ -63,8 +68,19 @@ const { cards, tableOfContents } = useIntlayer('showcase');
 
       if (section) observer.observe(section);
     }
-    document.addEventListener('astro:before-swap', () => observer.disconnect(), {
-      once: true,
-    });
+
+    const stopTrackingSections = trackSectionViews(
+      links.map(({ hash }) => hash.slice(1)),
+      track
+    );
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+        stopTrackingSections();
+      },
+      { once: true }
+    );
   });
 </script>

@@ -1,7 +1,9 @@
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { cn } from '../ui/cn';
 import type { FeatureCardId } from '../ui/FeatureCard';
+import { trackSectionViews } from './trackSectionViews';
 
 /**
  * Sticky list of the cards. The card in view is highlighted, tracked with an
@@ -11,6 +13,7 @@ export const TableOfContents: FC<{ cardIds: readonly FeatureCardId[] }> = ({
   cardIds,
 }) => {
   const { cards, tableOfContents } = useIntlayer('showcase');
+  const { track } = useTracker();
   const [activeId, setActiveId] = useState<FeatureCardId | undefined>(
     cardIds[0]
   );
@@ -35,6 +38,8 @@ export const TableOfContents: FC<{ cardIds: readonly FeatureCardId[] }> = ({
 
     return () => observer.disconnect();
   }, [cardIds]);
+
+  useEffect(() => trackSectionViews(cardIds, track), [cardIds, track]);
 
   return (
     <nav aria-label={tableOfContents.value}>

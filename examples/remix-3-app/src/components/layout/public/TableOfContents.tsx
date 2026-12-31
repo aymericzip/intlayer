@@ -1,5 +1,7 @@
+import { useTracker } from 'remix-intlayer/analytics';
 import { clientEntry, type Handle } from 'remix/component';
 import { cn } from '../../ui/public/cn';
+import { trackSectionViews } from './trackSectionViews';
 
 /** One card of the page. */
 export type TableOfContentsItem = { id: string; title: string };
@@ -16,6 +18,7 @@ type TableOfContentsProps = {
 export const TableOfContents = clientEntry(
   import.meta.url,
   function TableOfContents(handle: Handle<TableOfContentsProps>) {
+    const { track } = useTracker();
     let activeId = handle.props.items[0]?.id;
 
     handle.queueTask(() => {
@@ -37,7 +40,15 @@ export const TableOfContents = clientEntry(
         if (element) observer.observe(element);
       }
 
-      handle.signal.addEventListener('abort', () => observer.disconnect());
+      const stopTrackingSections = trackSectionViews(
+        handle.props.items.map(({ id }) => id),
+        track
+      );
+
+      handle.signal.addEventListener('abort', () => {
+        observer.disconnect();
+        stopTrackingSections();
+      });
     });
 
     return () => (

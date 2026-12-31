@@ -1,9 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { useIntlayer } from 'lit-intlayer';
+import { useTracker } from 'lit-intlayer/analytics';
 import { customElement, property, state } from 'lit/decorators.js';
 import { cn } from '../ui/cn';
 import type { FeatureCardId } from '../ui/FeatureCard';
 import { ShowcaseElement } from '../ui/ShowcaseElement';
+import { trackSectionViews } from './trackSectionViews';
 
 /**
  * Sticky list of the cards. The card in view is highlighted, tracked with an
@@ -17,7 +19,11 @@ export class TableOfContents extends ShowcaseElement {
 
   private readonly content = useIntlayer('showcase').observe(this);
 
+  private readonly tracker = useTracker();
+
   private cardObserver?: IntersectionObserver;
+
+  private stopTrackingSections?: () => void;
 
   private observationFrame = 0;
 
@@ -31,6 +37,7 @@ export class TableOfContents extends ShowcaseElement {
     super.disconnectedCallback();
     cancelAnimationFrame(this.observationFrame);
     this.cardObserver?.disconnect();
+    this.stopTrackingSections?.();
   }
 
   private observeCards(): void {
@@ -50,6 +57,11 @@ export class TableOfContents extends ShowcaseElement {
       const element = document.getElementById(cardId);
       if (element) this.cardObserver.observe(element);
     }
+
+    this.stopTrackingSections = trackSectionViews(
+      this.cardIds,
+      this.tracker.track
+    );
   }
 
   protected override render(): TemplateResult {

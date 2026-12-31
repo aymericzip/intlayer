@@ -2,13 +2,16 @@
 import ContentNode from '../ui/ContentNode.svelte';
 import {untrack} from "svelte";
 import { useIntlayer } from 'svelte-intlayer';
+import { useTracker } from 'svelte-intlayer/analytics';
 import { cn } from '../ui/cn';
 import { type FeatureCardId } from '../ui/FeatureCard.svelte';
+import { trackSectionViews } from './trackSectionViews';
 let props: {
   cardIds: readonly FeatureCardId[];
 } = $props();
 
   const dictionary = useIntlayer('showcase');
+  const { track } = useTracker();
 const { cards, tableOfContents } = $derived($dictionary);
   let activeId = $state<FeatureCardId | undefined>(
     untrack(()=>props.cardIds[0])
@@ -36,6 +39,8 @@ const { cards, tableOfContents } = $derived($dictionary);
       return () => observer.disconnect();
     }
   );
+
+  $effect(() => trackSectionViews(props.cardIds, track));
 
   
 

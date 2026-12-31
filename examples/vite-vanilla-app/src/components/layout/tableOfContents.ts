@@ -1,6 +1,8 @@
 import { useIntlayer } from 'vanilla-intlayer';
+import { useTracker } from 'vanilla-intlayer/analytics';
 import type { FeatureCardId } from '../ui/featureCard';
 import { html, type SafeHtml } from '../ui/html';
+import { trackSectionViews } from './trackSectionViews';
 
 /** Card under the upper third of the viewport, kept across renders. */
 let activeCardId: FeatureCardId | undefined;
@@ -19,10 +21,11 @@ const setActiveCard = (cardId: FeatureCardId): void => {
 };
 
 let cardObserver: IntersectionObserver | undefined;
+let stopTrackingSections: (() => void) | undefined;
 
 /**
- * Follows the card in view with an `IntersectionObserver`. Call after each
- * render of the page: the cards are new elements.
+ * Follows the card in view with an `IntersectionObserver`, and tracks the
+ * cards viewed. Call after each render of the page: the cards are new elements.
  */
 export const followActiveCard = (cardIds: readonly FeatureCardId[]): void => {
   cardObserver?.disconnect();
@@ -41,6 +44,9 @@ export const followActiveCard = (cardIds: readonly FeatureCardId[]): void => {
 
     if (card) cardObserver.observe(card);
   }
+
+  stopTrackingSections?.();
+  stopTrackingSections = trackSectionViews(cardIds, useTracker().track);
 };
 
 /** Sticky list of the cards; the card in view is highlighted. */

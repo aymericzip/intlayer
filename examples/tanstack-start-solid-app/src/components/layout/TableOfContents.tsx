@@ -1,7 +1,9 @@
 import { useIntlayer } from 'solid-intlayer';
+import { useTracker } from 'solid-intlayer/analytics';
 import { type Component, createSignal, createEffect } from 'solid-js';
 import { cn } from '../ui/cn';
 import type { FeatureCardId } from '../ui/FeatureCard';
+import { trackSectionViews } from './trackSectionViews';
 
 /**
  * Sticky list of the cards. The card in view is highlighted, tracked with an
@@ -11,6 +13,7 @@ export const TableOfContents: Component<{
   cardIds: readonly FeatureCardId[];
 }> = (props) => {
   const content = useIntlayer('showcase');
+  const { track } = useTracker();
   const [activeId, setActiveId] = createSignal<FeatureCardId | undefined>(
     props.cardIds[0]
   );
@@ -37,6 +40,11 @@ export const TableOfContents: Component<{
 
       return () => observer.disconnect();
     }
+  );
+
+  createEffect(
+    () => undefined,
+    () => trackSectionViews(props.cardIds, track)
   );
 
   return (

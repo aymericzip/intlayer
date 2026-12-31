@@ -1,8 +1,10 @@
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
+import { useTracker } from 'preact-intlayer/analytics';
 import { useEffect, useState } from 'preact/hooks';
 import { cn } from '../ui/cn';
 import type { FeatureCardId } from '../ui/FeatureCard';
+import { trackSectionViews } from './trackSectionViews';
 
 /**
  * Sticky list of the cards. The card in view is highlighted, tracked with an
@@ -12,6 +14,7 @@ export const TableOfContents: FunctionComponent<{
   cardIds: readonly FeatureCardId[];
 }> = ({ cardIds }) => {
   const { cards, tableOfContents } = useIntlayer('showcase');
+  const { track } = useTracker();
   const [activeId, setActiveId] = useState<FeatureCardId | undefined>(
     cardIds[0]
   );
@@ -36,6 +39,8 @@ export const TableOfContents: FunctionComponent<{
 
     return () => observer.disconnect();
   }, [cardIds]);
+
+  useEffect(() => trackSectionViews(cardIds, track), [cardIds, track]);
 
   return (
     <nav aria-label={tableOfContents.value}>
