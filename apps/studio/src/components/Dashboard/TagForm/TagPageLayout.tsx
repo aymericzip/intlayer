@@ -1,3 +1,4 @@
+import { Book, type IconComponent, Info } from '@intlayer/design-system/icons';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -9,6 +10,11 @@ import {
 export type TagPageTab = 'dictionaries' | 'details';
 
 const TAG_PAGE_TABS: TagPageTab[] = ['dictionaries', 'details'];
+
+const TAB_ICONS: Record<TagPageTab, IconComponent> = {
+  dictionaries: Book,
+  details: Info,
+};
 
 type TagPageLayoutProps = Pick<
   DetailPageLayoutProps<TagPageTab>,
@@ -32,7 +38,14 @@ export const TagPageLayout: FC<TagPageLayoutProps> = ({
     <DetailPageLayout
       returnPath={App_Dashboard_Tags_Path}
       returnLabel={returnToTagList.text.value}
-      tabs={tab && TAG_PAGE_TABS.map((key) => ({ key, label: tabs[key] }))}
+      tabs={
+        tab &&
+        TAG_PAGE_TABS.map((key) => ({
+          key,
+          label: tabs[key],
+          Icon: TAB_ICONS[key],
+        }))
+      }
       activeTab={tab}
       isScrollable={!isList}
       {...props}

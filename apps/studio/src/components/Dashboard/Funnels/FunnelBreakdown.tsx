@@ -6,7 +6,13 @@ import type {
 import { Accordion } from '@intlayer/design-system/accordion';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { TriangleAlert } from '@intlayer/design-system/icons';
+import {
+  Globe,
+  MapPin,
+  Tag,
+  TriangleAlert,
+  type IconComponent,
+} from '@intlayer/design-system/icons';
 import {
   DATA_TABLE_CLASS_NAMES,
   DataTableCell,
@@ -95,24 +101,28 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
     {
       value: 'locale',
       label: content.languages,
+      Icon: Globe,
       compared: { dimension: 'locale' },
       rows: report.byLocale,
     },
     {
       value: 'country',
       label: content.countries,
+      Icon: MapPin,
       compared: { dimension: 'country' },
       rows: report.byCountry,
     },
     ...report.byAttribute.map(({ name, rows: attributeRows }) => ({
       value: `attribute:${name}`,
       label: <AttributeName name={name} />,
+      Icon: Tag,
       compared: { dimension: 'attribute', name } as const,
       rows: attributeRows,
     })),
   ] satisfies {
     value: string;
     label: ReactNode;
+    Icon: IconComponent;
     compared: ComparedDimension;
     rows: FunnelBreakdownRow[];
   }[];
@@ -139,9 +149,14 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
         <p className="text-sm text-neutral">{content.compareDescription}</p>
         <ChoiceTabs
           label={content.compareTitle.value}
-          choices={breakdowns.map(({ value, label: tabLabel }) => ({
+          choices={breakdowns.map(({ value, label: tabLabel, Icon }) => ({
             value,
-            label: tabLabel,
+            label: (
+              <span className="flex items-center gap-2">
+                <Icon className="size-4 shrink-0" />
+                {tabLabel}
+              </span>
+            ),
           }))}
           selected={
             breakdowns.some(({ value }) => value === selected)

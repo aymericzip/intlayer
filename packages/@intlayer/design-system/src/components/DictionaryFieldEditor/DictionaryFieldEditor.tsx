@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Braces,
   FileText,
+  Info,
   LayoutGrid,
   ListTree,
   Shapes,
@@ -309,7 +310,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   ];
 
   const tabClassName =
-    'cursor-pointer whitespace-nowrap rounded-md px-3 py-3 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-text/40';
+    'flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-3 py-3 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-text/40';
 
   return (
     <LocaleSwitcherContentProvider
@@ -369,7 +370,8 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                     onClick={() => selectTab('content')}
                     type="button"
                   >
-                    {contentTab}
+                    <FileText className="size-4 shrink-0" aria-hidden />
+                    <span>{contentTab}</span>
                   </button>,
                   <button
                     key={secondaryTab}
@@ -378,7 +380,8 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                     onClick={() => selectTab(secondaryTab)}
                     type="button"
                   >
-                    {isRemote ? detailsTab : metadataTab}
+                    <Info className="size-4 shrink-0" aria-hidden />
+                    <span>{isRemote ? detailsTab : metadataTab}</span>
                   </button>,
                 ]}
                 hoverable

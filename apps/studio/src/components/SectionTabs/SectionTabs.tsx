@@ -1,3 +1,4 @@
+import type { IconComponent } from '@intlayer/design-system/icons';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import type { ReactNode } from 'react';
@@ -5,6 +6,7 @@ import type { ReactNode } from 'react';
 export type SectionTab<TabKey extends string> = {
   key: TabKey;
   label: ReactNode;
+  Icon: IconComponent;
 };
 
 type SectionTabsProps<TabKey extends string> = {
@@ -25,15 +27,16 @@ export const SectionTabs = <TabKey extends string>({
   >
     <TabSelector
       selectedChoice={activeTab}
-      tabs={tabs.map(({ key, label }) => (
+      tabs={tabs.map(({ key, label, Icon }) => (
         <button
           key={key}
           type="button"
           data-active={activeTab === key}
           onClick={() => onTabChange?.(key)}
-          className="cursor-pointer rounded-md px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-text/40"
+          className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-text/40"
         >
-          {label}
+          <Icon className="size-4 shrink-0" aria-hidden />
+          <span>{label}</span>
         </button>
       ))}
       hoverable

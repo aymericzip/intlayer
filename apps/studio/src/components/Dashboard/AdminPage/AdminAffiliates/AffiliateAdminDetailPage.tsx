@@ -14,7 +14,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { Unlink } from '@intlayer/design-system/icons';
+import { HandCoins, Info, Ticket, Unlink } from '@intlayer/design-system/icons';
 import {
   App_Admin_Affiliate_Path,
   getAppAdminUserRoute,
@@ -123,9 +123,9 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
       returnPath={App_Admin_Affiliate_Path}
       title={affiliateDetailTitle}
       tabs={[
-        { key: 'details', label: details },
-        { key: 'promoCodes', label: promoCodesLabel },
-        { key: 'commissions', label: commissions },
+        { key: 'details', label: details, Icon: Info },
+        { key: 'promoCodes', label: promoCodesLabel, Icon: Ticket },
+        { key: 'commissions', label: commissions, Icon: HandCoins },
       ]}
       activeTab={tab}
       onTabChange={setTab}

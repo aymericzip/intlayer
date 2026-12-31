@@ -4,7 +4,13 @@ import type {
 } from '@intlayer/backend-contract/database';
 import { getVariantKey } from '@intlayer/db/core';
 import { Button } from '@intlayer/design-system/button';
-import { Plus, X } from '@intlayer/design-system/icons';
+import {
+  type IconComponent,
+  Layers,
+  Plus,
+  Tag,
+  X,
+} from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
@@ -25,6 +31,11 @@ export type DraftVariant = {
 };
 
 type VariantKind = 'named' | 'composed';
+
+const KIND_ICONS: Record<VariantKind, IconComponent> = {
+  named: Tag,
+  composed: Layers,
+};
 
 type NewVariantFormProps = {
   options: Pick<DatabaseTableOptionsAPI, 'variants'>;
@@ -130,16 +141,21 @@ export const NewVariantForm: FC<NewVariantFormProps> = ({
         <DatabaseTabs
           label={content.kind.value}
           selected={kind}
-          tabs={kinds.map((variantKind) => (
-            <button
-              key={variantKind}
-              type="button"
-              className={databaseTabClassName}
-              onClick={() => setKind(variantKind)}
-            >
-              {content[variantKind]}
-            </button>
-          ))}
+          tabs={kinds.map((variantKind) => {
+            const Icon = KIND_ICONS[variantKind];
+
+            return (
+              <button
+                key={variantKind}
+                type="button"
+                className={databaseTabClassName}
+                onClick={() => setKind(variantKind)}
+              >
+                <Icon className="size-4" aria-hidden />
+                {content[variantKind]}
+              </button>
+            );
+          })}
         />
       )}
       {kind === 'named' && (

@@ -9,9 +9,12 @@ import { Button } from '@intlayer/design-system/button';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import {
+  Book,
   Flag,
+  type IconComponent,
   RotateCcw,
   SlidersHorizontal,
+  Table2,
   Trash2,
 } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
@@ -62,6 +65,12 @@ import {
   sortFlags,
 } from './utils/flagFilters';
 import { FLAG_TABS, type FlagTab, getFlagTabs } from './utils/flagTabs';
+
+const TAB_ICONS: Record<FlagTab, IconComponent> = {
+  tables: Table2,
+  dictionaries: Book,
+  other: Flag,
+};
 
 /** Identifies the list, whose columns can be hidden and reordered. */
 const TABLE_ID = 'flags';
@@ -576,6 +585,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
             tabs={tabs.map(({ key, flags: { length: count } }) => ({
               key,
               label: content.tabs[key]({ count }),
+              Icon: TAB_ICONS[key],
             }))}
             activeTab={activeTab.key}
             onTabChange={setStoredTab}

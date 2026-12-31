@@ -12,7 +12,7 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { Settings } from '@intlayer/design-system/icons';
+import { Info, KeyRound, Settings } from '@intlayer/design-system/icons';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
@@ -368,8 +368,8 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
       returnPath={App_Admin_Users_Path}
       title={userResponse.data.name || userResponse.data.email}
       tabs={[
-        { key: 'details', label: details },
-        { key: 'projectAccess', label: projectAccess },
+        { key: 'details', label: details, Icon: Info },
+        { key: 'projectAccess', label: projectAccess, Icon: KeyRound },
       ]}
       activeTab={tab}
       onTabChange={setTab}

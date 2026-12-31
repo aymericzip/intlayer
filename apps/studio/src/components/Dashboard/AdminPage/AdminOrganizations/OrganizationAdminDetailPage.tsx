@@ -6,7 +6,13 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { LogIn } from '@intlayer/design-system/icons';
+import {
+  ChartLine,
+  FolderKanban,
+  Info,
+  LogIn,
+  Users,
+} from '@intlayer/design-system/icons';
 import {
   App_Admin_Organizations_Path,
   App_Dashboard_Projects_Path,
@@ -90,10 +96,10 @@ export const OrganizationAdminDetailPage: FC<
       media={<EntityLogo name={organization.name} size="sm" />}
       title={organization.name}
       tabs={[
-        { key: 'details', label: details },
-        { key: 'activity', label: activity },
-        { key: 'members', label: members },
-        { key: 'projects', label: projects },
+        { key: 'details', label: details, Icon: Info },
+        { key: 'activity', label: activity, Icon: ChartLine },
+        { key: 'members', label: members, Icon: Users },
+        { key: 'projects', label: projects, Icon: FolderKanban },
       ]}
       activeTab={tab}
       onTabChange={setTab}

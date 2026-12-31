@@ -7,7 +7,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { LogIn } from '@intlayer/design-system/icons';
+import { ChartLine, Info, LogIn, Users } from '@intlayer/design-system/icons';
 import {
   App_Admin_Projects_Path,
   App_Dashboard_Projects_Path,
@@ -112,9 +112,9 @@ export const ProjectAdminDetailPage: FC<ProjectAdminDetailPageProps> = ({
       media={<ProjectLogo project={project} size="sm" />}
       title={project.name}
       tabs={[
-        { key: 'details', label: details },
-        { key: 'activity', label: activity },
-        { key: 'members', label: members },
+        { key: 'details', label: details, Icon: Info },
+        { key: 'activity', label: activity, Icon: ChartLine },
+        { key: 'members', label: members, Icon: Users },
       ]}
       activeTab={tab}
       onTabChange={setTab}

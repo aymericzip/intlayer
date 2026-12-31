@@ -1,4 +1,5 @@
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
+import { FileText, Globe, MapPin } from '@intlayer/design-system/icons';
 import {
   InsightsHeader,
   Stat,
@@ -93,9 +94,33 @@ export const AnalyticsPage: FC = () => {
           <ChoiceTabs
             label={labels.breakdown.value}
             choices={[
-              { value: 'locales', label: labels.locales },
-              { value: 'location', label: labels.location },
-              { value: 'pages', label: labels.pages },
+              {
+                value: 'locales',
+                label: (
+                  <>
+                    <Globe className="size-3.5" />
+                    {labels.locales}
+                  </>
+                ),
+              },
+              {
+                value: 'location',
+                label: (
+                  <>
+                    <MapPin className="size-3.5" />
+                    {labels.location}
+                  </>
+                ),
+              },
+              {
+                value: 'pages',
+                label: (
+                  <>
+                    <FileText className="size-3.5" />
+                    {labels.pages}
+                  </>
+                ),
+              },
             ]}
             selected={breakdown}
             onSelect={setBreakdown}
