@@ -153,7 +153,7 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
           {dictionary && (kind === 'variant' || variantNames.length > 0) && (
             <LinkedFlagBlock
               target={{ type: 'dictionary', name: dictionaryKey }}
-              className="border-b border-neutral/20 px-4 py-3 md:px-10"
+              className="border-b border-neutral/20 px-4 py-3"
               variantNames={variantNames}
             />
           )}

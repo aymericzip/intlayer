@@ -1,14 +1,12 @@
 'use client';
 
-import { ScrollFade } from '@components/ScrollFade';
-import { Table } from '@components/Table';
 import { Tag } from '@components/Tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 import { getDictionaryVariantTagLabels } from '../dictionaryVariant';
 import { DictionaryVariantTags } from '../DictionaryVariantTags';
 import { isSameDictionary } from '../SiblingSwitcher/siblingSelection';
+import { EmptyCell, LinkedEntitiesTable } from './LinkedEntitiesTable';
 
 type LinkedDictionaryColumn =
   | 'key'
@@ -44,31 +42,6 @@ const getIsColumnFilled = (
   });
 
 /**
- * Cell classes of a linked-entity row: the row is drawn as one rounded,
- * bordered pill, so background and borders live on the cells.
- */
-export const getLinkedRowCellClassName = ({
-  columnIndex,
-  columnCount,
-  isCurrent = false,
-  isSelectable = false,
-}: {
-  columnIndex: number;
-  columnCount: number;
-  isCurrent?: boolean;
-  isSelectable?: boolean;
-}): string =>
-  cn(
-    'border-y border-neutral/30 px-3 py-2 transition-colors',
-    isCurrent && 'bg-text/10',
-    isSelectable && 'group-hover:bg-neutral/20',
-    columnIndex === 0 && 'rounded-s-xl border-s',
-    columnIndex === columnCount - 1 && 'rounded-e-xl border-e'
-  );
-
-export const EmptyCell: FC = () => <span className="text-neutral">-</span>;
-
-/**
  * Table of dictionaries linked to the edited one. Columns no row fills are
  * dropped, so a key without variants shows no variant column.
  */
@@ -83,14 +56,24 @@ export const LinkedDictionariesTable: FC<LinkedDictionariesTableProps> = ({
     ['key', 'locale', 'variant', 'item', 'tags', 'title'] as const
   ).filter((column) => getIsColumnFilled(dictionaries, column));
 
+  const getIsCurrent = (dictionary: Dictionary): boolean =>
+    isSameDictionary(dictionary, currentDictionary);
+
   const renderCell = (
     dictionary: Dictionary,
     column: LinkedDictionaryColumn
   ): ReactNode => {
     if (column === 'key')
       return (
-        <span className="font-mono" dir="ltr">
-          {dictionary.key}
+        <span className="flex items-center gap-2">
+          <span className="font-mono" dir="ltr">
+            {dictionary.key}
+          </span>
+          {getIsCurrent(dictionary) && (
+            <Tag color="text" size="xs">
+              {labels.current}
+            </Tag>
+          )}
         </span>
       );
 
@@ -136,78 +119,17 @@ export const LinkedDictionariesTable: FC<LinkedDictionariesTableProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium tracking-wide text-muted uppercase">
-        {title}
-      </p>
-      <ScrollFade orientation="both" className="max-h-96 w-full">
-        <Table className="border-spacing-y-1 text-xs">
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column}
-                  className="px-3 py-2 font-medium whitespace-nowrap text-neutral"
-                >
-                  {labels[column]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {dictionaries.map((dictionary) => {
-              const isCurrent = isSameDictionary(dictionary, currentDictionary);
-              const isSelectable = Boolean(onSelectDictionary) && !isCurrent;
-
-              return (
-                <tr
-                  key={dictionary.id ?? dictionary.localId ?? dictionary.key}
-                  aria-current={isCurrent}
-                  tabIndex={isSelectable ? 0 : undefined}
-                  onClick={() =>
-                    isSelectable && onSelectDictionary?.(dictionary)
-                  }
-                  onKeyDown={(event) => {
-                    if (
-                      isSelectable &&
-                      (event.key === 'Enter' || event.key === ' ')
-                    ) {
-                      event.preventDefault();
-                      onSelectDictionary?.(dictionary);
-                    }
-                  }}
-                  className={cn(
-                    'group',
-                    isSelectable && 'cursor-pointer',
-                    isCurrent && 'font-semibold'
-                  )}
-                >
-                  {columns.map((column, columnIndex) => (
-                    <td
-                      key={column}
-                      className={getLinkedRowCellClassName({
-                        columnIndex,
-                        columnCount: columns.length,
-                        isCurrent,
-                        isSelectable,
-                      })}
-                    >
-                      <span className="flex items-center gap-2">
-                        {renderCell(dictionary, column)}
-                        {isCurrent && columnIndex === 0 && (
-                          <Tag color="text" size="xs">
-                            {labels.current}
-                          </Tag>
-                        )}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
-      </ScrollFade>
-    </div>
+    <LinkedEntitiesTable
+      title={title}
+      entities={dictionaries}
+      columns={columns}
+      labels={labels}
+      getEntityKey={(dictionary) =>
+        String(dictionary.id ?? dictionary.localId ?? dictionary.key)
+      }
+      getIsCurrent={getIsCurrent}
+      onSelectEntity={onSelectDictionary}
+      renderCell={renderCell}
+    />
   );
 };

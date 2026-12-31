@@ -147,6 +147,7 @@ export const LinkedFlagBlock: FC<LinkedFlagBlockProps> = ({
           label={runningExperiment.name}
           color="text"
           variant="hoverable"
+          className="ms-auto"
         >
           <FlaskConical className="size-4" aria-hidden />
           {linkedFlag.experimentRunning({ name: runningExperiment.name })}
@@ -160,6 +161,7 @@ export const LinkedFlagBlock: FC<LinkedFlagBlockProps> = ({
               size="sm"
               Icon={FlaskConical}
               label={linkedFlag.test.value}
+              className="ms-auto"
               onClick={() => setIsCreationOpen(true)}
             >
               {linkedFlag.test}

@@ -368,80 +368,92 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
   }
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
-      {variants.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium text-neutral">
-            {content.variantsLabel}
-          </span>
-          {renderVariantSelectors(itemEntries.length === 0 && !!baseSibling)}
-          {selectedVariantIdentity && !selectedVariantIdentity.isDefault && (
-            <span className="text-xs text-neutral">
-              {content.inheritanceHint}
-            </span>
-          )}
-        </div>
-      )}
-
-      {itemEntries.length > 0 && (
-        <div className="flex w-full max-w-xl flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-neutral">
-              {content.itemsLabel}
-            </span>
-            {variants.length > 0 && (
+    <div className={cn('flex items-start justify-between gap-6', className)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        {variants.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="flex min-h-7 shrink-0 items-center text-xs font-medium text-neutral">
+                {content.variantsLabel}
+              </span>
+              <div className="min-w-0 flex-1">
+                {renderVariantSelectors(
+                  itemEntries.length === 0 && !!baseSibling
+                )}
+              </div>
+            </div>
+            {selectedVariantIdentity && !selectedVariantIdentity.isDefault && (
               <span className="text-xs text-neutral">
-                {content.combinations({
-                  items: String(itemEntries.length),
-                  variants: String(variants.length),
-                  total: String(itemEntries.length * variants.length),
-                })}
+                {content.inheritanceHint}
               </span>
             )}
           </div>
+        )}
 
-          {isSearchable && (
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-48 flex-1">
-                <SearchInput
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={content.searchItems.value}
-                  aria-label={content.searchItems.value}
+        {itemEntries.length > 0 && (
+          <div className="flex w-full max-w-xl flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral">
+                {content.itemsLabel}
+              </span>
+              {variants.length > 0 && (
+                <span className="text-xs text-neutral">
+                  {content.combinations({
+                    items: String(itemEntries.length),
+                    variants: String(variants.length),
+                    total: String(itemEntries.length * variants.length),
+                  })}
+                </span>
+              )}
+            </div>
+
+            {isSearchable && (
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="min-w-48 flex-1">
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={content.searchItems.value}
+                    aria-label={content.searchItems.value}
+                  />
+                </div>
+                <Checkbox
+                  name="sibling-switcher-incomplete-only"
+                  label={content.incompleteOnly}
+                  checked={isIncompleteOnly}
+                  onChange={(event) =>
+                    setIsIncompleteOnly(event.target.checked)
+                  }
+                  size="sm"
                 />
               </div>
-              <Checkbox
-                name="sibling-switcher-incomplete-only"
-                label={content.incompleteOnly}
-                checked={isIncompleteOnly}
-                onChange={(event) => setIsIncompleteOnly(event.target.checked)}
-                size="sm"
-              />
+            )}
+
+            <div className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
+              {renderBaseEntry(() => selectItem(null), selectedItem === null)}
+              {visibleItemEntries.map((entry) =>
+                renderItemEntry(entry, () => selectItem(entry.item))
+              )}
+              {visibleItemEntries.length === 0 && (
+                <span className="px-3 py-2 text-sm text-neutral">
+                  {content.noMatchingItem}
+                </span>
+              )}
             </div>
-          )}
-
-          <div className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
-            {renderBaseEntry(() => selectItem(null), selectedItem === null)}
-            {visibleItemEntries.map((entry) =>
-              renderItemEntry(entry, () => selectItem(entry.item))
-            )}
-            {visibleItemEntries.length === 0 && (
-              <span className="px-3 py-2 text-sm text-neutral">
-                {content.noMatchingItem}
-              </span>
-            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-neutral">{content.codeSnippetLabel}</span>
-        <div className="flex max-w-full min-w-0 items-center gap-1">
-          <CodeBlock lang="typescript" dir="ltr" className="w-auto text-xs">
-            {snippet}
-          </CodeBlock>
-          <CopyButton content={snippet} />
-        </div>
+      {/* Code reading the selection, on the end side of the selectors */}
+      <div
+        title={content.codeSnippetLabel.value}
+        className="flex min-h-7 max-w-1/2 min-w-0 shrink-0 items-center gap-1"
+      >
+        <span className="sr-only">{content.codeSnippetLabel}</span>
+        <CodeBlock lang="typescript" dir="ltr" className="w-auto text-xs">
+          {snippet}
+        </CodeBlock>
+        <CopyButton content={snippet} />
       </div>
     </div>
   );

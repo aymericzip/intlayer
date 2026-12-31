@@ -978,15 +978,8 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
       </div>
 
       {hasRelatedEntities && (
-        <Container
-          className="gap-4"
-          padding="md"
-          roundedSize="2xl"
-          background="none"
-          border
-          borderColor="neutral"
-        >
-          <p className="text-sm font-semibold">{siblingContent.title}</p>
+        <div className="flex flex-col gap-6">
+          <h2 className="text-xl font-medium">{siblingContent.title}</h2>
           {siblings.length > 0 && (
             <LinkedDictionariesTable
               title={siblingContent.sameKeyTitle}
@@ -1017,7 +1010,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
               }}
             />
           )}
-        </Container>
+        </div>
       )}
     </Form>
   );
