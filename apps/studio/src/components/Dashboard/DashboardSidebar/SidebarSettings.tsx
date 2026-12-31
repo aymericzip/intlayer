@@ -21,17 +21,14 @@ export const SidebarSettings = () => {
   const { sections, setSection } = useSidebarSections();
   const labels: Record<SidebarSection, ReactNode> = {
     editor: navigation.editor.title,
+    dictionaries: navigation.dictionaries.title,
     translate: navigation.translate.title,
     ide: navigation.ide.title,
     database: navigation.database.title,
     collections: navigation.collections.title,
     tags: navigation.tags.title,
     glossary: navigation.glossary.title,
-    variants: (
-      <span>
-        {navigation.variants.title} <bdi dir="ltr">(A/B)</bdi>
-      </span>
-    ),
+    variants: navigation.variants.title,
     flags: navigation.flags.title,
     experiments: navigation.experiments.title,
     assets: navigation.assets.title,

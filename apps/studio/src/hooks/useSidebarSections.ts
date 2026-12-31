@@ -11,6 +11,7 @@ import { useSectionUsage } from './useSectionUsage';
 type SidebarDefaults = NonNullable<ProjectAPI['sidebarSections']>;
 /** Sections without a value in the pushed configuration. */
 type ProjectSetupSections = {
+  dictionaries: boolean;
   translate: boolean;
   ide: boolean;
   scanner: boolean;
@@ -66,6 +67,7 @@ export const useSidebarSections = () => {
     assets: overrides.assets ?? usage.assets,
     collections: overrides.collections ?? usage.collections,
     tags: overrides.tags ?? usage.tags,
+    dictionaries: overrides.dictionaries ?? true,
     translate: overrides.translate ?? true,
     // Hidden until the user asks for it
     glossary: session?.permissions?.includes('glossary:read')

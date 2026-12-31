@@ -317,7 +317,7 @@ Yes. Each experiment splits the visitors on its own, so being in an arm of one e
 </Question>
 <Question title="Can I start or stop an experiment from Studio?">
 
-Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
+Yes, from the **A/B tests** page of the dashboard. Your app receives the change through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
 
 </Question>
 <Question title="Can a goal be a page instead of a click?">

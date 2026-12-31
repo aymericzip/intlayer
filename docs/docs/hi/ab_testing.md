@@ -313,7 +313,7 @@ Single-page app में नहीं: arm पहले render से पहल
 </Question>
 <Question title="क्या Studio से प्रयोग शुरू या बंद किया जा सकता है?">
 
-हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
+हाँ, डैशबोर्ड के **A/B टेस्ट** पेज से। आपके ऐप को बदलाव [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
 
 </Question>
 <Question title="क्या क्लिक के बजाय कोई पेज लक्ष्य हो सकता है?">

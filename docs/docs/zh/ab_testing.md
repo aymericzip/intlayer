@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="可以从 Studio 启动或停止实验吗？">
 
-可以，在仪表盘的 **Experiments** 页面操作。你的应用通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。没有 `intlayer live` 时，下一次带访问密钥的 `intlayer build` 会应用该更改。
+可以，在仪表盘的 **A/B 测试** 页面操作。你的应用通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。没有 `intlayer live` 时，下一次带访问密钥的 `intlayer build` 会应用该更改。
 
 </Question>
 <Question title="目标可以是页面而不是点击吗？">

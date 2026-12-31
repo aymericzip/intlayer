@@ -155,22 +155,22 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 
 Hidden by default:
 
-| Section                                        | How to show it                                                                                                                                                        |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database, Variants, Feature flags, Experiments | Shown once declared in your pushed configuration. To show them earlier, click the settings icon (**Visible sections**).                                               |
-| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, use **Visible sections**.                                                                                    |
-| Glossary                                       | Always hidden at first. To show it, use **Visible sections**.                                                                                                         |
-| Editor                                         | Shown once `editor.enabled` is `true` in your pushed configuration. To show it earlier, use **Visible sections**.                                                     |
-| IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
-| Assets                                         | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
-| Scanner                                        | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
-| Analytics                                      | Shown once `@intlayer/analytics` is enabled in your pushed configuration, or visits are collected. To show it earlier, use **Visible sections**.                      |
+| Section                                      | How to show it                                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database, Variants, Feature flags, A/B tests | Shown once declared in your pushed configuration. To show them earlier, click the settings icon (**Visible sections**).                                               |
+| Collections, Tags                            | Shown once a dictionary uses them. To show them earlier, use **Visible sections**.                                                                                    |
+| Glossary                                     | Always hidden at first. To show it, use **Visible sections**.                                                                                                         |
+| Editor                                       | Shown once `editor.enabled` is `true` in your pushed configuration. To show it earlier, use **Visible sections**.                                                     |
+| IDE                                          | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
+| Assets                                       | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
+| Scanner                                      | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
+| Analytics                                    | Shown once `@intlayer/analytics` is enabled in your pushed configuration, or visits are collected. To show it earlier, use **Visible sections**.                      |
 
-**Translate** is shown by default. To hide it, uncheck it in **Visible sections**.
+**Dictionaries** and **Translate** are shown by default. To hide one, uncheck it in **Visible sections**.
 
 Run `npx intlayer config push` to update these defaults from your `intlayer.config.ts`. You can still check or uncheck any section in **Visible sections**: your browser remembers your choices, until a push changes the defaults.
 
-Your role can also hide a section: Database, Feature flags and Experiments need the matching read permission.
+Your role can also hide a section: Database, Feature flags and A/B tests need the matching read permission.
 
 ## Frequently Asked Questions
 

@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Studioから実験を開始または停止できますか？">
 
-はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
+はい、ダッシュボードの**A/B テスト**ページからできます。アプリは[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
 
 </Question>
 <Question title="クリックではなくページをゴールにできますか？">

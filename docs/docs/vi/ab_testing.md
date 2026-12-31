@@ -313,7 +313,7 @@ Có. Mỗi thử nghiệm tự chia khách truy cập, nên nhánh trong thử n
 </Question>
 <Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ Studio không?">
 
-Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
+Có, từ trang **Thử nghiệm A/B** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
 
 </Question>
 <Question title="Mục tiêu có thể là một trang thay vì một cú nhấp không?">

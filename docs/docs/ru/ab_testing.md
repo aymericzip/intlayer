@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Можно ли запустить или остановить эксперимент из Studio?">
 
-Да, на странице **Experiments** дашборда. Приложение получает изменение через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) (`intlayer live`), без пересборки. Эксперимент из дашборда применяется раньше правил из `intlayer.config.ts`. Без `intlayer live` изменение применит следующий `intlayer build` с ключом доступа.
+Да, на странице **A/B-тесты** дашборда. Приложение получает изменение через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) (`intlayer live`), без пересборки. Эксперимент из дашборда применяется раньше правил из `intlayer.config.ts`. Без `intlayer live` изменение применит следующий `intlayer build` с ключом доступа.
 
 </Question>
 <Question title="Может ли целью быть страница, а не клик?">

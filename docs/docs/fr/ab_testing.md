@@ -311,7 +311,7 @@ Oui. Chaque expérience répartit les visiteurs de son côté : être dans un br
 </Question>
 <Question title="Puis-je démarrer ou arrêter une expérience depuis Studio ?">
 
-Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
+Oui, depuis la page **Tests A/B** du dashboard. Votre application reçoit le changement via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
 
 </Question>
 <Question title="Un objectif peut-il être une page plutôt qu'un clic ?">

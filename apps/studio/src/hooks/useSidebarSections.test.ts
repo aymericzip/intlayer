@@ -51,9 +51,10 @@ const renderSections = () => {
 };
 
 const hidden = { database: false, variants: false, flags: false };
-/** Only the translate page is shown at first. */
+/** Only the dictionaries and the translate page are shown at first. */
 const defaultSections = {
   ...hidden,
+  dictionaries: true,
   translate: true,
   experiments: false,
   editor: false,
@@ -232,13 +233,16 @@ describe('useSidebarSections', () => {
     expect(result.current.sections.glossary).toBe(true);
   });
 
-  it('shows the translate page until the user hides it', () => {
-    session.project = { id: 'translate' };
-    const result = renderSections();
-    expect(result.current.sections.translate).toBe(true);
-    flushSync(() => result.current.setSection('translate', false));
-    expect(result.current.sections.translate).toBe(false);
-  });
+  it.each(['dictionaries', 'translate'] as const)(
+    'shows the %s page until the user hides it',
+    (section) => {
+      session.project = { id: section };
+      const result = renderSections();
+      expect(result.current.sections[section]).toBe(true);
+      flushSync(() => result.current.setSection(section, false));
+      expect(result.current.sections[section]).toBe(false);
+    }
+  );
 
   it('hides the scanner for a local application URL', () => {
     session.project = {

@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Studio에서 실험을 시작하거나 중지할 수 있나요?">
 
-네, 대시보드의 **Experiments** 페이지에서 할 수 있습니다. 앱은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`가 없으면 액세스 키가 있는 다음 `intlayer build`에서 반영됩니다.
+네, 대시보드의 **A/B 테스트** 페이지에서 할 수 있습니다. 앱은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`가 없으면 액세스 키가 있는 다음 `intlayer build`에서 반영됩니다.
 
 </Question>
 <Question title="클릭 대신 페이지를 목표로 할 수 있나요?">

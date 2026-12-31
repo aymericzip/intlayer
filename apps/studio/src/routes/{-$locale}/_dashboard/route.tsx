@@ -326,32 +326,24 @@ function DashboardLayout() {
       title: navigation.content.title.value,
       description: navigation.content.description.value,
       items: [
-        ...(sections.translate
+        ...(sections.dictionaries
           ? [
               {
-                key: 'translate',
-                href: App_Dashboard_Translate_Path,
-                icon: 'Globe',
-                label: navigation.translate.label.value,
-                title: navigation.translate.title.value,
-                description: navigation.translate.description.value,
+                key: 'dictionaries',
+                href: App_Dashboard_Dictionaries_Path,
+                icon: 'Book',
+                label: navigation.dictionaries.label.value,
+                title: navigation.dictionaries.title.value,
+                description: navigation.dictionaries.description.value,
+                items: sidebarKeys.map((dictionaryKey) => ({
+                  key: `dictionary-${dictionaryKey}`,
+                  href: `${App_Dashboard_Dictionaries_Path}/${dictionaryKey}`,
+                  label: formatFieldLabel(dictionaryKey),
+                  title: formatFieldLabel(dictionaryKey),
+                })),
               },
             ]
           : []),
-        {
-          key: 'dictionaries',
-          href: App_Dashboard_Dictionaries_Path,
-          icon: 'Book',
-          label: navigation.dictionaries.label.value,
-          title: navigation.dictionaries.title.value,
-          description: navigation.dictionaries.description.value,
-          items: sidebarKeys.map((dictionaryKey) => ({
-            key: `dictionary-${dictionaryKey}`,
-            href: `${App_Dashboard_Dictionaries_Path}/${dictionaryKey}`,
-            label: formatFieldLabel(dictionaryKey),
-            title: formatFieldLabel(dictionaryKey),
-          })),
-        },
         ...(sections.collections
           ? [
               {
@@ -394,6 +386,18 @@ function DashboardLayout() {
               },
             ]
           : []),
+        ...(sections.translate
+          ? [
+              {
+                key: 'translate',
+                href: App_Dashboard_Translate_Path,
+                icon: 'Globe',
+                label: navigation.translate.label.value,
+                title: navigation.translate.title.value,
+                description: navigation.translate.description.value,
+              },
+            ]
+          : []),
         ...(sections.glossary
           ? [
               {
@@ -408,6 +412,18 @@ function DashboardLayout() {
           : []),
       ],
     },
+    ...(sections.assets
+      ? [
+          {
+            key: 'assets',
+            href: App_Dashboard_Assets_Path,
+            icon: 'Image',
+            label: navigation.assets.label.value,
+            title: navigation.assets.title.value,
+            description: navigation.assets.description.value,
+          },
+        ]
+      : []),
     ...(sections.database
       ? [
           {
@@ -453,27 +469,15 @@ function DashboardLayout() {
           },
         ]
       : []),
-    ...(sections.experiments
+    ...(sections.ide
       ? [
           {
-            key: 'experiments',
-            href: App_Dashboard_Experiments_Path,
-            icon: 'FlaskConical',
-            label: navigation.experiments.label.value,
-            title: navigation.experiments.title.value,
-            description: navigation.experiments.description.value,
-          },
-        ]
-      : []),
-    ...(sections.assets
-      ? [
-          {
-            key: 'assets',
-            href: App_Dashboard_Assets_Path,
-            icon: 'Image',
-            label: navigation.assets.label.value,
-            title: navigation.assets.title.value,
-            description: navigation.assets.description.value,
+            key: 'ide',
+            href: App_Dashboard_IDE_Path,
+            icon: 'SquareCode',
+            label: navigation.ide.label.value,
+            title: navigation.ide.title.value,
+            description: navigation.ide.description.value,
           },
         ]
       : []),
@@ -512,15 +516,15 @@ function DashboardLayout() {
           },
         ]
       : []),
-    ...(sections.ide
+    ...(sections.experiments
       ? [
           {
-            key: 'ide',
-            href: App_Dashboard_IDE_Path,
-            icon: 'SquareCode',
-            label: navigation.ide.label.value,
-            title: navigation.ide.title.value,
-            description: navigation.ide.description.value,
+            key: 'experiments',
+            href: App_Dashboard_Experiments_Path,
+            icon: 'FlaskConical',
+            label: navigation.experiments.label.value,
+            title: navigation.experiments.title.value,
+            description: navigation.experiments.description.value,
           },
         ]
       : []),

@@ -313,7 +313,7 @@ Sì. Ogni esperimento suddivide i visitatori per conto proprio, quindi il bracci
 </Question>
 <Question title="Posso avviare o fermare un esperimento dal Studio?">
 
-Sì, dalla pagina **Experiments** della dashboard. La tua app riceve la modifica tramite [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md) (`intlayer live`), senza rebuild. Un esperimento della dashboard si applica prima delle regole di `intlayer.config.ts`. Senza `intlayer live`, il prossimo `intlayer build` con una chiave di accesso lo applica.
+Sì, dalla pagina **Test A/B** della dashboard. La tua app riceve la modifica tramite [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md) (`intlayer live`), senza rebuild. Un esperimento della dashboard si applica prima delle regole di `intlayer.config.ts`. Senza `intlayer live`, il prossimo `intlayer build` con una chiave di accesso lo applica.
 
 </Question>
 <Question title="Un obiettivo può essere una pagina invece di un clic?">

@@ -124,13 +124,6 @@ export const NAV_SECTIONS: NavSection[] = [
         requires: ['project'],
       },
       {
-        id: 'translate',
-        labelKey: 'translate',
-        icon: Globe,
-        href: App_Dashboard_Translate_Path,
-        requires: ['project'],
-      },
-      {
         id: 'dictionaries',
         labelKey: 'dictionaries',
         icon: Book,
@@ -160,6 +153,13 @@ export const NAV_SECTIONS: NavSection[] = [
         href: App_Dashboard_Tags_Path,
         requires: ['organization', 'project'],
         isOptional: true,
+      },
+      {
+        id: 'translate',
+        labelKey: 'translate',
+        icon: Globe,
+        href: App_Dashboard_Translate_Path,
+        requires: ['project'],
       },
       {
         id: 'glossary',
@@ -200,26 +200,12 @@ export const NAV_SECTIONS: NavSection[] = [
         isOptional: true,
       },
       {
-        id: 'experiments',
-        labelKey: 'experiments',
-        icon: FlaskConical,
-        href: App_Dashboard_Experiments_Path,
-        requires: ['project'],
-        isOptional: true,
-      },
-      {
         id: 'ide',
         labelKey: 'ide',
         icon: SquareCode,
         href: App_Dashboard_IDE_Path,
         requires: ['project', 'githubRepository'],
       },
-    ],
-  },
-  {
-    id: 'insights',
-    headingKey: 'insights',
-    items: [
       {
         id: 'scanner',
         labelKey: 'scanner',
@@ -228,11 +214,25 @@ export const NAV_SECTIONS: NavSection[] = [
         requires: ['project'],
         isOptional: true,
       },
+    ],
+  },
+  {
+    id: 'insights',
+    headingKey: 'insights',
+    items: [
       {
         id: 'analytics',
         labelKey: 'analytics',
         icon: BarChart3,
         href: App_Dashboard_Analytics_Path,
+        requires: ['project'],
+        isOptional: true,
+      },
+      {
+        id: 'experiments',
+        labelKey: 'experiments',
+        icon: FlaskConical,
+        href: App_Dashboard_Experiments_Path,
         requires: ['project'],
         isOptional: true,
       },

@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="אפשר להתחיל או לעצור ניסוי מה-Studio?">
 
-כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
+כן, מהעמוד **מבחני A/B** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
 
 </Question>
 <Question title="האם יעד יכול להיות עמוד במקום קליק?">

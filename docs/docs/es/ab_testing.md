@@ -313,7 +313,7 @@ Sí. Cada experimento reparte a los visitantes por su cuenta, así que estar en 
 </Question>
 <Question title="¿Puedo iniciar o detener un experimento desde Studio?">
 
-Sí, desde la página **Experiments** del dashboard. Tu aplicación recibe el cambio mediante [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) (`intlayer live`), sin rebuild. Un experimento del dashboard se aplica antes que las reglas de `intlayer.config.ts`. Sin `intlayer live`, el siguiente `intlayer build` con una clave de acceso lo aplica.
+Sí, desde la página **Tests A/B** del dashboard. Tu aplicación recibe el cambio mediante [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) (`intlayer live`), sin rebuild. Un experimento del dashboard se aplica antes que las reglas de `intlayer.config.ts`. Sin `intlayer live`, el siguiente `intlayer build` con una clave de acceso lo aplica.
 
 </Question>
 <Question title="¿Puede un objetivo ser una página en lugar de un clic?">

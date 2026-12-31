@@ -30,13 +30,13 @@ export type StudioPage =
 const NAVIGATION = [
   { key: 'overview', Icon: LayoutDashboard },
   { key: 'editor', Icon: PenTool },
-  { key: 'translate', Icon: Globe },
   { key: 'content', Icon: BookOpen },
   { key: 'tags', Icon: Tag },
+  { key: 'translate', Icon: Globe },
   { key: 'assets', Icon: Image },
   { key: 'flags', Icon: Flag },
-  { key: 'experiments', Icon: FlaskConical },
   { key: 'analytics', Icon: ChartNoAxesColumn },
+  { key: 'experiments', Icon: FlaskConical },
   { key: 'project', Icon: Folder },
 ] as const;
 

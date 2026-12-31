@@ -313,7 +313,7 @@ Ja. Jedes Experiment teilt die Besucher unabhängig auf. Der Arm in einem Experi
 </Question>
 <Question title="Kann ich ein Experiment in Studio starten oder stoppen?">
 
-Ja, auf der Seite **Experiments** im Dashboard. Ihre App erhält die Änderung über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) (`intlayer live`), ohne Rebuild. Ein Experiment aus dem Dashboard wird vor den Regeln aus `intlayer.config.ts` angewendet. Ohne `intlayer live` übernimmt der nächste `intlayer build` mit Zugriffsschlüssel die Änderung.
+Ja, auf der Seite **A/B-Tests** im Dashboard. Ihre App erhält die Änderung über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) (`intlayer live`), ohne Rebuild. Ein Experiment aus dem Dashboard wird vor den Regeln aus `intlayer.config.ts` angewendet. Ohne `intlayer live` übernimmt der nächste `intlayer build` mit Zugriffsschlüssel die Änderung.
 
 </Question>
 <Question title="Kann ein Ziel eine Seite statt eines Klicks sein?">

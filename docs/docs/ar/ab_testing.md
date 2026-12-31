@@ -313,7 +313,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="هل يمكنني بدء تجربة أو إيقافها من الـ Studio؟">
 
-نعم، من صفحة **Experiments** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`. من دون `intlayer live`، يطبّق التغيير `intlayer build` التالي الذي يملك مفتاح وصول.
+نعم، من صفحة **اختبارات A/B** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`. من دون `intlayer live`، يطبّق التغيير `intlayer build` التالي الذي يملك مفتاح وصول.
 
 </Question>
 <Question title="هل يمكن أن يكون الهدف صفحةً بدلًا من نقرة؟">

@@ -313,7 +313,7 @@ Ya. Setiap eksperimen membagi pengunjung secara mandiri, jadi lengan di satu eks
 </Question>
 <Question title="Bisakah saya memulai atau menghentikan eksperimen dari Studio?">
 
-Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
+Ya, dari halaman **Uji A/B** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
 
 </Question>
 <Question title="Bisakah tujuan berupa halaman, bukan klik?">

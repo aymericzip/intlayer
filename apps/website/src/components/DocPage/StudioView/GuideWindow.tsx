@@ -154,9 +154,9 @@ const NAVIGATION: readonly {
     group: 'content',
     items: [
       { label: 'editor', Icon: PenTool, path: App_Dashboard_Editor_Path },
-      { label: 'translate', Icon: Globe, path: App_Dashboard_Translate_Path },
       { label: 'dictionaries', Icon: Book, page: 'dictionary' },
       { label: 'tags', Icon: Tags, path: App_Dashboard_Tags_Path },
+      { label: 'translate', Icon: Globe, path: App_Dashboard_Translate_Path },
       { label: 'assets', Icon: Image, path: App_Dashboard_Assets_Path },
       { label: 'database', Icon: Database, page: 'database' },
     ],
@@ -165,19 +165,19 @@ const NAVIGATION: readonly {
     group: 'development',
     items: [
       { label: 'flags', Icon: Flag, path: App_Dashboard_Flags_Path },
-      {
-        label: 'experiments',
-        Icon: FlaskConical,
-        path: App_Dashboard_Experiments_Path,
-      },
       { label: 'ide', Icon: SquareCode, path: App_Dashboard_IDE_Path },
+      { label: 'scanner', Icon: ScanLine, path: App_Dashboard_Scanner_Path },
     ],
   },
   {
     group: 'insights',
     items: [
-      { label: 'scanner', Icon: ScanLine, path: App_Dashboard_Scanner_Path },
       { label: 'analytics', Icon: BarChart3, page: 'analytics' },
+      {
+        label: 'experiments',
+        Icon: FlaskConical,
+        path: App_Dashboard_Experiments_Path,
+      },
     ],
   },
   {

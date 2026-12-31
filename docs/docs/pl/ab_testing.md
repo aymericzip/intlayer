@@ -313,7 +313,7 @@ Tak. Każdy eksperyment dzieli odwiedzających niezależnie, więc ramię w jedn
 </Question>
 <Question title="Czy mogę uruchomić lub zatrzymać eksperyment z Studio?">
 
-Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
+Tak, na stronie **Testy A/B** w dashboardzie. Aplikacja dostaje zmianę przez [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
 
 </Question>
 <Question title="Czy celem może być strona zamiast kliknięcia?">
