@@ -380,6 +380,7 @@ export const analyticsSchema = z.object({
   sampleRate: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
   deviceSignature: z.optional(z.boolean()),
   crossDomain: z.optional(z.boolean()),
+  domains: z.optional(z.array(z.string().check(z.minLength(1)))),
   auth: z.optional(analyticsAuthSchema),
 });
 

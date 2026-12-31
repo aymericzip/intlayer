@@ -108,6 +108,7 @@ const projectConfigSchema = new Schema<Project['configuration']>(
     liveContent: { enabled: { type: Boolean }, url: { type: String } },
     analytics: {
       enabled: { type: Boolean },
+      domains: { type: [String], default: undefined },
       auth: {
         type: new Schema(
           {

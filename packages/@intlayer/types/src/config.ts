@@ -655,6 +655,16 @@ export type AnalyticsConfig = {
   crossDomain?: boolean;
 
   /**
+   * Other domains the application is served on, whose visits join the same
+   * reports. The domain of `auth.applicationURL`, its subdomains and
+   * `routing.domains` are always accepted. Read by the backend, after
+   * `intlayer config push`: never in the application bundle.
+   *
+   * Example: `['example.cn']`
+   */
+  domains?: string[];
+
+  /**
    * Signed-in users, given to `useTracker().identify()`. Read by the backend,
    * after `intlayer config push`: never in the application bundle.
    */

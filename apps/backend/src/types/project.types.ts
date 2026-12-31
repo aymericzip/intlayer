@@ -76,7 +76,12 @@ export type ProjectConfiguration = {
   ai?: ProjectConfigAI;
   studio?: { backendURL?: string };
   liveContent?: { enabled?: boolean; url?: string };
-  analytics?: { enabled?: boolean; auth?: ProjectAnalyticsAuth };
+  analytics?: {
+    enabled?: boolean;
+    /** Other domains the app is served on. */
+    domains?: string[];
+    auth?: ProjectAnalyticsAuth;
+  };
 };
 
 export type RepositoryProvider =

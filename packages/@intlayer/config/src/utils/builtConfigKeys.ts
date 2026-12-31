@@ -85,7 +85,11 @@ export const toBuiltConfiguration = (
     glossary: _glossary,
     ...ai
   } = configuration.ai ?? {};
-  const { auth: _analyticsAuth, ...analytics } = configuration.analytics ?? {};
+  const {
+    auth: _analyticsAuth,
+    domains: _domains,
+    ...analytics
+  } = configuration.analytics ?? {};
 
   const sections = Object.fromEntries(
     BUILT_CONFIG_KEYS.map((key) => [key, configuration[key]])

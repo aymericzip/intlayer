@@ -16,7 +16,8 @@ type PushProjectConfigurationBody = Parameters<
  * CLI version pushes, so the v10 `auth` and `studio` values are sent under
  * those keys. `auth` itself is left out: the
  * backend has no use for the access key it authenticates with. The issuers of
- * `database.auth` stand for `analytics.auth.jwt` when it is not set.
+ * `database.auth` stand for `analytics.auth.jwt` when it is not set, and the
+ * domains of the locales join `analytics.domains`.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @returns The project configuration body, without the sidebar sections
@@ -26,8 +27,15 @@ export const toProjectConfiguration = (
   configuration: IntlayerConfig
 ): Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'> => {
   const { auth, studio, editor, ...sections } = configuration;
-  const { analytics, database } = configuration;
+  const { analytics, database, routing } = configuration;
   const jwt = analytics?.auth?.jwt ?? database?.auth?.jwt;
+
+  const domains = [
+    ...new Set([
+      ...Object.values(routing?.domains ?? {}),
+      ...(analytics?.domains ?? []),
+    ]),
+  ];
 
   return {
     ...sections,
@@ -40,6 +48,7 @@ export const toProjectConfiguration = (
     ...(analytics && {
       analytics: {
         ...analytics,
+        ...(domains.length > 0 && { domains }),
         ...((analytics.auth || jwt) && {
           auth: { ...analytics.auth, jwt: jwt ? [jwt].flat() : [] },
         }),

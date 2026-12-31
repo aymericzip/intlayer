@@ -372,7 +372,8 @@ export const buildLiveContentFields = (
  * An explicit `enabled` value always wins, so a project whose package manager
  * hides the package from the project root can still opt back in.
  *
- * `analytics.auth` is left out: only the backend reads it, never the browser.
+ * `analytics.auth` and `analytics.domains` are left out: only the backend reads
+ * them, never the browser.
  *
  * @param customConfiguration - Partial user-supplied analytics config.
  * @param isPackageInstalled - Whether `@intlayer/analytics` is installed in the

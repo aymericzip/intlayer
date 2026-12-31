@@ -26,6 +26,27 @@ describe('getProjectApplicationURLs', () => {
     ]);
   });
 
+  it('adds the other domains of the project', () => {
+    const applicationURLs = getProjectApplicationURLs({
+      configuration: {
+        editor: { applicationURL: 'https://example.com' },
+        analytics: { domains: ['example.cn', 'https://example.jp'] },
+      },
+    });
+
+    expect(applicationURLs).toEqual([
+      'https://example.com',
+      'https://example.cn',
+      'https://example.jp',
+    ]);
+    expect(isFromProjectDomain('https://www.example.cn', applicationURLs)).toBe(
+      true
+    );
+    expect(isFromProjectDomain('https://other.cn', applicationURLs)).toBe(
+      false
+    );
+  });
+
   it('removes duplicates and missing URLs', () => {
     expect(
       getProjectApplicationURLs({

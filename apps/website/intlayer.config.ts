@@ -112,6 +112,8 @@ const config: CustomIntlayerConfig = {
     enabled: true,
     // Same visit from intlayer.org to studio.intlayer.org
     crossDomain: true,
+    // The Chinese website is a build of this app: same project, same reports
+    domains: ['intlayer.cn'],
   },
 };
 

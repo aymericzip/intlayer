@@ -606,6 +606,9 @@ export const buildConfigurationFields = (
       ...(customConfiguration?.analytics?.auth && {
         auth: customConfiguration.analytics.auth,
       }),
+      ...(customConfiguration?.analytics?.domains && {
+        domains: customConfiguration.analytics.domains,
+      }),
     },
     log: logConfig,
     // Server-only fields

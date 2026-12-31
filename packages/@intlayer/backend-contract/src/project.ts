@@ -71,6 +71,8 @@ export const projectConfigurationSchema = z.looseObject({
   analytics: z.optional(
     z.looseObject({
       enabled: z.optional(z.boolean()),
+      /** Other domains the app is served on, with those of its locales. */
+      domains: z.optional(z.array(z.string())),
       /** Signed-in users of the app (`analytics.auth`). */
       auth: z.optional(
         z.looseObject({

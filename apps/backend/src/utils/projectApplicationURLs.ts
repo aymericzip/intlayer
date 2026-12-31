@@ -1,7 +1,10 @@
 import { isFromApplicationDomain } from '@intlayer/config/utils';
+import { getDomainOrigin } from '@intlayer/core/localization';
 
 type ApplicationURLConfiguration = {
   editor?: { applicationURL?: string };
+  /** Other domains, such as the ones of the locales. */
+  analytics?: { domains?: string[] };
 };
 
 type EnvironmentApplication = {
@@ -17,10 +20,11 @@ type ProjectApplication<Environment extends EnvironmentApplication> = {
 
 /** Mongoose projection of the fields read by {@link getProjectApplicationURLs}. */
 export const APPLICATION_URL_FIELDS =
-  'configuration.editor.applicationURL environments.configuration.editor.applicationURL';
+  'configuration.editor.applicationURL configuration.analytics.domains environments.configuration.editor.applicationURL environments.configuration.analytics.domains';
 
 /**
- * URLs a project is served on: its own, then the one of each environment.
+ * URLs a project is served on: its own, then those of each environment, with
+ * their other domains.
  *
  * @param project - Project, with its environments.
  */
@@ -33,7 +37,10 @@ export const getProjectApplicationURLs = <
   const applicationURLs = [
     configuration,
     ...environments.map((environment) => environment.configuration),
-  ].flatMap((source) => source?.editor?.applicationURL || []);
+  ].flatMap((source) => [
+    ...(source?.editor?.applicationURL ? [source.editor.applicationURL] : []),
+    ...(source?.analytics?.domains ?? []).map(getDomainOrigin),
+  ]);
 
   return [...new Set(applicationURLs)];
 };
