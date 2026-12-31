@@ -36,7 +36,8 @@ const tabSelectorVariant = cva(
 );
 
 const indicatorVariant = cva(
-  'absolute -z-1 duration-300 ease-in-out motion-reduce:transition-none',
+  // Hidden while `useSortable` moves the tabs away from their measured places
+  'absolute -z-1 duration-300 ease-in-out in-data-sorting:opacity-0! motion-reduce:transition-none',
   {
     variants: {
       color: {
@@ -126,7 +127,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
   orientation = 'horizontal',
   indicator = 'pill',
   className,
-  'aria-label': ariaLabel,
+  ...props
 }: TabSelectorProps<T>) => {
   const optionsRefs = useRef<HTMLElement[]>([]);
   const indicatorRef = useRef<HTMLDivElement | null>(null);
@@ -135,10 +136,13 @@ export const TabSelector = <T extends TabSelectorItemProps>({
     { isHoverable: hoverable, orientation }
   );
 
+  const tabOrder = JSON.stringify(tabs.map((tab) => tab.key));
+
+  // Tabs that swap their places move without being resized
   useEffect(() => {
     scheduleMeasurement();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedChoice]);
+  }, [selectedChoice, tabOrder]);
 
   /**
    * Arrow keys move the focus between the tabs. Enter or Space selects the
@@ -170,7 +174,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
 
   return (
     <div
-      aria-label={ariaLabel}
+      {...props}
       className={cn(
         tabSelectorVariant({
           color,
@@ -219,7 +223,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
           )}
           style={choiceIndicatorPosition}
           ref={indicatorRef}
-          key={`${selectedChoice}${JSON.stringify(tabs.map((tab) => tab.key))}`}
+          key={`${selectedChoice}${tabOrder}`}
         />
       )}
     </div>

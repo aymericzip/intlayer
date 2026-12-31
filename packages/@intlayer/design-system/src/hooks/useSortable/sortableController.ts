@@ -40,6 +40,8 @@ export type SortableOptions = {
   canMove?: (move: SortableMove) => boolean;
   /** Whether items change of level, which follows the pointer sideways. */
   isTree?: boolean;
+  /** Leaves the horizontal arrows of a tree to other shortcuts. */
+  isLevelKeyDisabled?: boolean;
   /** Whether arrow keys move an item without Alt held. */
   isAltOptional?: boolean;
   /** Whether an item from outside can be inserted. Defaults to all. */
@@ -736,7 +738,11 @@ export const createSortableController = (
     const getPreviewElement = (element: HTMLElement): HTMLElement =>
       element.querySelector<HTMLElement>(previewSelector) ?? element;
     const previewRect = getPreviewElement(item).getBoundingClientRect();
-    const lastRect = (sourceElements.at(-1) ?? item).getBoundingClientRect();
+    // A line closing a list can be empty: only its spacing would be counted
+    const lastRect = (
+      sourceElements.filter(({ offsetHeight }) => offsetHeight > 0).at(-1) ??
+      item
+    ).getBoundingClientRect();
     const fullHeight = lastRect.bottom - previewRect.top;
     const height = Math.min(fullHeight, MAX_OVERLAY_HEIGHT);
 
@@ -1303,7 +1309,7 @@ export const createSortableController = (
     );
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    const { isTree, isAltOptional, onMove } = getOptions();
+    const { isTree, isLevelKeyDisabled, isAltOptional, onMove } = getOptions();
     const isVertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
     const isHorizontal =
       event.key === 'ArrowLeft' || event.key === 'ArrowRight';
@@ -1311,7 +1317,7 @@ export const createSortableController = (
     if (
       !root ||
       drag ||
-      !(isVertical || (isTree && isHorizontal)) ||
+      !(isVertical || (isTree && !isLevelKeyDisabled && isHorizontal)) ||
       !(event.altKey || isAltOptional)
     ) {
       return;
@@ -1344,6 +1350,8 @@ export const createSortableController = (
       slideItems(root, previousTops);
     }
     root.removeAttribute(SORTABLE_ATTRIBUTES.sorting);
+
+    if (movedItem?.contains(document.activeElement)) return;
 
     // The moved element can be another one, or have lost the focus
     const handle = movedItem?.matches(toSelector(SORTABLE_ATTRIBUTES.handle))

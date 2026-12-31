@@ -1,3 +1,4 @@
+import { SORTABLE_ATTRIBUTES } from '@intlayer/design-system/hooks';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 /** Marks the element that slides when its parent, the list item, moves. */
@@ -12,6 +13,7 @@ const ANIMATION_OPTIONS: KeyframeAnimationOptions = {
 
 /**
  * Slides the items of a list from their previous position when they move.
+ * Moves made with `useSortable` are left out, as it already animates them.
  *
  * @returns The ref to attach to an ancestor of the items.
  */
@@ -39,7 +41,11 @@ export const useReorderAnimation = <
 
       previousOffsets.current.set(element, offset);
 
-      if (distance !== 0 && !isMotionReduced) {
+      if (
+        distance !== 0 &&
+        !isMotionReduced &&
+        !element.closest(`[${SORTABLE_ATTRIBUTES.sorting}]`)
+      ) {
         element.animate?.(
           [
             { transform: `translateY(${distance}px)` },

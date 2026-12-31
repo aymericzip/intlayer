@@ -7,6 +7,7 @@ import {
   updateSidebarOrders,
   moveKey,
   resolveSidebarMove,
+  resolveSidebarMoveAt,
 } from './sidebarLayout';
 
 const createItem = (
@@ -149,6 +150,42 @@ describe('sidebar layout', () => {
     expect(
       arrangeSidebarItems(tree, updateSidebarOrders({}, move), pinnedItemKeys)
     ).toEqual([createItem('empty', [tree[1]])]);
+  });
+});
+
+describe('resolveSidebarMoveAt', () => {
+  const tree = [
+    createItem('section', [createItem('a'), createItem('b'), createItem('c')]),
+    createItem('empty', []),
+  ];
+  const base = {
+    arrangedItems: tree,
+    pinnedItemKeys,
+    siblingKeys: ['a', 'b', 'c'],
+    parentKey: 'section',
+  };
+
+  it.each([
+    ['c', 0, ['c', 'a', 'b']],
+    ['a', 1, ['b', 'a', 'c']],
+    ['a', Number.POSITIVE_INFINITY, ['b', 'c', 'a']],
+  ])('moves %s to the position %d', (draggedKey, index, order) => {
+    expect(resolveSidebarMoveAt({ ...base, draggedKey, index })).toMatchObject({
+      parentKey: 'section',
+      order,
+    });
+  });
+
+  it('fills an empty list', () => {
+    expect(
+      resolveSidebarMoveAt({
+        ...base,
+        siblingKeys: [],
+        parentKey: 'empty',
+        draggedKey: 'a',
+        index: Number.POSITIVE_INFINITY,
+      })
+    ).toMatchObject({ parentKey: 'empty', order: ['a'] });
   });
 });
 

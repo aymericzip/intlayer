@@ -247,6 +247,45 @@ export const resolveSidebarMove = ({
   };
 };
 
+/**
+ * Resolves a drop at a position among the displayed rows of a list.
+ *
+ * @param siblingKeys - Rows of the target list, in display order.
+ * @param parentKey - Item holding the list, targeted when the list is empty.
+ * @param index - Position in the list, counted without the dragged item.
+ */
+export const resolveSidebarMoveAt = ({
+  siblingKeys,
+  parentKey,
+  index,
+  ...move
+}: Pick<SidebarMove, 'draggedKey'> & {
+  arrangedItems: SidebarNavigationItem[];
+  pinnedItemKeys: ReadonlySet<string>;
+  siblingKeys: string[];
+  parentKey: string;
+  index: number;
+}): SidebarMoveResult | null => {
+  const otherKeys = siblingKeys.filter((key) => key !== move.draggedKey);
+  const [firstKey] = otherKeys;
+
+  if (firstKey === undefined) {
+    return resolveSidebarMove({
+      ...move,
+      targetKey: parentKey,
+      placement: 'inside',
+    });
+  }
+
+  const previousKey = otherKeys[Math.min(index, otherKeys.length) - 1];
+
+  return resolveSidebarMove({
+    ...move,
+    targetKey: previousKey ?? firstKey,
+    placement: previousKey === undefined ? 'before' : 'after',
+  });
+};
+
 /** Records a move while keeping unrelated sections and temporarily hidden entries. */
 export const updateSidebarOrders = (
   orders: SidebarOrders,

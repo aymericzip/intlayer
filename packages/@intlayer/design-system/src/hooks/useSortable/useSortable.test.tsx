@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { type FC, useState } from 'react';
 import {
@@ -67,6 +67,36 @@ describe('useSortable', () => {
     });
 
     expect(getOrder()).toEqual(['first', 'second', 'third']);
+  });
+
+  it('leaves the horizontal arrows of a tree to other shortcuts', () => {
+    const handleKeyDown = mock();
+    const SortableTree: FC = () => {
+      const { sortableRef } = useSortable({
+        isTree: true,
+        isLevelKeyDisabled: true,
+        onMove: () => undefined,
+      });
+
+      return (
+        <ul ref={sortableRef} {...getSortableListProps('root')}>
+          <li {...getSortableItemProps('leaf')} {...SORTABLE_HANDLE_PROPS}>
+            <button type="button">leaf</button>
+          </li>
+        </ul>
+      );
+    };
+    render(<SortableTree />);
+    window.addEventListener('keydown', handleKeyDown);
+
+    const isDefaultKept = fireEvent.keyDown(screen.getByText('leaf'), {
+      key: 'ArrowLeft',
+      altKey: true,
+    });
+    window.removeEventListener('keydown', handleKeyDown);
+
+    expect(isDefaultKept).toBe(true);
+    expect(handleKeyDown).toHaveBeenCalledTimes(1);
   });
 
   it('moves a tree item into the one before, then back out', () => {
