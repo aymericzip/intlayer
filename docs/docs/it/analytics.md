@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` accetta qualsiasi attributo noto alla tua app, come `plan` o `company_size`. Nessuno è obbligatorio: ometti quelli che non hai, anche solo per alcuni utenti.
 - Conserva al massimo 20 attributi, 2 KB in totale. Un nome inizia con una lettera e contiene lettere, cifre, `_` o `-`. I valori sono testo, numeri o booleani. Nomi e valori hanno al massimo 64 caratteri. Gli altri vengono ignorati.
 - Il server trasforma `age` in una fascia, come `25-34`, e non conserva l'età esatta.
+- Anche un `company_size` indicato come numero diventa una fascia, come `11-50`. Indica `country` come codice ISO, come `FR`: Studio mostra il nome del paese.
 - Gli attributi compaiono nell'audience, in **Utenti connessi**, nella sezione **Confronta** dei [funnel](#funnel) e nei [filtri](#filtrare-i-visitatori).
 - Si applicano solo alle nuove visite. Le statistiche passate non cambiano.
 
@@ -631,13 +632,13 @@ Per impostazione predefinita, vengono contati tutti i visitatori tranne [il tuo 
 
 ### Filtrare i visitatori
 
-Ogni scheda ha il proprio pulsante di filtro, che si applica solo a quella scheda. Nell'audience, nei segnali e nei funnel, scegli quali visitatori contare:
+L'audience, i segnali e i funnel condividono lo stesso filtro: ciò che selezioni in uno si applica agli altri due, e Studio lo ricorda per ogni progetto. Scegli quali visitatori contare:
 
 - **Lingua**: le lingue del tuo progetto. Un funnel mantiene le visite il cui primo passaggio è in una di esse.
 - **Dominio**: appare quando la tua app è visitata su più domini. Come l'identità, questo filtro copre al massimo gli ultimi 90 giorni.
 - **Identità**: tutti i visitatori, gli [utenti connessi](#utenti-connessi) o i visitatori anonimi.
 - **Il mio team**: [il tuo team](#il-tuo-team) è escluso per impostazione predefinita. Includilo con gli altri visitatori, oppure mostra solo il tuo team.
-- **Attributi**: una sezione per ogni attributo che la tua app ha inviato a `identify()` negli ultimi 90 giorni, con i suoi 50 valori più frequenti. **Non indicato** seleziona gli utenti connessi senza questo attributo.
+- **Attributi**: una sezione per ogni attributo che la tua app ha inviato a `identify()` negli ultimi 90 giorni, con i suoi 50 valori più frequenti. **Non indicato** seleziona gli utenti connessi senza questo attributo. `age` e `company_size` si filtrano tra un minimo e un massimo.
 
 Più valori di uno stesso attributo si sommano. Più attributi restringono la selezione: `plan: pro` e `region: Brittany` mantengono gli utenti che corrispondono a entrambi.
 

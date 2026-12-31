@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session`, uygulamanızın bildiği `plan` veya `company_size` gibi her özniteliği kabul eder. Hiçbiri zorunlu değildir: yalnızca bazı kullanıcılar için bile olsa, elinizde olmayanları atlayın.
 - En fazla 20 öznitelik, toplam 2 KB tutulur. Bir ad harfle başlar ve harf, rakam, `_` veya `-` içerir. Değerler metin, sayı veya boolean'dır. Adlar ve değerler en fazla 64 karakterdir. Diğerleri yok sayılır.
 - Sunucu `age` değerini `25-34` gibi bir aralığa çevirir ve tam yaşı saklamaz.
+- Sayı olarak verilen `company_size` da `11-50` gibi bir aralığa dönüşür. `country` değerini `FR` gibi bir ISO kodu olarak verin: Studio ülkenin adını gösterir.
 - Öznitelikler, kitlede **Oturum açmış kullanıcılar** altında, [hunilerin](#huniler) **Karşılaştır** bölümünde ve [filtrelerde](#ziyaretcileri-filtreleme) görünür.
 - Yalnızca yeni ziyaretlere uygulanır. Geçmiş istatistikler değişmez.
 
@@ -631,13 +632,13 @@ Varsayılan olarak [ekibiniz](#ekibiniz) dışındaki tüm ziyaretçiler sayıl�
 
 ### Ziyaretçileri filtreleme
 
-Her sekmenin, yalnızca o sekmeye uygulanan kendi filtre düğmesi vardır. Kitle, sinyaller ve hunilerde hangi ziyaretçilerin sayılacağını seçin:
+Kitle, sinyaller ve huniler tek bir filtreyi paylaşır: birinde seçtikleriniz diğer ikisine de uygulanır ve Studio bunu her proje için hatırlar. Hangi ziyaretçilerin sayılacağını seçin:
 
 - **Dil**: projenizin dilleri. Bir huni, ilk adımı bu dillerden birinde olan ziyaretleri bırakır.
 - **Alan adı**: uygulamanız birden fazla alan adında ziyaret edildiğinde görünür. Kimlik gibi bu filtre de en fazla son 90 günü kapsar.
 - **Kimlik**: tüm ziyaretçiler, [oturum açmış kullanıcılar](#oturum-acmıs-kullanıcılar) veya anonim ziyaretçiler.
 - **Ekibim**: [ekibiniz](#ekibiniz) varsayılan olarak hariçtir. Diğer ziyaretçilerle birlikte dahil edin veya yalnızca ekibinizi gösterin.
-- **Öznitelikler**: uygulamanızın son 90 günde `identify()` ile gönderdiği her öznitelik için, en sık görülen 50 değeriyle bir bölüm. **Belirtilmemiş**, bu özniteliği olmayan oturum açmış kullanıcıları seçer.
+- **Öznitelikler**: uygulamanızın son 90 günde `identify()` ile gönderdiği her öznitelik için, en sık görülen 50 değeriyle bir bölüm. **Belirtilmemiş**, bu özniteliği olmayan oturum açmış kullanıcıları seçer. `age` ve `company_size`, bir alt ve bir üst sınır arasında filtrelenir.
 
 Bir özniteliğin birden fazla değeri toplanır. Birden fazla öznitelik seçimi daraltır: `plan: pro` ve `region: Brittany`, her ikisine de uyan kullanıcıları bırakır.
 

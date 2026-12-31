@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` aceita qualquer atributo que seu app conheça, como `plan` ou `company_size`. Nenhum é obrigatório: omita os que você não tem, mesmo que só para alguns usuários.
 - São mantidos no máximo 20 atributos, 2 KB no total. Um nome começa com uma letra e contém letras, dígitos, `_` ou `-`. Os valores são textos, números ou booleanos. Nomes e valores têm no máximo 64 caracteres. Os demais são ignorados.
 - O servidor transforma `age` em uma faixa, como `25-34`, e não guarda a idade exata.
+- Um `company_size` enviado como número também vira uma faixa, como `11-50`. Informe `country` como código ISO, como `FR`: o Studio mostra o nome do país.
 - Os atributos aparecem na audiência, em **Utilizadores com sessão iniciada**, na seção **Comparar** dos [funis](#funis) e nos [filtros](#filtrar-os-visitantes).
 - Eles se aplicam apenas às novas visitas. As estatísticas anteriores não mudam.
 
@@ -631,13 +632,13 @@ Por padrão, todos os visitantes são contados, exceto [sua equipe](#sua-equipe)
 
 ### Filtrar os visitantes
 
-Cada aba tem seu próprio botão de filtro, que se aplica apenas a ela. Na audiência, nos sinais e nos funis, escolha quais visitantes contar:
+A audiência, os sinais e os funis compartilham um único filtro: o que você seleciona em um se aplica aos outros dois, e o Studio o memoriza para cada projeto. Escolha quais visitantes contar:
 
 - **Idioma**: os idiomas do seu projeto. Um funil mantém as visitas cuja primeira etapa está em um deles.
 - **Domínio**: aparece quando seu app recebe visitas em vários domínios. Como a identidade, este filtro cobre no máximo os últimos 90 dias.
 - **Identidade**: todos os visitantes, os [usuários com sessão iniciada](#usuarios-com-sessao-iniciada) ou os visitantes anônimos.
 - **A minha equipa**: [sua equipe](#sua-equipe) é excluída por padrão. Inclua-a com os outros visitantes, ou mostre apenas sua equipe.
-- **Atributos**: uma seção para cada atributo que seu app enviou a `identify()` nos últimos 90 dias, com seus 50 valores mais frequentes. **Não indicado** seleciona os usuários com sessão iniciada sem esse atributo.
+- **Atributos**: uma seção para cada atributo que seu app enviou a `identify()` nos últimos 90 dias, com seus 50 valores mais frequentes. **Não indicado** seleciona os usuários com sessão iniciada sem esse atributo. `age` e `company_size` são filtrados entre um mínimo e um máximo.
 
 Vários valores de um mesmo atributo se somam. Vários atributos restringem a seleção: `plan: pro` e `region: Brittany` mantêm os usuários que atendem aos dois.
 

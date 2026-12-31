@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` nhận mọi thuộc tính mà ứng dụng của bạn biết, như `plan` hoặc `company_size`. Không có thuộc tính nào bắt buộc: hãy bỏ qua những thuộc tính bạn không có, kể cả chỉ với một số người dùng.
 - Tối đa 20 thuộc tính được giữ lại, tổng cộng 2 KB. Tên bắt đầu bằng một chữ cái và gồm chữ cái, chữ số, `_` hoặc `-`. Giá trị là văn bản, số hoặc boolean. Tên và giá trị dài tối đa 64 ký tự. Những thuộc tính khác bị bỏ qua.
 - Máy chủ chuyển `age` thành một nhóm tuổi, như `25-34`, và không lưu tuổi chính xác.
+- `company_size` được gửi dưới dạng số cũng trở thành một nhóm, như `11-50`. Hãy gửi `country` dưới dạng mã ISO, như `FR`: Studio hiển thị tên quốc gia.
 - Các thuộc tính xuất hiện trong phần đối tượng, dưới **Người dùng đã đăng nhập**, trong phần **So sánh** của [phễu](#pheu) và trong [bộ lọc](#loc-khach-truy-cap).
 - Chúng chỉ áp dụng cho lượt truy cập mới. Thống kê trước đó không thay đổi.
 
@@ -631,13 +632,13 @@ Mặc định, mọi khách truy cập đều được tính, trừ [nhóm của
 
 ### Lọc khách truy cập
 
-Mỗi tab có nút bộ lọc riêng, chỉ áp dụng cho tab đó. Trong phần đối tượng, tín hiệu và phễu, hãy chọn những khách truy cập cần tính:
+Đối tượng, tín hiệu và phễu dùng chung một bộ lọc: những gì bạn chọn ở một phần cũng áp dụng cho hai phần còn lại, và Studio ghi nhớ cho từng dự án. Hãy chọn những khách truy cập cần tính:
 
 - **Ngôn ngữ**: các ngôn ngữ của dự án. Phễu giữ lại những lượt truy cập có bước đầu tiên ở một trong các ngôn ngữ đó.
 - **Tên miền**: xuất hiện khi ứng dụng được truy cập trên nhiều tên miền. Giống như danh tính, bộ lọc này chỉ bao gồm tối đa 90 ngày gần nhất.
 - **Danh tính**: tất cả khách truy cập, [người dùng đã đăng nhập](#nguoi-dung-đa-đang-nhap) hoặc khách ẩn danh.
 - **Nhóm của tôi**: [nhóm của bạn](#nhom-cua-ban) bị loại trừ theo mặc định. Hãy tính cùng các khách truy cập khác, hoặc chỉ hiển thị nhóm của bạn.
-- **Thuộc tính**: một phần cho mỗi thuộc tính mà ứng dụng đã gửi đến `identify()` trong 90 ngày qua, với 50 giá trị thường gặp nhất. **Chưa cung cấp** chọn những người dùng đã đăng nhập không có thuộc tính này.
+- **Thuộc tính**: một phần cho mỗi thuộc tính mà ứng dụng đã gửi đến `identify()` trong 90 ngày qua, với 50 giá trị thường gặp nhất. **Chưa cung cấp** chọn những người dùng đã đăng nhập không có thuộc tính này. `age` và `company_size` được lọc giữa một giá trị tối thiểu và một giá trị tối đa.
 
 Nhiều giá trị của cùng một thuộc tính được cộng gộp. Nhiều thuộc tính thu hẹp lựa chọn: `plan: pro` và `region: Brittany` giữ lại những người dùng khớp cả hai.
 

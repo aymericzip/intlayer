@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` menerima atribut apa pun yang diketahui aplikasi Anda, seperti `plan` atau `company_size`. Tidak ada yang wajib: abaikan yang tidak Anda miliki, meskipun hanya untuk sebagian pengguna.
 - Paling banyak 20 atribut yang disimpan, total 2 KB. Nama diawali huruf dan berisi huruf, angka, `_`, atau `-`. Nilainya berupa teks, angka, atau boolean. Nama dan nilai paling panjang 64 karakter. Yang lain diabaikan.
 - Server mengubah `age` menjadi rentang, seperti `25-34`, dan tidak menyimpan usia persisnya.
+- `company_size` yang dikirim sebagai angka juga menjadi rentang, seperti `11-50`. Isi `country` dengan kode ISO, seperti `FR`: Studio menampilkan nama negaranya.
 - Atribut muncul di audiens, di bawah **Pengguna yang masuk**, di bagian **Bandingkan** pada [funnel](#funnel), dan di [filter](#memfilter-pengunjung).
 - Atribut hanya berlaku untuk kunjungan baru. Statistik sebelumnya tidak berubah.
 
@@ -631,13 +632,13 @@ Secara default, semua pengunjung dihitung kecuali [tim Anda](#tim-anda).
 
 ### Memfilter pengunjung
 
-Setiap tab memiliki tombol filter sendiri, yang hanya berlaku untuk tab tersebut. Di audiens, sinyal, dan funnel, pilih pengunjung mana yang dihitung:
+Audiens, sinyal, dan funnel berbagi satu filter: yang Anda pilih di salah satunya berlaku untuk dua lainnya, dan Studio mengingatnya untuk setiap proyek. Pilih pengunjung mana yang dihitung:
 
 - **Bahasa**: bahasa-bahasa proyek Anda. Funnel menyisakan kunjungan yang langkah pertamanya dalam salah satu bahasa tersebut.
 - **Domain**: muncul saat aplikasi Anda dikunjungi di beberapa domain. Seperti identitas, filter ini mencakup paling lama 90 hari terakhir.
 - **Identitas**: semua pengunjung, [pengguna yang masuk](#pengguna-yang-masuk), atau pengunjung anonim.
 - **Tim saya**: [tim Anda](#tim-anda) dikecualikan secara default. Sertakan bersama pengunjung lain, atau tampilkan hanya tim Anda.
-- **Atribut**: satu bagian untuk setiap atribut yang dikirim aplikasi Anda ke `identify()` dalam 90 hari terakhir, dengan 50 nilai yang paling sering muncul. **Tidak diisi** memilih pengguna yang masuk tanpa atribut ini.
+- **Atribut**: satu bagian untuk setiap atribut yang dikirim aplikasi Anda ke `identify()` dalam 90 hari terakhir, dengan 50 nilai yang paling sering muncul. **Tidak diisi** memilih pengguna yang masuk tanpa atribut ini. `age` dan `company_size` difilter di antara nilai minimum dan maksimum.
 
 Beberapa nilai dari satu atribut saling menambah. Beberapa atribut mempersempit pilihan: `plan: pro` dan `region: Brittany` menyisakan pengguna yang cocok dengan keduanya.
 

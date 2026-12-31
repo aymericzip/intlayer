@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` nimmt jedes Attribut an, das Ihre App kennt, etwa `plan` oder `company_size`. Keines ist erforderlich: Lassen Sie fehlende Attribute weg, auch wenn sie nur bei einigen Nutzern fehlen.
 - Höchstens 20 Attribute werden behalten, insgesamt 2 KB. Ein Name beginnt mit einem Buchstaben und enthält Buchstaben, Ziffern, `_` oder `-`. Die Werte sind Text, Zahlen oder Booleans. Namen und Werte haben höchstens 64 Zeichen. Alle anderen werden ignoriert.
 - Der Server wandelt `age` in eine Altersgruppe um, etwa `25-34`, und speichert das genaue Alter nicht.
+- Auch eine als Zahl übergebene `company_size` wird zu einer Gruppe, etwa `11-50`. Geben Sie `country` als ISO-Code an, etwa `FR`: Studio zeigt den Namen des Landes.
 - Die Attribute erscheinen in der Audience unter **Angemeldete Nutzer**, im Abschnitt **Vergleichen** der [Funnels](#funnels) und in den [Filtern](#besucher-filtern).
 - Sie gelten nur für neue Besuche. Frühere Statistiken ändern sich nicht.
 
@@ -631,13 +632,13 @@ Standardmäßig werden alle Besucher außer [Ihrem Team](#ihr-team) gezählt.
 
 ### Besucher filtern
 
-Jeder Tab hat einen eigenen Filter-Button, der nur für diesen Tab gilt. Wählen Sie in der Audience, den Signalen und den Funnels, welche Besucher gezählt werden:
+Audience, Signale und Funnels teilen sich einen Filter: Ihre Auswahl in einem Bereich gilt auch für die beiden anderen, und Studio merkt sie sich für jedes Projekt. Wählen Sie, welche Besucher gezählt werden:
 
 - **Sprache**: die Sprachen Ihres Projekts. Ein Funnel behält die Besuche, deren erster Schritt in einer davon erfolgt.
 - **Domain**: erscheint, sobald Ihre App auf mehreren Domains besucht wird. Wie die Identität deckt dieser Filter höchstens die letzten 90 Tage ab.
 - **Identität**: alle Besucher, die [angemeldeten Nutzer](#angemeldete-nutzer) oder die anonymen Besucher.
 - **Mein Team**: [Ihr Team](#ihr-team) ist standardmäßig ausgeschlossen. Schließen Sie es mit den anderen Besuchern ein, oder zeigen Sie nur Ihr Team an.
-- **Attribute**: ein Abschnitt für jedes Attribut, das Ihre App in den letzten 90 Tagen an `identify()` gesendet hat, mit seinen 50 häufigsten Werten. **Nicht angegeben** wählt die angemeldeten Nutzer ohne dieses Attribut aus.
+- **Attribute**: ein Abschnitt für jedes Attribut, das Ihre App in den letzten 90 Tagen an `identify()` gesendet hat, mit seinen 50 häufigsten Werten. **Nicht angegeben** wählt die angemeldeten Nutzer ohne dieses Attribut aus. `age` und `company_size` werden zwischen einem Minimum und einem Maximum gefiltert.
 
 Mehrere Werte eines Attributs addieren sich. Mehrere Attribute grenzen die Auswahl ein: `plan: pro` und `region: Brittany` behalten die Nutzer, auf die beides zutrifft.
 

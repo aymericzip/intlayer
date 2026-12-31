@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` takes any attribute your app knows, such as `plan` or `company_size`. None is required: leave out the ones you do not have, even for some users only.
 - It keeps 20 attributes at most, 2 KB in total. A name starts with a letter and holds letters, digits, `_` or `-`. The values are text, numbers or booleans. Names and values have 64 characters at most. The others are ignored.
 - The server turns `age` into a bracket, such as `25-34`, and does not keep the exact age.
+- A `company_size` given as a number becomes a bracket too, such as `11-50`. Give `country` as an ISO code, such as `FR`: Studio shows its name.
 - The attributes appear in the audience, under **Signed-in users**, in the **Compare** section of the [funnels](#funnels), and in the [filters](#filter-the-visitors).
 - They apply to new visits only. Past statistics do not change.
 
@@ -631,13 +632,13 @@ By default, every visitor is counted except [your team](#your-team).
 
 ### Filter the visitors
 
-Each tab has its own filter button, which applies to that tab only. In the audience, the signals and the funnels, choose which visitors to count:
+The audience, the signals and the funnels share one filter: what you select in one applies to the other two, and Studio remembers it for each project. Choose which visitors to count:
 
 - **Language**: the languages of your project. A funnel keeps the visits whose first step is in one of them.
 - **Domain**: shown once your app is visited on several domains. Like the identity, this filter covers the last 90 days at most.
 - **Identity**: all visitors, the [signed-in users](#signed-in-users), or the anonymous visitors.
 - **My team**: [your team](#your-team) is excluded by default. Include it with the other visitors, or show only your team.
-- **Attributes**: one section for each attribute your app sent to `identify()` in the last 90 days, with its 50 most frequent values. **Not provided** selects the signed-in users without this attribute.
+- **Attributes**: one section for each attribute your app sent to `identify()` in the last 90 days, with its 50 most frequent values. **Not provided** selects the signed-in users without this attribute. `age` and `company_size` are filtered between a minimum and a maximum.
 
 Several values of one attribute add up. Several attributes narrow the selection: `plan: pro` and `region: Brittany` keep the users who match both.
 

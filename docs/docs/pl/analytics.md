@@ -496,6 +496,7 @@ export const AnalyticsUser = () => {
 - `session` przyjmuje dowolny atrybut znany twojej aplikacji, na przykład `plan` lub `company_size`. Żaden nie jest wymagany: pomiń te, których nie masz, nawet tylko dla części użytkowników.
 - Zachowywanych jest najwyżej 20 atrybutów, łącznie 2 KB. Nazwa zaczyna się od litery i zawiera litery, cyfry, `_` lub `-`. Wartości to tekst, liczby lub wartości logiczne. Nazwy i wartości mają najwyżej 64 znaki. Pozostałe są ignorowane.
 - Serwer zamienia `age` na przedział, na przykład `25-34`, i nie przechowuje dokładnego wieku.
+- Wartość `company_size` podana jako liczba też staje się przedziałem, na przykład `11-50`. Podaj `country` jako kod ISO, na przykład `FR`: Studio pokazuje nazwę kraju.
 - Atrybuty pojawiają się w widoku odbiorców, w sekcji **Zalogowani użytkownicy**, w sekcji **Porównanie** [lejków](#lejki) oraz w [filtrach](#filtrowanie-odwiedzajacych).
 - Dotyczą tylko nowych wizyt. Wcześniejsze statystyki się nie zmieniają.
 
@@ -631,13 +632,13 @@ Domyślnie liczeni są wszyscy odwiedzający oprócz [twojego zespołu](#twoj-ze
 
 ### Filtrowanie odwiedzających
 
-Każda karta ma własny przycisk filtra, który działa tylko na tej karcie. W odbiorcach, sygnałach i lejkach wybierz, których odwiedzających liczyć:
+Odbiorcy, sygnały i lejki mają wspólny filtr: wybór w jednej sekcji obowiązuje też w dwóch pozostałych, a Studio zapamiętuje go dla każdego projektu. Wybierz, których odwiedzających liczyć:
 
 - **Język**: języki twojego projektu. Lejek zostawia wizyty, których pierwszy krok jest w jednym z nich.
 - **Domena**: pojawia się, gdy aplikacja jest odwiedzana w kilku domenach. Podobnie jak tożsamość, ten filtr obejmuje najwyżej ostatnie 90 dni.
 - **Tożsamość**: wszyscy odwiedzający, [zalogowani użytkownicy](#zalogowani-uzytkownicy) lub anonimowi odwiedzający.
 - **Mój zespół**: [twój zespół](#twoj-zespoł) jest domyślnie wykluczony. Uwzględnij go razem z innymi odwiedzającymi albo pokaż tylko swój zespół.
-- **Atrybuty**: jedna sekcja na każdy atrybut wysłany przez aplikację do `identify()` w ciągu ostatnich 90 dni, z 50 najczęstszymi wartościami. **Nie podano** wybiera zalogowanych użytkowników bez tego atrybutu.
+- **Atrybuty**: jedna sekcja na każdy atrybut wysłany przez aplikację do `identify()` w ciągu ostatnich 90 dni, z 50 najczęstszymi wartościami. **Nie podano** wybiera zalogowanych użytkowników bez tego atrybutu. `age` i `company_size` filtruje się między minimum a maksimum.
 
 Kilka wartości jednego atrybutu sumuje się. Kilka atrybutów zawęża wybór: `plan: pro` i `region: Brittany` zostawiają użytkowników, którzy spełniają oba warunki.
 
