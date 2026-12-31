@@ -21,7 +21,7 @@ export const DashboardPageSkeleton: FC = () => (
       <Skeleton className="h-8 w-56" />
     </div>
     <div className="flex flex-col gap-6 px-4 py-6 md:p-10">
-      <Skeleton className="h-9 w-full max-w-md rounded-xl" />
+      <Skeleton className="h-9 w-full max-w-md rounded-xl max-lg:max-w-none" />
       <Skeleton className="h-96 w-full rounded-2xl" />
     </div>
   </SkeletonGroup>

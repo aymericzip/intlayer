@@ -17,7 +17,6 @@ import {
   Table2,
   Trash2,
 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
@@ -38,6 +37,7 @@ import {
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { Link } from '#components/Link/Link';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
 import { SectionTabs } from '#components/SectionTabs/SectionTabs';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
@@ -592,18 +592,15 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
           />
         </div>
       )}
-      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="flex flex-1 items-center gap-4 max-lg:contents">
-          <div className="w-full max-w-md max-lg:max-w-none">
-            <SearchInput
-              name="flags"
-              aria-label={content.list.searchPlaceholder.value}
-              placeholder={content.list.searchPlaceholder.value}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      <ListToolbar
+        search={{
+          name: 'flags',
+          placeholder: content.list.searchPlaceholder.value,
+          value: search,
+          onChange: (event) => setSearch(event.target.value),
+        }}
+        tools={
+          <>
             <FilterMenu
               appliedCount={countFlagFilters(filters)}
               onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
@@ -623,12 +620,14 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
               }}
               requiredColumnId="key"
             />
-          </div>
-        </div>
-        <div className="flex items-center gap-2 max-lg:ms-auto">
-          <ViewModeToggle value={viewMode} onChange={setViewMode} />
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
+          </>
+        }
+      />
 
       {!activeTab && (
         <NoResults

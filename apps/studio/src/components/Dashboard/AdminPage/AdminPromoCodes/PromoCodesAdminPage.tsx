@@ -8,19 +8,17 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { Trash2 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, type MouseEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { AdminListPagination } from '../AdminListPagination';
+import { ADMIN_LIST_PARAMS } from '../AdminDataTable';
+import { AdminListPage } from '../AdminListPage';
 import { CreatePromoCodeModal } from './CreatePromoCodeModal';
 import { useFormatDiscount } from './useFormatDiscount';
 
@@ -32,8 +30,7 @@ export const PromoCodesAdminPage: FC = () => {
   const formatDiscount = useFormatDiscount();
   const content = useIntlayer('admin-promo-codes');
 
-  const { params, setParam, setParams } =
-    useSearchParamState(ADMIN_LIST_PARAMS);
+  const { params, setParams } = useSearchParamState(ADMIN_LIST_PARAMS);
 
   const [promoCodeToDelete, setPromoCodeToDelete] =
     useState<PromoCodeAPI | null>(null);
@@ -168,67 +165,45 @@ export const PromoCodesAdminPage: FC = () => {
   });
 
   return (
-    <div className="flex size-full flex-1 flex-col items-center px-4 py-4 md:px-10">
-      <div className="flex size-full flex-1 flex-col gap-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex w-full items-center gap-2">
-            <SearchInput
-              placeholder={content.searchPlaceholder.value}
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-              className="max-w-md"
-            />
-            <TableColumnsMenu
-              tableId={TABLE_ID}
-              labels={{
-                id: content.idCol,
-                code: content.codeCol,
-                discountValue: content.discountCol,
-                affiliateId: content.affiliateCol,
-                active: content.statusCol,
-                createdAt: content.createdCol,
-              }}
-              requiredColumnId="code"
-            />
-          </div>
+    <>
+      <AdminListPage
+        params={params}
+        setParams={setParams}
+        query={{ isPending, isError, refetch }}
+        totalItems={promoCodesData?.total_items}
+        totalPages={promoCodesData?.total_pages}
+        searchPlaceholder={content.searchPlaceholder.value}
+        columnLabels={{
+          id: content.idCol,
+          code: content.codeCol,
+          discountValue: content.discountCol,
+          affiliateId: content.affiliateCol,
+          active: content.statusCol,
+          createdAt: content.createdCol,
+        }}
+        requiredColumnId="code"
+        actions={
           <Button
             label={content.createButtonLabel.value}
             onClick={() => setIsModalOpen(true)}
           >
             {content.createButton.value}
           </Button>
-        </div>
-
-        <AdminDataTable
-          tableId={TABLE_ID}
-          table={table}
-          isPending={isPending}
-          isError={isError}
-          onRetry={() => refetch()}
-          glyph="ticket"
-          emptyTitle={content.noPromoCodesYet}
-          onReset={
-            params.search ? () => setParams({ search: '', page: 1 }) : undefined
-          }
-          onRowClick={(row) =>
-            navigate({
-              to: '/admin/promo-code/$id',
-              params: { id: row.original.id },
-            })
-          }
-        />
-
-        <AdminListPagination
-          page={params.page}
-          pageSize={params.pageSize}
-          totalItems={promoCodesData?.total_items ?? 0}
-          totalPages={promoCodesData?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        />
-      </div>
+        }
+        tableId={TABLE_ID}
+        table={table}
+        glyph="ticket"
+        emptyTitle={content.noPromoCodesYet}
+        onReset={
+          params.search ? () => setParams({ search: '', page: 1 }) : undefined
+        }
+        onRowClick={(row) =>
+          navigate({
+            to: '/admin/promo-code/$id',
+            params: { id: row.original.id },
+          })
+        }
+      />
 
       <ConfirmModal
         isOpen={promoCodeToDelete !== null}
@@ -249,7 +224,7 @@ export const PromoCodesAdminPage: FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
-    </div>
+    </>
   );
 };
 export default PromoCodesAdminPage;

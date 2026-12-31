@@ -3,7 +3,6 @@ import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { Pencil, Plus, Trash2 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { EmptyState } from '@intlayer/design-system/studio';
@@ -16,6 +15,7 @@ import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -211,29 +211,26 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
         </EmptyState>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-            <div className="w-full max-w-md max-lg:max-w-none">
-              <div className="flex w-full items-center gap-2">
-                <SearchInput
-                  name="glossary"
-                  aria-label={content.searchPlaceholder.value}
-                  placeholder={content.searchPlaceholder.value}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-                <TableColumnsMenu
-                  tableId={TABLE_ID}
-                  labels={{
-                    term: content.columns.term,
-                    translations: content.columns.translations,
-                    source: content.columns.source,
-                  }}
-                  requiredColumnId="term"
-                />
-              </div>
-            </div>
-            {renderAddButton(true)}
-          </div>
+          <ListToolbar
+            search={{
+              name: 'glossary',
+              placeholder: content.searchPlaceholder.value,
+              value: search,
+              onChange: (event) => setSearch(event.target.value),
+            }}
+            tools={
+              <TableColumnsMenu
+                tableId={TABLE_ID}
+                labels={{
+                  term: content.columns.term,
+                  translations: content.columns.translations,
+                  source: content.columns.source,
+                }}
+                requiredColumnId="term"
+              />
+            }
+            actions={renderAddButton(true)}
+          />
           <DictionaryTable
             tableId={TABLE_ID}
             table={table}

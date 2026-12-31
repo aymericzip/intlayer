@@ -8,22 +8,20 @@ import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { AdminListPagination } from '../AdminListPagination';
+import { ADMIN_LIST_PARAMS } from '../AdminDataTable';
+import { AdminListPage } from '../AdminListPage';
 import { DiscussionAdminDetail } from './DiscussionAdminDetail';
 
 /** Latest discussions first. */
@@ -311,55 +309,31 @@ export const DiscussionsAdminPageContent: FC = () => {
   });
 
   return (
-    <div className="flex flex-1 flex-col items-center px-4 py-4 md:px-10">
-      <div className="flex size-full flex-1 flex-col gap-4">
-        <div className="mb-4 space-y-4">
-          <div className="flex w-full items-center gap-2">
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-              className="max-w-md"
-            />
-            <TableColumnsMenu
-              tableId={TABLE_ID}
-              labels={{
-                id: tableHeaders.id,
-                numberOfMessages: tableHeaders.numberOfMessages,
-                userName: tableHeaders.userName,
-                createdAt: tableHeaders.createdAt,
-                updatedAt: tableHeaders.updatedAt,
-              }}
-              requiredColumnId="id"
-            />
-          </div>
-        </div>
-
-        <AdminDataTable
-          tableId={TABLE_ID}
-          table={table}
-          isPending={isPending}
-          isError={isError}
-          onRetry={() => refetch()}
-          glyph="message"
-          emptyTitle={noDiscussions}
-          onReset={
-            params.search ? () => setParams({ search: '', page: 1 }) : undefined
-          }
-          onRowClick={(row) => setDiscussionId(String(row.original.id))}
-        />
-
-        <AdminListPagination
-          page={params.page}
-          pageSize={params.pageSize}
-          totalItems={discussionsResponse?.total_items ?? 0}
-          totalPages={discussionsResponse?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        />
-      </div>
+    <>
+      <AdminListPage
+        params={params}
+        setParams={setParams}
+        query={{ isPending, isError, refetch }}
+        totalItems={discussionsResponse?.total_items}
+        totalPages={discussionsResponse?.total_pages}
+        searchPlaceholder={searchPlaceholder.value}
+        columnLabels={{
+          id: tableHeaders.id,
+          numberOfMessages: tableHeaders.numberOfMessages,
+          userName: tableHeaders.userName,
+          createdAt: tableHeaders.createdAt,
+          updatedAt: tableHeaders.updatedAt,
+        }}
+        requiredColumnId="id"
+        tableId={TABLE_ID}
+        table={table}
+        glyph="message"
+        emptyTitle={noDiscussions}
+        onReset={
+          params.search ? () => setParams({ search: '', page: 1 }) : undefined
+        }
+        onRowClick={(row) => setDiscussionId(String(row.original.id))}
+      />
       <Modal
         isOpen={!!discussionId}
         onClose={() => setDiscussionId(undefined)}
@@ -403,7 +377,7 @@ export const DiscussionsAdminPageContent: FC = () => {
       >
         <DiscussionAdminDetail discussionId={discussionId} />
       </Modal>
-    </div>
+    </>
   );
 };
 

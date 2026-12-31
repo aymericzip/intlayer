@@ -11,7 +11,6 @@ import {
   Table2,
   Workflow,
 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { ViewSwitch } from '@intlayer/design-system/switch-selector';
 import { Tag } from '@intlayer/design-system/tag';
@@ -36,6 +35,7 @@ import {
 } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { useColumnOrder } from '#hooks/useColumnOrder';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -553,18 +553,15 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="flex flex-1 items-center gap-4 max-lg:contents">
-          <div className="w-full max-w-md max-lg:max-w-none">
-            <SearchInput
-              name="tables"
-              aria-label={navigation.searchTables.value}
-              placeholder={navigation.searchTables.value}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      <ListToolbar
+        search={{
+          name: 'tables',
+          placeholder: navigation.searchTables.value,
+          value: search,
+          onChange: (event) => setSearch(event.target.value),
+        }}
+        tools={
+          <>
             <FilterMenu
               appliedCount={countTableFilters(filters)}
               onClear={() => setFilters(EMPTY_TABLE_FILTERS)}
@@ -595,30 +592,32 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
                 onReorder={onReorder}
               />
             )}
-          </div>
-        </div>
-        <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
-          {!isDiagram && (
-            <TableBulkActions
-              tables={selectedTables}
-              onDone={() => setRowSelection({})}
+          </>
+        }
+        actions={
+          <>
+            {!isDiagram && (
+              <TableBulkActions
+                tables={selectedTables}
+                onDone={() => setRowSelection({})}
+              />
+            )}
+            <ViewSwitch<TableListView>
+              label={views.label.value}
+              options={[
+                { value: 'list', label: views.list.value, Icon: List },
+                {
+                  value: 'diagram',
+                  label: views.diagram.value,
+                  Icon: Workflow,
+                },
+              ]}
+              value={view}
+              onChange={setView}
             />
-          )}
-          <ViewSwitch<TableListView>
-            label={views.label.value}
-            options={[
-              { value: 'list', label: views.list.value, Icon: List },
-              {
-                value: 'diagram',
-                label: views.diagram.value,
-                Icon: Workflow,
-              },
-            ]}
-            value={view}
-            onChange={setView}
-          />
-        </div>
-      </div>
+          </>
+        }
+      />
       {(isDiagram ? diagramTables : matches).length === 0 && (
         <NoResults
           title={navigation.noTablesFound}

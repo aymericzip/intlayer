@@ -4,7 +4,6 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { Button } from '@intlayer/design-system/button';
 import { Plus } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -14,9 +13,9 @@ import {
 } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import type { ViewMode } from '#hooks/useViewMode';
-import { AnalyticsToolbar } from '../AnalyticsToolbar';
 import { VisitorFilterSections } from '../VisitorFilter/VisitorFilterMenu';
 import { countVisitorFilters } from '../VisitorFilter/visitorFilterUtils';
 import {
@@ -88,7 +87,18 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
   );
 
   return (
-    <AnalyticsToolbar
+    <ListToolbar
+      hasSideMargins={false}
+      search={
+        hasFunnels
+          ? {
+              name: 'funnels',
+              placeholder: content.searchFunnels.value,
+              value: search,
+              onChange: (event) => onSearchChange(event.target.value),
+            }
+          : undefined
+      }
       actions={
         <>
           {rangeSelector}
@@ -111,42 +121,32 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
           )}
         </>
       }
-    >
-      {hasFunnels && (
-        <div className="w-full max-w-md max-lg:max-w-none">
-          <SearchInput
-            name="funnels"
-            aria-label={content.searchFunnels.value}
-            placeholder={content.searchFunnels.value}
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
+      tools={
+        <FilterMenu
+          appliedCount={
+            countFunnelFilters(filters) + countVisitorFilters(visitors)
+          }
+          onClear={() => {
+            onFiltersChange(EMPTY_FUNNEL_FILTERS);
+            onVisitorsChange(undefined);
+          }}
+        >
+          {hasFunnels && (
+            <>
+              <FilterSection title={content.signalsGroup}>
+                {renderFilter('signals', getUsedTargets(funnels, 'goal'))}
+              </FilterSection>
+              <FilterSection title={content.pagesGroup}>
+                {renderFilter('pages', getUsedTargets(funnels, 'page'))}
+              </FilterSection>
+            </>
+          )}
+          <VisitorFilterSections
+            filter={visitors}
+            onFilterChange={onVisitorsChange}
           />
-        </div>
-      )}
-      <FilterMenu
-        appliedCount={
-          countFunnelFilters(filters) + countVisitorFilters(visitors)
-        }
-        onClear={() => {
-          onFiltersChange(EMPTY_FUNNEL_FILTERS);
-          onVisitorsChange(undefined);
-        }}
-      >
-        {hasFunnels && (
-          <>
-            <FilterSection title={content.signalsGroup}>
-              {renderFilter('signals', getUsedTargets(funnels, 'goal'))}
-            </FilterSection>
-            <FilterSection title={content.pagesGroup}>
-              {renderFilter('pages', getUsedTargets(funnels, 'page'))}
-            </FilterSection>
-          </>
-        )}
-        <VisitorFilterSections
-          filter={visitors}
-          onFilterChange={onVisitorsChange}
-        />
-      </FilterMenu>
-    </AnalyticsToolbar>
+        </FilterMenu>
+      }
+    />
   );
 };

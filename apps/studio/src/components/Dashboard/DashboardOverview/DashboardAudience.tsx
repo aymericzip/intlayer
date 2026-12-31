@@ -56,9 +56,9 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
-import { AnalyticsToolbar } from '../AnalyticsToolbar';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 import { AttributeName } from '../VisitorFilter/AttributeName';
 import { AttributeValue } from '../VisitorFilter/AttributeValue';
@@ -838,9 +838,13 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
           actions={rangeSelector}
         />
       ) : (
-        <AnalyticsToolbar actions={rangeSelector}>
-          <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
-        </AnalyticsToolbar>
+        <ListToolbar
+          hasSideMargins={false}
+          actions={rangeSelector}
+          tools={
+            <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
+          }
+        />
       )}
 
       {!hasData && isLoading && <AudienceSkeleton />}

@@ -8,7 +8,6 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Upload } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -29,6 +28,7 @@ import { useAssetLocales } from '#components/Assets/useAssetLocales';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -170,47 +170,46 @@ function AssetsPage() {
   return (
     <DashboardContentLayout title={title} help="assets">
       <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-10">
-          <div className="flex w-full max-w-md items-center gap-2">
-            <SearchInput
-              name="search"
-              placeholder={searchPlaceholder.value}
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-            />
-            {/* The cards always show the same details */}
-            {viewMode === 'list' && <AssetColumnsMenu />}
-          </div>
-          <div className="flex items-center gap-2">
-            <ViewModeToggle value={viewMode} onChange={setViewMode} />
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ACCEPTED_ASSET_TYPES}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <Button
-              color="text"
-              isExpanding
-              onClick={() => fileInputRef.current?.click()}
-              disabled={!canEditAssets}
-              isLoading={uploadMutation.isPending}
-              label={
-                uploadMutation.isPending
+        <ListToolbar
+          search={{
+            name: 'search',
+            placeholder: searchPlaceholder.value,
+            value: params.search,
+            onChange: (event) =>
+              setParams({ search: event.target.value, page: 1 }),
+          }}
+          // The cards always show the same details
+          tools={viewMode === 'list' && <AssetColumnsMenu />}
+          actions={
+            <>
+              <ViewModeToggle value={viewMode} onChange={setViewMode} />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={ACCEPTED_ASSET_TYPES}
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <Button
+                color="text"
+                isExpanding
+                onClick={() => fileInputRef.current?.click()}
+                disabled={!canEditAssets}
+                isLoading={uploadMutation.isPending}
+                label={
+                  uploadMutation.isPending
+                    ? String(uploading)
+                    : String(uploadButton)
+                }
+                Icon={Upload}
+              >
+                {uploadMutation.isPending
                   ? String(uploading)
-                  : String(uploadButton)
-              }
-              Icon={Upload}
-            >
-              {uploadMutation.isPending
-                ? String(uploading)
-                : String(uploadButton)}
-            </Button>
-          </div>
-        </div>
+                  : String(uploadButton)}
+              </Button>
+            </>
+          }
+        />
 
         {isError ? (
           <PageError onRetry={() => refetch()} />

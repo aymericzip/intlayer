@@ -9,7 +9,6 @@ import {
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Badge } from '@intlayer/design-system/badge';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
@@ -18,7 +17,6 @@ import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
 import { DeleteSelectionButton } from '#components/RowSelection/DeleteSelectionButton';
@@ -28,15 +26,15 @@ import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { AdminListPagination } from '../AdminListPagination';
+import { ADMIN_LIST_PARAMS } from '../AdminDataTable';
+import { AdminListPage } from '../AdminListPage';
 
 /** Identifies the list, whose columns can be hidden and reordered. */
 const TABLE_ID = 'admin-users';
 
 export const UsersAdminPageContent: FC = () => {
   const formatDate = useDate();
-  const { params, setParam, setParams } = useSearchParamState({
+  const { params, setParams } = useSearchParamState({
     ...ADMIN_LIST_PARAMS,
     organizationId: { type: 'string', fallbackValue: 'all' },
   });
@@ -256,94 +254,64 @@ export const UsersAdminPageContent: FC = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col items-center px-4 py-4 md:px-10">
-      <div className="flex size-full flex-1 flex-col gap-4">
-        <div className="space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row">
-            <div className="flex w-full items-center gap-2">
-              <SearchInput
-                placeholder={searchPlaceholder.value}
-                value={params.search}
-                onChange={(event) =>
-                  setParams({ search: event.target.value, page: 1 })
-                }
-                className="max-w-md"
-              />
-              <TableColumnsMenu
-                tableId={TABLE_ID}
-                labels={{
-                  name: tableHeaders.name,
-                  id: tableHeaders.id,
-                  email: tableHeaders.email,
-                  emailVerified: tableHeaders.status,
-                  createdAt: tableHeaders.createdAt,
-                  updatedAt: tableHeaders.updatedAt,
-                  active: tableHeaders.active,
-                }}
-                requiredColumnId="name"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Select
-                value={(params.organizationId as string) ?? 'all'}
-                onValueChange={handleOrganizationFilter}
-              >
-                <Select.Trigger className="w-50">
-                  <Select.Value placeholder={filterPlaceholder} />
-                </Select.Trigger>
-                <Select.Content>
-                  <Select.Item value="all">{allStatuses}</Select.Item>
-                  {organizations.map((org: any) => (
-                    <Select.Item key={org.id} value={org.id}>
-                      {org.name}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end empty:hidden">
-          <DeleteSelectionButton
-            selectedItems={selectedItems}
-            confirmation={actions.deleteSelectedConfirm}
-            onDelete={deleteUserById}
-            onSettled={() => setRowSelection({})}
-          />
-        </div>
-
-        <AdminDataTable
-          tableId={TABLE_ID}
-          table={table}
-          isPending={isPending}
-          isError={isError}
-          onRetry={() => refetch()}
-          glyph="users"
-          emptyTitle={noUsersMessage}
-          onReset={
-            params.search || params.organizationId !== 'all'
-              ? () => setParams({ search: '', organizationId: 'all', page: 1 })
-              : undefined
-          }
-          onRowClick={(row) =>
-            navigate({
-              to: '/admin/users/$id',
-              params: { id: row.original.id },
-            })
-          }
+    <AdminListPage
+      params={params}
+      setParams={setParams}
+      query={{ isPending, isError, refetch }}
+      totalItems={usersResponse?.total_items}
+      totalPages={usersResponse?.total_pages}
+      searchPlaceholder={searchPlaceholder.value}
+      columnLabels={{
+        name: tableHeaders.name,
+        id: tableHeaders.id,
+        email: tableHeaders.email,
+        emailVerified: tableHeaders.status,
+        createdAt: tableHeaders.createdAt,
+        updatedAt: tableHeaders.updatedAt,
+        active: tableHeaders.active,
+      }}
+      requiredColumnId="name"
+      actions={
+        <DeleteSelectionButton
+          selectedItems={selectedItems}
+          confirmation={actions.deleteSelectedConfirm}
+          onDelete={deleteUserById}
+          onSettled={() => setRowSelection({})}
         />
-
-        <AdminListPagination
-          page={params.page}
-          pageSize={params.pageSize}
-          totalItems={usersResponse?.total_items ?? 0}
-          totalPages={usersResponse?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        />
-      </div>
-    </div>
+      }
+      filters={
+        <Select
+          value={(params.organizationId as string) ?? 'all'}
+          onValueChange={handleOrganizationFilter}
+        >
+          <Select.Trigger className="w-50">
+            <Select.Value placeholder={filterPlaceholder} />
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value="all">{allStatuses}</Select.Item>
+            {organizations.map((org: any) => (
+              <Select.Item key={org.id} value={org.id}>
+                {org.name}
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select>
+      }
+      tableId={TABLE_ID}
+      table={table}
+      glyph="users"
+      emptyTitle={noUsersMessage}
+      onReset={
+        params.search || params.organizationId !== 'all'
+          ? () => setParams({ search: '', organizationId: 'all', page: 1 })
+          : undefined
+      }
+      onRowClick={(row) =>
+        navigate({
+          to: '/admin/users/$id',
+          params: { id: row.original.id },
+        })
+      }
+    />
   );
 };

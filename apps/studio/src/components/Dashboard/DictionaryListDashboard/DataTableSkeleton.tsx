@@ -153,7 +153,7 @@ export const DataListSkeleton: FC<DataTableSkeletonRowsProps> = ({
   <div className="flex w-full flex-1 flex-col gap-6">
     <div className="flex items-center justify-between gap-4 px-4 md:px-10">
       <div className="flex flex-1 items-center gap-4">
-        <Skeleton className="h-9 w-full max-w-md rounded-xl" />
+        <Skeleton className="h-9 w-full max-w-md rounded-xl max-lg:max-w-none" />
         <Skeleton className="size-9 shrink-0 rounded-xl" />
       </div>
       <Skeleton className="h-8 w-32 shrink-0 rounded-xl max-sm:hidden" />

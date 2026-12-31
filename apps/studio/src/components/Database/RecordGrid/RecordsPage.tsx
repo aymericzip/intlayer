@@ -19,7 +19,6 @@ import {
   Upload,
   Layers,
 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import {
   LocaleSwitcherContent,
   LocaleSwitcherContentProvider,
@@ -37,6 +36,7 @@ import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { ListPaginationLayout } from '#components/ListPagination/ListPagination';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -395,129 +395,136 @@ const RecordsView: FC<
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
-          {canSearch && (
-            <div className="max-w-lg min-w-32 flex-1">
-              <SearchInput
-                name="search"
-                aria-label={referencePicker.searchPlaceholder.value}
-                placeholder={referencePicker.searchPlaceholder.value}
-                value={params.search}
-                onChange={(event) => updateView({ search: event.target.value })}
-              />
-            </div>
-          )}
-          {filterDescriptors.length > 0 && (
-            <FilterMenu
-              appliedCount={activeFilterCount}
-              onClear={() => updateView({ filters: '' })}
-            >
-              <RecordFilters
-                descriptors={filterDescriptors}
-                locale={locale}
-                state={filterState}
-                onChange={(nextState) =>
-                  updateView({ filters: serializeFilterState(nextState) })
-                }
-              />
-            </FilterMenu>
-          )}
-          <ColumnSettings
-            ordered={ordered}
-            preferences={columnPreferences}
-            onChange={savePreferences}
-          />
-          {hasTranslatableFields && <TranslationStatusLegend />}
-        </div>
-        <div className="ms-auto flex flex-wrap items-center gap-2">
-          {hasTranslatableFields && locales.length > 1 && (
-            <LocaleSwitcherContent
-              size="sm"
-              variant="outline"
-              color="neutral"
-              roundedSize="2xl"
-            />
-          )}
-          {hasVariants && (
-            <Select
-              value={
-                variant === undefined ? BASE_VARIANT_VALUE : params.variant
+      <ListToolbar
+        hasSideMargins={false}
+        search={
+          canSearch
+            ? {
+                name: 'search',
+                placeholder: referencePicker.searchPlaceholder.value,
+                value: params.search,
+                onChange: (event) => updateView({ search: event.target.value }),
               }
-              onValueChange={(selected) =>
-                updateView({
-                  variant: selected === BASE_VARIANT_VALUE ? '' : selected,
+            : undefined
+        }
+        tools={
+          <>
+            {filterDescriptors.length > 0 && (
+              <FilterMenu
+                appliedCount={activeFilterCount}
+                onClear={() => updateView({ filters: '' })}
+              >
+                <RecordFilters
+                  descriptors={filterDescriptors}
+                  locale={locale}
+                  state={filterState}
+                  onChange={(nextState) =>
+                    updateView({ filters: serializeFilterState(nextState) })
+                  }
+                />
+              </FilterMenu>
+            )}
+            <ColumnSettings
+              ordered={ordered}
+              preferences={columnPreferences}
+              onChange={savePreferences}
+            />
+            {hasTranslatableFields && <TranslationStatusLegend />}
+          </>
+        }
+        actions={
+          <>
+            {hasTranslatableFields && locales.length > 1 && (
+              <LocaleSwitcherContent
+                size="sm"
+                variant="outline"
+                color="neutral"
+                roundedSize="2xl"
+              />
+            )}
+            {hasVariants && (
+              <Select
+                value={
+                  variant === undefined ? BASE_VARIANT_VALUE : params.variant
+                }
+                onValueChange={(selected) =>
+                  updateView({
+                    variant: selected === BASE_VARIANT_VALUE ? '' : selected,
+                  })
+                }
+              >
+                <Select.Trigger
+                  aria-label={toolbar.variant.value}
+                  className="w-auto max-w-80 gap-2"
+                >
+                  <Layers className="size-4 shrink-0" aria-hidden />
+                  <span className="text-neutral">{toolbar.variant}</span>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Content>
+                  <Select.Item value={BASE_VARIANT_VALUE}>
+                    {toolbar.baseVariant}
+                  </Select.Item>
+                  {tableVariants.map((summary) => (
+                    <Select.Item
+                      key={summary.variantKey}
+                      value={summary.variantKey}
+                    >
+                      <VariantLabel variant={summary.variant} />
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select>
+            )}
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+
+                if (file) void readImportFile(file);
+                event.target.value = '';
+              }}
+            />
+            <PermissionButton
+              permission="databaseRecord:write"
+              label={toolbar.importJson.value}
+              Icon={Upload}
+              variant="hoverable"
+              color="text"
+              size="icon-lg"
+              hint={toolbar.importJson}
+              disabled={isWriteBlocked}
+              isLoading={importRecords.isPending}
+              onClick={() => importInputRef.current?.click()}
+            />
+
+            <PermissionButton
+              permission="databaseRecord:write"
+              label={newRecordLabel}
+              Icon={Plus}
+              isExpanding
+              color="text"
+              disabled={isWriteBlocked}
+              hint={isWriteBlocked ? toolbar.writeBlocked : undefined}
+              onClick={() =>
+                navigate({
+                  to: '/database/$table/$recordId',
+                  params: { table: table.name, recordId: 'new' },
+                  search: (previous) => ({
+                    ...previous,
+                    locale: visibleLocales,
+                  }),
                 })
               }
             >
-              <Select.Trigger
-                aria-label={toolbar.variant.value}
-                className="w-auto max-w-80 gap-2"
-              >
-                <Layers className="size-4 shrink-0" aria-hidden />
-                <span className="text-neutral">{toolbar.variant}</span>
-                <Select.Value />
-              </Select.Trigger>
-              <Select.Content>
-                <Select.Item value={BASE_VARIANT_VALUE}>
-                  {toolbar.baseVariant}
-                </Select.Item>
-                {tableVariants.map((summary) => (
-                  <Select.Item
-                    key={summary.variantKey}
-                    value={summary.variantKey}
-                  >
-                    <VariantLabel variant={summary.variant} />
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select>
-          )}
-          <input
-            ref={importInputRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-
-              if (file) void readImportFile(file);
-              event.target.value = '';
-            }}
-          />
-          <PermissionButton
-            permission="databaseRecord:write"
-            label={toolbar.importJson.value}
-            Icon={Upload}
-            variant="hoverable"
-            color="text"
-            size="icon-lg"
-            hint={toolbar.importJson}
-            disabled={isWriteBlocked}
-            isLoading={importRecords.isPending}
-            onClick={() => importInputRef.current?.click()}
-          />
-
-          <PermissionButton
-            permission="databaseRecord:write"
-            label={newRecordLabel}
-            Icon={Plus}
-            isExpanding
-            color="text"
-            disabled={isWriteBlocked}
-            hint={isWriteBlocked ? toolbar.writeBlocked : undefined}
-            onClick={() =>
-              navigate({
-                to: '/database/$table/$recordId',
-                params: { table: table.name, recordId: 'new' },
-                search: (previous) => ({ ...previous, locale: visibleLocales }),
-              })
-            }
-          >
-            {newRecordLabel}
-          </PermissionButton>
-        </div>
-      </div>
+              {newRecordLabel}
+            </PermissionButton>
+          </>
+        }
+      />
       <ImportRecordsModal
         recordCount={pendingImport?.length ?? null}
         table={table.name}

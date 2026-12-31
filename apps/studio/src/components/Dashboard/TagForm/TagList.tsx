@@ -6,7 +6,6 @@ import {
 } from '@intlayer/design-system/api';
 import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { ArrowRight, Plus, Trash2 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -18,6 +17,7 @@ import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
@@ -201,17 +201,16 @@ export const TagList: FC = () => {
 
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="w-full max-w-md max-lg:max-w-none">
-          <div className="flex w-full items-center gap-2">
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              name="search"
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-            />
+      <ListToolbar
+        search={{
+          placeholder: searchPlaceholder.value,
+          name: 'search',
+          value: params.search,
+          onChange: (event) =>
+            setParams({ search: event.target.value, page: 1 }),
+        }}
+        tools={
+          <>
             <TableColumnsMenu
               tableId={TABLE_ID}
               labels={{
@@ -222,39 +221,41 @@ export const TagList: FC = () => {
               }}
               requiredColumnId="key"
             />
-          </div>
-        </div>
-        <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
-          {selectedCount > 0 && (
+          </>
+        }
+        actions={
+          <>
+            {selectedCount > 0 && (
+              <Button
+                color="error"
+                variant="outline"
+                Icon={Trash2}
+                label={deleteSelectedButton.label.value}
+                disabled={!canDeleteTags}
+                onClick={() => {
+                  const ids = table
+                    .getSelectedRowModel()
+                    .rows.flatMap(({ original }) => original.id ?? []);
+                  setTagsToDelete(ids);
+                }}
+              >
+                {deleteSelectedButton.text} ({selectedCount})
+              </Button>
+            )}
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
             <Button
-              color="error"
-              variant="outline"
-              Icon={Trash2}
-              label={deleteSelectedButton.label.value}
-              disabled={!canDeleteTags}
-              onClick={() => {
-                const ids = table
-                  .getSelectedRowModel()
-                  .rows.flatMap(({ original }) => original.id ?? []);
-                setTagsToDelete(ids);
-              }}
+              Icon={Plus}
+              isExpanding
+              color="text"
+              label={createTagButton.ariaLabel.value}
+              disabled={!canWriteTags}
+              onClick={() => setIsCreationModalOpen(true)}
             >
-              {deleteSelectedButton.text} ({selectedCount})
+              {createTagButton.text}
             </Button>
-          )}
-          <ViewModeToggle value={viewMode} onChange={setViewMode} />
-          <Button
-            Icon={Plus}
-            isExpanding
-            color="text"
-            label={createTagButton.ariaLabel.value}
-            disabled={!canWriteTags}
-            onClick={() => setIsCreationModalOpen(true)}
-          >
-            {createTagButton.text}
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="flex min-h-0 w-full flex-1">
         <DictionaryTable

@@ -16,9 +16,9 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
 import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Link } from '#components/Link/Link';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
-import { AnalyticsToolbar } from '../AnalyticsToolbar';
 import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import {
@@ -215,7 +215,8 @@ export const TrackedGoals: FC = () => {
       aria-label={content.title.value}
       className="flex min-w-0 flex-1 flex-col gap-10"
     >
-      <AnalyticsToolbar
+      <ListToolbar
+        hasSideMargins={false}
         actions={
           <SwitchSelector
             choices={rangeChoices}
@@ -225,9 +226,10 @@ export const TrackedGoals: FC = () => {
             size="sm"
           />
         }
-      >
-        <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
-      </AnalyticsToolbar>
+        tools={
+          <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
+        }
+      />
 
       {isLoading && <Skeleton className="h-40 w-full" />}
 

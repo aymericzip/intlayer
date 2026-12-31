@@ -6,7 +6,6 @@ import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { useGetFlags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ArrowRight, FlaskConical, Plus } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
@@ -24,6 +23,7 @@ import {
 } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useColumnOrder } from '#hooks/useColumnOrder';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -320,18 +320,15 @@ export const ExperimentList: FC<ExperimentListProps> = ({
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="flex flex-1 items-center gap-4 max-lg:contents">
-          <div className="w-full max-w-md max-lg:max-w-none">
-            <SearchInput
-              name="experiments"
-              aria-label={list.searchPlaceholder.value}
-              placeholder={list.searchPlaceholder.value}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      <ListToolbar
+        search={{
+          name: 'experiments',
+          placeholder: list.searchPlaceholder.value,
+          value: search,
+          onChange: (event) => setSearch(event.target.value),
+        }}
+        tools={
+          <>
             <FilterMenu
               appliedCount={statuses.length}
               onClear={() => setStatuses([])}
@@ -367,23 +364,25 @@ export const ExperimentList: FC<ExperimentListProps> = ({
               }
               onReorder={onReorder}
             />
-          </div>
-        </div>
-        <div className="flex items-center gap-2 max-lg:ms-auto">
-          <ViewModeToggle value={viewMode} onChange={setViewMode} />
-          {canWrite && (
-            <Button
-              color="text"
-              Icon={Plus}
-              isExpanding
-              label={actions('create').value}
-              onClick={onCreate}
-            >
-              {actions('create')}
-            </Button>
-          )}
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
+            {canWrite && (
+              <Button
+                color="text"
+                Icon={Plus}
+                isExpanding
+                label={actions('create').value}
+                onClick={onCreate}
+              >
+                {actions('create')}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {matches.length === 0 ? (
         <NoResults

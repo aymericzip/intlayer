@@ -2,11 +2,11 @@ import { useGetProjects, useSelectProject } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { Plus } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { Skeleton } from '#components/Skeleton';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
@@ -31,7 +31,7 @@ const PROJECT_SKELETON_ITEMS = ['first', 'second', 'third'].map(
 export const ProjectListSkeleton: FC = () => (
   <div aria-hidden className="flex size-full flex-1 flex-col gap-6">
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <Skeleton className="h-9 w-full max-w-md rounded-xl" />
+      <Skeleton className="h-9 w-full max-w-md rounded-xl max-lg:max-w-none" />
       <Skeleton className="h-8 w-36 rounded-xl" />
     </div>
     <ul className={GRID_CLASS_NAME}>{PROJECT_SKELETON_ITEMS}</ul>
@@ -76,24 +76,24 @@ export const ProjectList: FC = () => {
 
   return (
     <div className="flex size-full flex-1 flex-col gap-6">
-      <div className="flex w-full flex-wrap items-center justify-between gap-3">
-        <div className="w-full max-w-md">
-          <SearchInput
-            aria-label={searchPlaceholder.value}
-            placeholder={searchPlaceholder.value}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-        <Button
-          type="button"
-          color="text"
-          label={createProjectButton.ariaLabel.value}
-          onClick={() => setIsCreationModalOpen(true)}
-          Icon={Plus}
-        >
-          {createProjectButton.text}
-        </Button>
-      </div>
+      <ListToolbar
+        hasSideMargins={false}
+        search={{
+          placeholder: searchPlaceholder.value,
+          onChange: (event) => setSearch(event.target.value),
+        }}
+        actions={
+          <Button
+            type="button"
+            color="text"
+            label={createProjectButton.ariaLabel.value}
+            onClick={() => setIsCreationModalOpen(true)}
+            Icon={Plus}
+          >
+            {createProjectButton.text}
+          </Button>
+        }
+      />
 
       {!isPending && projects.length === 0 ? (
         <NoResults title={noProjectFound} />

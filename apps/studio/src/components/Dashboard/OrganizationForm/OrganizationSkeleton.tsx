@@ -51,7 +51,7 @@ export const OrganizationRowsSkeleton: FC = () => (
 export const OrganizationListSkeleton: FC = () => (
   <div className="mx-auto flex size-full max-w-3xl flex-1 flex-col gap-6">
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <Skeleton className="h-9 w-full max-w-md rounded-xl" />
+      <Skeleton className="h-9 w-full max-w-md rounded-xl max-lg:max-w-none" />
       <Skeleton className="h-8 w-44 rounded-xl" />
     </div>
     <OrganizationRowsSkeleton />

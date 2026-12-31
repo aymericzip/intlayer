@@ -9,7 +9,6 @@ import {
 import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminAffiliateRoute } from '@intlayer/design-system/routes';
 import {
   DataTableCell,
@@ -22,14 +21,13 @@ import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { SendInvitationModal } from '#components/AffiliatePage/SendInvitationModal';
-import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { Link } from '#components/Link/Link';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { AdminListPagination } from '../AdminListPagination';
+import { ADMIN_LIST_PARAMS } from '../AdminDataTable';
+import { AdminListPage } from '../AdminListPage';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
@@ -118,8 +116,7 @@ export const AffiliatesAdminPage: FC = () => {
   const content = useIntlayer('affiliates-admin-page');
   const { statuses, commissionTypes } = useIntlayer('affiliate-terms');
 
-  const { params, setParam, setParams } =
-    useSearchParamState(ADMIN_LIST_PARAMS);
+  const { params, setParams } = useSearchParamState(ADMIN_LIST_PARAMS);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useLocalizedNavigate();
@@ -221,73 +218,51 @@ export const AffiliatesAdminPage: FC = () => {
   });
 
   return (
-    <div className="flex size-full flex-1 flex-col items-center px-4 py-4 md:px-10">
-      <div className="flex size-full flex-1 flex-col gap-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex w-full items-center gap-2">
-            <SearchInput
-              placeholder={content.searchByReferralCode.value}
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-              className="max-w-md"
-            />
-            <TableColumnsMenu
-              tableId={TABLE_ID}
-              labels={{
-                id: content.id,
-                referralCode: content.code,
-                status: content.status,
-                commissionRate: content.commission,
-                createdAt: content.created,
-              }}
-              requiredColumnId="referralCode"
-            />
-          </div>
+    <>
+      <AdminListPage
+        params={params}
+        setParams={setParams}
+        query={{ isPending, isError, refetch }}
+        totalItems={affiliatesData?.total_items}
+        totalPages={affiliatesData?.total_pages}
+        searchPlaceholder={content.searchByReferralCode.value}
+        columnLabels={{
+          id: content.id,
+          referralCode: content.code,
+          status: content.status,
+          commissionRate: content.commission,
+          createdAt: content.created,
+        }}
+        requiredColumnId="referralCode"
+        actions={
           <Button
             label={content.clickToSendAnInvitation.value}
             onClick={() => setIsModalOpen(true)}
           >
             {content.sendInvitation}
           </Button>
-        </div>
-
+        }
+        tableId={TABLE_ID}
+        table={table}
+        glyph="link"
+        emptyTitle={content.noAffiliatesYet}
+        onReset={
+          params.search ? () => setParams({ search: '', page: 1 }) : undefined
+        }
+        onRowClick={(row) =>
+          navigate({
+            to: '/admin/affiliate/$id',
+            params: { id: row.original.id },
+          })
+        }
+      >
         <PendingInvitationsSection />
-
-        <AdminDataTable
-          tableId={TABLE_ID}
-          table={table}
-          isPending={isPending}
-          isError={isError}
-          onRetry={() => refetch()}
-          glyph="link"
-          emptyTitle={content.noAffiliatesYet}
-          onReset={
-            params.search ? () => setParams({ search: '', page: 1 }) : undefined
-          }
-          onRowClick={(row) =>
-            navigate({
-              to: '/admin/affiliate/$id',
-              params: { id: row.original.id },
-            })
-          }
-        />
-
-        <AdminListPagination
-          page={params.page}
-          pageSize={params.pageSize}
-          totalItems={affiliatesData?.total_items ?? 0}
-          totalPages={affiliatesData?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        />
-      </div>
+      </AdminListPage>
 
       <SendInvitationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
-    </div>
+    </>
   );
 };

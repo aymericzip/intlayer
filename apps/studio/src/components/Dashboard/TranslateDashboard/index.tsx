@@ -34,7 +34,6 @@ import {
   Plus,
   WandSparkles,
 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import {
   LocaleSwitcherContent,
@@ -68,6 +67,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterButton } from '#components/Filters/FilterButton';
 import { Link } from '#components/Link/Link';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
 import {
   DashboardRightPanelId,
@@ -646,28 +646,26 @@ const TranslateDashboardList: FC = () => {
   return (
     <div className="relative flex size-full flex-1 flex-col gap-2 overflow-hidden">
       <SaveAllButton dictionaries={allLoadedDictionaries} />
-      <div className="flex w-full shrink-0 items-center justify-between gap-4 px-4 pt-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="flex flex-1 items-center gap-4 max-lg:contents">
-          <div className="w-full max-w-md max-lg:max-w-none">
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-                setSearch(e.target.value);
-              }}
-            />
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      <div className="shrink-0 pt-4">
+        <ListToolbar
+          search={{
+            placeholder: searchPlaceholder.value,
+            value: searchInput,
+            onChange: (event) => {
+              setSearchInput(event.target.value);
+              setSearch(event.target.value);
+            },
+          }}
+          tools={
             <FilterButton
               appliedCount={countDictionaryFilters(
                 parseDictionaryFilters(params)
               )}
               onClick={() => setIsFiltersModalOpen(true)}
             />
-          </div>
-        </div>
-        <LocaleSwitcherContent />
+          }
+          actions={<LocaleSwitcherContent />}
+        />
       </div>
 
       <FiltersModal

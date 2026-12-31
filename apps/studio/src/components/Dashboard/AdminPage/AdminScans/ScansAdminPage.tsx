@@ -10,7 +10,6 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { X } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -19,6 +18,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { FilterPills } from '#components/Filters/FilterPills';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -225,31 +225,17 @@ export const ScansAdminPageContent: FC = () => {
       </section>
 
       <section className="flex flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{hostsTitle}</h2>
-          <div className="flex items-center gap-2">
-            {technologyId && (
-              <Button
-                label={clearTechnologyFilter.value}
-                variant="hoverable"
-                color="text"
-                size="sm"
-                Icon={X}
-                onClick={() => setParams({ technologyId: '', page: 1 })}
-              >
-                {technologyUsage.find(({ id }) => id === technologyId)?.name ??
-                  technologyId}
-              </Button>
-            )}
-            <div className="flex w-full items-center gap-2">
-              <SearchInput
-                placeholder={searchPlaceholder.value}
-                value={params.search ?? ''}
-                onChange={(event) =>
-                  setParams({ search: event.target.value, page: 1 })
-                }
-                className="max-w-xs"
-              />
+        <h2 className="text-lg font-semibold">{hostsTitle}</h2>
+        <ListToolbar
+          hasSideMargins={false}
+          search={{
+            placeholder: searchPlaceholder.value,
+            value: params.search ?? '',
+            onChange: (event) =>
+              setParams({ search: event.target.value, page: 1 }),
+          }}
+          tools={
+            <>
               <TableColumnsMenu
                 tableId={TABLE_ID}
                 labels={{
@@ -263,9 +249,22 @@ export const ScansAdminPageContent: FC = () => {
                 }}
                 requiredColumnId="host"
               />
-            </div>
-          </div>
-        </div>
+              {technologyId && (
+                <Button
+                  label={clearTechnologyFilter.value}
+                  variant="hoverable"
+                  color="text"
+                  size="sm"
+                  Icon={X}
+                  onClick={() => setParams({ technologyId: '', page: 1 })}
+                >
+                  {technologyUsage.find(({ id }) => id === technologyId)
+                    ?.name ?? technologyId}
+                </Button>
+              )}
+            </>
+          }
+        />
 
         <AdminDataTable
           tableId={TABLE_ID}

@@ -12,7 +12,6 @@ import {
   Plus,
   Users,
 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
@@ -21,6 +20,7 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { NoOrganizationView } from './NoOrganizationView';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
@@ -92,23 +92,23 @@ export const OrganizationList: FC<OrganizationListProps> = ({
 
   return (
     <div className="flex size-full flex-1 flex-col gap-6">
-      <div className="flex w-full flex-wrap items-center justify-between gap-3">
-        <div className="w-full max-w-md">
-          <SearchInput
-            aria-label={searchPlaceholder.value}
-            placeholder={searchPlaceholder.value}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-        <Button
-          label={addOrganizationButton.ariaLabel.value}
-          Icon={Plus}
-          color="text"
-          onClick={() => setIsCreationModalOpen(true)}
-        >
-          {addOrganizationButton.text}
-        </Button>
-      </div>
+      <ListToolbar
+        hasSideMargins={false}
+        search={{
+          placeholder: searchPlaceholder.value,
+          onChange: (event) => setSearch(event.target.value),
+        }}
+        actions={
+          <Button
+            label={addOrganizationButton.ariaLabel.value}
+            Icon={Plus}
+            color="text"
+            onClick={() => setIsCreationModalOpen(true)}
+          >
+            {addOrganizationButton.text}
+          </Button>
+        }
+      />
 
       {isLoadingOrganizations ? (
         <OrganizationRowsSkeleton />

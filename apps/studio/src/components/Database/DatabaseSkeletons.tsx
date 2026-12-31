@@ -66,7 +66,7 @@ export const RecordGridSkeleton: FC = () => (
 export const RecordsPageSkeleton: FC = () => (
   <div className="flex flex-1 flex-col gap-4">
     <div className="flex items-center gap-2">
-      <Skeleton className="h-9 w-full max-w-lg rounded-xl" />
+      <Skeleton className="h-9 w-full max-w-md rounded-xl max-lg:max-w-none" />
       <Skeleton className="size-9 shrink-0 rounded-xl" />
       <Skeleton className="size-9 shrink-0 rounded-xl" />
       <Skeleton className="ms-auto h-8 w-32 shrink-0 rounded-xl max-sm:hidden" />

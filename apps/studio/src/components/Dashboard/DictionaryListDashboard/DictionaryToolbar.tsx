@@ -2,13 +2,13 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { Blend, Plus, Trash2 } from '@intlayer/design-system/icons';
-import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ColumnsPopover } from '#components/ColumnsPopover/ColumnsPopover';
 import { FilterButton } from '#components/Filters/FilterButton';
+import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { isPinnedColumn, useColumnOrder } from '#hooks/useColumnOrder';
 import {
@@ -64,20 +64,15 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
   );
 
   return (
-    <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-      <div className="flex flex-1 items-center gap-4 max-lg:contents">
-        <div className="w-full max-w-md max-lg:max-w-none">
-          <SearchInput
-            placeholder={content.searchPlaceholder.value}
-            name="search"
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-          />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
+    <ListToolbar
+      search={{
+        placeholder: content.searchPlaceholder.value,
+        name: 'search',
+        value: params.search,
+        onChange: (event) => setParams({ search: event.target.value, page: 1 }),
+      }}
+      tools={
+        <>
           <FilterButton
             appliedCount={appliedFilterCount}
             onClick={() => state.setIsFiltersModalOpen(true)}
@@ -105,83 +100,84 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             }
             onReorder={onReorder}
           />
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
-        {selectedCount > 0 && (
-          <Button
-            color="error"
-            variant="outline"
-            Icon={Trash2}
-            label={content.deleteSelectedButton.label.value}
-            disabled={!access.canDelete}
-            onClick={() => {
-              const ids = table
-                .getSelectedRowModel()
-                .rows.map((r: any) => r.original.id || r.original.key);
-              state.setDictionaryToDelete(ids);
-            }}
-          >
-            {content.deleteSelectedButton.text} ({selectedCount})
-          </Button>
-        )}
-
-        {dashboard.data.duplicatePairs.length > 0 && (
-          <PopoverStatic identifier="merge-duplicates-toolbar">
+        </>
+      }
+      actions={
+        <>
+          {selectedCount > 0 && (
             <Button
-              Icon={Blend}
-              color="text"
+              color="error"
               variant="outline"
-              label={content.mergeDuplicatesButton.label.value}
-              disabled={!hasDictionaryWritePermission || !access.canDelete}
-              onClick={() => state.setIsMergeModalOpen(true)}
+              Icon={Trash2}
+              label={content.deleteSelectedButton.label.value}
+              disabled={!access.canDelete}
+              onClick={() => {
+                const ids = table
+                  .getSelectedRowModel()
+                  .rows.map((r: any) => r.original.id || r.original.key);
+                state.setDictionaryToDelete(ids);
+              }}
             >
-              {content.mergeDuplicatesButton.text({
-                count: dashboard.data.duplicatePairs.length,
-              })}
+              {content.deleteSelectedButton.text} ({selectedCount})
+            </Button>
+          )}
+
+          {dashboard.data.duplicatePairs.length > 0 && (
+            <PopoverStatic identifier="merge-duplicates-toolbar">
+              <Button
+                Icon={Blend}
+                color="text"
+                variant="outline"
+                label={content.mergeDuplicatesButton.label.value}
+                disabled={!hasDictionaryWritePermission || !access.canDelete}
+                onClick={() => state.setIsMergeModalOpen(true)}
+              >
+                {content.mergeDuplicatesButton.text({
+                  count: dashboard.data.duplicatePairs.length,
+                })}
+              </Button>
+              <PopoverStatic.Detail
+                xAlign="end"
+                identifier="merge-duplicates-toolbar"
+              >
+                <Container className="p-3" roundedSize="xl">
+                  <p>{content.mergeDuplicatesButton.popover}</p>
+                </Container>
+              </PopoverStatic.Detail>
+            </PopoverStatic>
+          )}
+
+          {isEditorSidebarOpen && (
+            <PushUnmergedDictionariesButton
+              hasDictionaryWritePermission={hasDictionaryWritePermission}
+              onPushed={dashboard.actions.refetch}
+            />
+          )}
+
+          <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
+
+          <PopoverStatic identifier="create-dictionary-toolbar">
+            <Button
+              Icon={Plus}
+              isExpanding
+              color="text"
+              label={content.createDictionaryButton.label.value}
+              disabled={!hasDictionaryWritePermission}
+              onClick={() => state.setIsCreationModalOpen(true)}
+            >
+              {content.createDictionaryButton.text}
             </Button>
             <PopoverStatic.Detail
               xAlign="end"
-              identifier="merge-duplicates-toolbar"
+              identifier="create-dictionary-toolbar"
             >
               <Container className="p-3" roundedSize="xl">
-                <p>{content.mergeDuplicatesButton.popover}</p>
+                <p>{content.createDictionaryButton.popover}</p>
               </Container>
             </PopoverStatic.Detail>
           </PopoverStatic>
-        )}
-
-        {isEditorSidebarOpen && (
-          <PushUnmergedDictionariesButton
-            hasDictionaryWritePermission={hasDictionaryWritePermission}
-            onPushed={dashboard.actions.refetch}
-          />
-        )}
-
-        <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
-
-        <PopoverStatic identifier="create-dictionary-toolbar">
-          <Button
-            Icon={Plus}
-            isExpanding
-            color="text"
-            label={content.createDictionaryButton.label.value}
-            disabled={!hasDictionaryWritePermission}
-            onClick={() => state.setIsCreationModalOpen(true)}
-          >
-            {content.createDictionaryButton.text}
-          </Button>
-          <PopoverStatic.Detail
-            xAlign="end"
-            identifier="create-dictionary-toolbar"
-          >
-            <Container className="p-3" roundedSize="xl">
-              <p>{content.createDictionaryButton.popover}</p>
-            </Container>
-          </PopoverStatic.Detail>
-        </PopoverStatic>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 };
