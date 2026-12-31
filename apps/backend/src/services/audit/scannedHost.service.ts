@@ -296,7 +296,7 @@ export const findScannedHosts = async ({
   const [scannedHosts, totalItems] = await Promise.all([
     ScannedHostModel.find(filter)
       .select('-scans')
-      .sort({ lastScannedAt: -1 })
+      .sort({ lastScannedAt: -1, _id: 1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean(),

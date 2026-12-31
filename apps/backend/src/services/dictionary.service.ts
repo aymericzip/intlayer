@@ -5,6 +5,7 @@ import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject'
 import type { DictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
 import type { DictionaryFilters } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import {
   type DictionaryFields,
   validateDictionary,
@@ -67,7 +68,7 @@ export const findDictionaries = async (
 
       // Stage 2: Sort if provided (default handled in filter builder)
       ...(sortOptions && Object.keys(sortOptions).length > 0
-        ? [{ $sort: sortOptions }]
+        ? [{ $sort: withStableOrder(sortOptions) }]
         : []),
 
       // Stage 3: Skip for pagination

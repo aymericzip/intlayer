@@ -6,6 +6,7 @@ import type {
   DictionaryTagFilters,
   TagFilters,
 } from '@utils/filtersAndPagination/getTagFiltersAndPagination';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import { type TagFields, validateTag } from '@utils/validation/validateTag';
 import type { Types } from 'mongoose';
 import type { Organization } from '@/types/organization.types';
@@ -28,7 +29,7 @@ export const findTags = async (
   let query = TagModel.find(filters).skip(skip).limit(limit);
 
   if (sortOptions && Object.keys(sortOptions).length > 0) {
-    query = query.sort(sortOptions);
+    query = query.sort(withStableOrder(sortOptions));
   }
 
   return await query;

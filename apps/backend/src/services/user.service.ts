@@ -5,6 +5,7 @@ import { UserModel } from '@schemas/user.schema';
 import { deleteUserCredentials } from '@services/user/userCredentials.service';
 import { GenericError } from '@utils/errors';
 import type { UserFilters } from '@utils/filtersAndPagination/getUserFiltersAndPagination';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import {
   type FieldsToCheck,
   type UserFields,
@@ -88,7 +89,7 @@ export const findUsers = async (
   let query = UserModel.find(filters).skip(skip).limit(limit);
 
   if (sortOptions && Object.keys(sortOptions).length > 0) {
-    query = query.sort(sortOptions);
+    query = query.sort(withStableOrder(sortOptions));
   }
 
   return await query;

@@ -3,6 +3,7 @@ import { encryptSecret } from '@utils/crypto/encryption';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { GenericError } from '@utils/errors';
 import type { OrganizationFilters } from '@utils/filtersAndPagination/getOrganizationFiltersAndPagination';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import { formatSlugName } from '@utils/formatSlugName';
 import {
   type OrganizationFields,
@@ -35,7 +36,7 @@ export const findOrganizations = async (
   let query = OrganizationModel.find(filters).skip(skip).limit(limit);
 
   if (sortOptions && Object.keys(sortOptions).length > 0) {
-    query = query.sort(sortOptions);
+    query = query.sort(withStableOrder(sortOptions));
   }
 
   return await query;

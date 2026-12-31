@@ -6,6 +6,7 @@ import {
   createProjectMemberFilter,
   createProjectSearchConditions,
 } from '@utils/filtersAndPagination/projectSearch';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import { formatSlugName } from '@utils/formatSlugName';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import {
@@ -36,7 +37,7 @@ export const findProjects = async (
   let query = ProjectModel.find(filters).skip(skip).limit(limit);
 
   if (sortOptions && Object.keys(sortOptions).length > 0) {
-    query = query.sort(sortOptions);
+    query = query.sort(withStableOrder(sortOptions));
   }
 
   return await query;

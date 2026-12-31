@@ -144,7 +144,7 @@ export const getPromoCodes = async (
   filters: PromoCodeListFilters = {}
 ): Promise<PromoCodeDocument[]> =>
   PromoCodeModel.find(getPromoCodeQuery(filters))
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: 1 })
     .skip(skip)
     .limit(limit);
 

@@ -59,6 +59,7 @@ import {
   type DiscussionFiltersParams,
   getDiscussionFiltersAndPagination,
 } from '@utils/filtersAndPagination/getDiscussionFiltersAndPagination';
+import { withStableOrder } from '@utils/filtersAndPagination/withStableOrder';
 import { hasPermission } from '@utils/permissions';
 import {
   formatPaginatedResponse,
@@ -1172,7 +1173,7 @@ export const getDiscussions = async (
       ? {}
       : { messages: 0 };
     const discussions = await DiscussionModel.find(filters, projection)
-      .sort(sortOptions)
+      .sort(withStableOrder(sortOptions))
       .skip(skip)
       .limit(pageSize)
       .lean();
