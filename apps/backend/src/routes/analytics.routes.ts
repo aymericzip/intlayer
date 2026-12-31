@@ -1,5 +1,6 @@
 import {
   checkAnalyticsSetup,
+  deleteAnalyticsData,
   getAnalyticsDomains,
   getAnalyticsSetupProjects,
   getAnalyticsAnnotations,
@@ -64,6 +65,7 @@ export const analyticsRouter = async (fastify: FastifyInstance) => {
     deleteFunnel,
     getFunnelTargets,
     runFunnelReport,
+    deleteAnalyticsData,
     getAnalyticsSetupProjects,
     checkAnalyticsSetup: {
       handler: checkAnalyticsSetup,

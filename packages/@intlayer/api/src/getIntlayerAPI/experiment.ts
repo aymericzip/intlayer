@@ -5,6 +5,8 @@ import type {
   AddExperimentResult,
   DeleteExperimentParams,
   DeleteExperimentResult,
+  DeleteExperimentResultsParams,
+  DeleteExperimentResultsResult,
   DuplicateExperimentParams,
   DuplicateExperimentResult,
   ExperimentRoutes,
@@ -50,6 +52,10 @@ const experimentEndpoints = {
   transitionExperiment: { method: 'POST', path: '/:experimentKey/:transition' },
   duplicateExperiment: { method: 'POST', path: '/:experimentKey/duplicate' },
   getExperimentResults: { method: 'GET', path: '/:experimentKey/results' },
+  deleteExperimentResults: {
+    method: 'DELETE',
+    path: '/:experimentKey/results',
+  },
   getExperimentHistory: { method: 'GET', path: '/:experimentKey/history' },
   preflightExperiment: { method: 'POST', path: '/preflight' },
   promoteExperiment: { method: 'POST', path: '/:experimentKey/promote' },
@@ -140,6 +146,26 @@ export const getExperimentAPI = (
       authAPIOptions,
       otherOptions,
       { method: experimentEndpoints.deleteExperiment.method }
+    );
+
+  /**
+   * Permanently deletes the results of an experiment, which is kept.
+   * @param experimentKey - Key of the experiment.
+   */
+  const deleteExperimentResults = async (
+    experimentKey: DeleteExperimentResultsParams['experimentKey'],
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteExperimentResultsResult>(
+      buildRouteURL(
+        backendURL,
+        experimentGroup,
+        experimentEndpoints.deleteExperimentResults,
+        { experimentKey }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: experimentEndpoints.deleteExperimentResults.method }
     );
 
   /** Starts, pauses, resumes, completes or archives an experiment. */
@@ -250,6 +276,7 @@ export const getExperimentAPI = (
     addExperiment,
     updateExperiment,
     deleteExperiment,
+    deleteExperimentResults,
     transitionExperiment,
     duplicateExperiment,
     getExperimentResults,

@@ -4,6 +4,7 @@ import type {
   VisitorFilter,
   AddFunnelBody,
   AudienceRange,
+  DeleteAnalyticsDataBody,
   FunnelRange,
   RunAnalyticsReportBody,
   RunFunnelReportBody,
@@ -355,6 +356,21 @@ export const useDeleteFunnel = () => {
     meta: {
       signal: 'funnel_deleted',
       invalidateQueries: [FUNNELS_QUERY_KEY],
+    },
+  });
+};
+
+/** Permanently deletes collected analytics data of the active project. */
+export const useDeleteAnalyticsData = () => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useMutation({
+    mutationKey: ['analytics', 'delete-data'],
+    mutationFn: (body: DeleteAnalyticsDataBody) =>
+      analyticsAPI.deleteData(body),
+    meta: {
+      signal: 'analytics_data_deleted',
+      invalidateQueries: [['analytics'], ['experiments']],
     },
   });
 };

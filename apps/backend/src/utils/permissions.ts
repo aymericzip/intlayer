@@ -267,6 +267,7 @@ export const ROLE_POLICY = {
     'analytics:read': ({ organization, project }: SessionContext) =>
       String(project?.organizationId) === String(organization?.id),
     'analytics:write': isSessionProjectInOrganization,
+    'analytics:admin': isSessionProjectInOrganization,
 
     'dictionary:read': isSessionProjectInOrganization,
     'dictionary:write': isSessionProjectInOrganization,
@@ -391,6 +392,8 @@ export const ROLE_POLICY = {
     'analytics:read': ({ project, user }: SessionContext) =>
       project?.adminsIds?.map(String).includes(String(user?.id)),
     'analytics:write': isSessionProjectAdmin,
+    // Deleting the collected data
+    'analytics:admin': isSessionProjectAdmin,
 
     'databaseSchema:read': isSessionProjectAdmin,
     'databaseSchema:write': isSessionProjectAdmin,
@@ -661,15 +664,16 @@ const isWithinCliSessionScope = ({
 /**
  * Permissions of an access key created before grants were enforced: its
  * creator's permissions, without database or experiment access (spec
- * §10.2.1, finding 3) nor the accounts of the users. Those go to keys whose
- * grants list them explicitly.
+ * §10.2.1, finding 3), the accounts of the users nor the deletion of the
+ * analytics. Those go to keys whose grants list them explicitly.
  */
 export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
   ALL_PERMISSIONS.filter(
     (permission) =>
       !isDatabasePermission(permission) &&
       !permission.startsWith('experiment:') &&
-      permission !== 'user:admin'
+      permission !== 'user:admin' &&
+      permission !== 'analytics:admin'
   );
 
 /** Rights that write every locale, refused to a key limited to some. */

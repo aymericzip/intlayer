@@ -7,6 +7,7 @@ import type {
   ExperimentRoutes,
 } from '@intlayer/backend-contract/experiment';
 import { ExperimentModel } from '@schemas/experiment.schema';
+import { deleteExperimentResults as deleteResults } from '@services/analyticsDeletion.service';
 import { saveDeletedItem } from '@services/deletedItem.service';
 import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as experimentService from '@services/experiment/experiment.service';
@@ -265,6 +266,51 @@ export const getExperimentResults = async (
     );
 
     reply.send(formatResponse<ExperimentResultsData>({ data: results }));
+  });
+
+/** Deletes the results of an experiment, which is kept. */
+export const deleteExperimentResults = async (
+  request: ContractRequest<ExperimentRoutes['deleteExperimentResults']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = getDatabaseRequestContext(request);
+
+    context.assertPermission('experiment:admin');
+
+    const experiment = await experimentService.getExperimentByKey(
+      context.scope,
+      request.params.experimentKey
+    );
+
+    await deleteResults(context.scope.projectId, experiment.key);
+
+    reply.send(
+      formatResponse<ExperimentAPI>({
+        message: t({
+          en: 'Experiment results deleted',
+          'en-GB': 'Experiment results deleted',
+          fr: 'Résultats de l’expérience supprimés',
+          es: 'Resultados del experimento eliminados',
+          ru: 'Результаты эксперимента удалены',
+          ja: '実験の結果を削除しました',
+          ko: '실험 결과가 삭제되었습니다',
+          zh: '实验结果已删除',
+          de: 'Ergebnisse des Experiments gelöscht',
+          ar: 'تم حذف نتائج التجربة',
+          it: 'Risultati dell’esperimento eliminati',
+          pt: 'Resultados do experimento excluídos',
+          hi: 'प्रयोग के परिणाम हटाए गए',
+          tr: 'Deney sonuçları silindi',
+          pl: 'Usunięto wyniki eksperymentu',
+          id: 'Hasil eksperimen dihapus',
+          vi: 'Đã xóa kết quả thử nghiệm',
+          uk: 'Результати експерименту видалено',
+          'he-IL': 'תוצאות הניסוי נמחקו',
+        }),
+        data: mapExperimentToAPI(experiment),
+      })
+    );
   });
 
 /** History of an experiment, most recent first. */

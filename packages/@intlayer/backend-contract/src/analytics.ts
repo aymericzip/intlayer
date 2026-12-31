@@ -239,6 +239,22 @@ const analyticsSetupProjectSchema = z.object({
   applicationURL: z.string(),
 });
 
+/**
+ * Collected data an administrator can delete: `audience` (page views, visitors
+ * and visits), `signals` (goals), `content` (exposures) and `experiments`
+ * (results).
+ */
+export const analyticsDatasetSchema = z.enum([
+  'audience',
+  'signals',
+  'content',
+  'experiments',
+]);
+
+const deletedAnalyticsDataSchema = z.object({
+  datasets: z.array(analyticsDatasetSchema),
+});
+
 /** Batch of SDK events, sent as `text/plain` JSON when the page is hiding. */
 export const ingestAnalyticsBodySchema = z.looseObject({
   /** Token from `POST /api/public/token` (`analytics:ingest`). */
@@ -463,6 +479,18 @@ export const analyticsContract = defineRouteGroup({
         response: { 200: responseDataSchema(funnelReportSchema) },
       },
     }),
+    deleteAnalyticsData: defineRoute({
+      method: 'POST',
+      path: '/data/delete',
+      summary:
+        'Permanently delete collected data of the project, in all its environments',
+      schemas: {
+        body: z.object({
+          datasets: z.array(analyticsDatasetSchema).check(z.minLength(1)),
+        }),
+        response: { 200: responseDataSchema(deletedAnalyticsDataSchema) },
+      },
+    }),
     getPageMetadata: defineRoute({
       method: 'GET',
       path: '/page-metadata',
@@ -506,6 +534,7 @@ export const analyticsContract = defineRouteGroup({
 /** Route definitions of the `/api/analytics` group, by name. */
 export type AnalyticsRoutes = (typeof analyticsContract)['routes'];
 
+export type AnalyticsDataset = z.output<typeof analyticsDatasetSchema>;
 export type AnalyticsEventType = z.output<typeof analyticsEventTypeSchema>;
 export type IncomingAnalyticsEvent = z.output<
   typeof incomingAnalyticsEventSchema
@@ -571,3 +600,9 @@ export type RunFunnelReportBody = RouteBodyInput<
   AnalyticsRoutes['runFunnelReport']
 >;
 export type RunFunnelReportResult = ResponseData<FunnelReport>;
+export type DeleteAnalyticsDataBody = RouteBodyInput<
+  AnalyticsRoutes['deleteAnalyticsData']
+>;
+export type DeleteAnalyticsDataResult = ResponseData<
+  z.output<typeof deletedAnalyticsDataSchema>
+>;

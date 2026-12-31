@@ -19,6 +19,7 @@ import { CopyableCode } from '#components/EmptyState/SetupSteps';
 import { ArmLabel } from './ArmLabel';
 import { DetailList, type DetailListItem } from './DetailList';
 import { ExperimentCard } from './ExperimentCard';
+import { ExperimentDangerZone } from './ExperimentDangerZone';
 import { getArmColors } from './utils/armColors';
 import {
   formatArmValue,
@@ -309,5 +310,6 @@ export const ExperimentSetupView: FC<ExperimentProps> = ({ experiment }) => (
     <ArmsCard experiment={experiment} />
     <ConfigurationCard experiment={experiment} />
     <GoalsCard experiment={experiment} />
+    <ExperimentDangerZone experiment={experiment} />
   </div>
 );

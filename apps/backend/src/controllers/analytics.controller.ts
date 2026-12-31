@@ -2,6 +2,7 @@ import type {
   VisitorAttributes,
   AnalyticsAnnotation,
   AnalyticsAnnotationType,
+  AnalyticsDataset,
   AnalyticsReport,
   AnalyticsRoutes,
   AnalyticsSchemaInfo,
@@ -10,6 +11,7 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { ANALYTICS_ANNOTATION_TYPES } from '@intlayer/backend-contract/analytics';
 import * as analyticsService from '@services/analytics.service';
+import * as analyticsDeletionService from '@services/analyticsDeletion.service';
 import {
   getDeviceHashes,
   registerTeamDevice as registerDevice,
@@ -35,6 +37,7 @@ import { formatResponse, type ResponseData } from '@utils/responseData';
 import { requireSession } from '@utils/sessionGuards';
 import { parseVisitorFilter } from '@utils/visitorFilter';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
 import type {
   AnalyticsOverviewRow,
@@ -663,6 +666,57 @@ export const checkAnalyticsSetup = async (
     return reply.status(200).send(
       formatResponse<AnalyticsSetupCheck>({
         data: { status, lastEventAt: lastEventDate?.toISOString() ?? null },
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/** Authenticated — permanently deletes collected data of the active project. */
+export const deleteAnalyticsData = async (
+  request: ContractRequest<AnalyticsRoutes['deleteAnalyticsData']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { project, roles } = request.session ?? {};
+
+    if (!project) throw new GenericError('PROJECT_NOT_FOUND');
+    if (!hasPermission(roles ?? [], 'analytics:admin')(request.session ?? {})) {
+      throw new GenericError('PERMISSION_DENIED');
+    }
+
+    const { datasets } = request.body;
+
+    await analyticsDeletionService.deleteAnalyticsData(
+      new Types.ObjectId(String(project.id)),
+      datasets
+    );
+
+    return reply.status(200).send(
+      formatResponse<{ datasets: AnalyticsDataset[] }>({
+        message: t({
+          en: 'Analytics data deleted',
+          'en-GB': 'Analytics data deleted',
+          fr: 'Données analytiques supprimées',
+          es: 'Datos de analítica eliminados',
+          ru: 'Данные аналитики удалены',
+          ja: '分析データを削除しました',
+          ko: '분석 데이터가 삭제되었습니다',
+          zh: '分析数据已删除',
+          de: 'Analysedaten gelöscht',
+          ar: 'تم حذف بيانات التحليلات',
+          it: 'Dati analitici eliminati',
+          pt: 'Dados de análise excluídos',
+          hi: 'एनालिटिक्स डेटा हटाया गया',
+          tr: 'Analiz verileri silindi',
+          pl: 'Usunięto dane analityczne',
+          id: 'Data analitik dihapus',
+          vi: 'Đã xóa dữ liệu phân tích',
+          uk: 'Дані аналітики видалено',
+          'he-IL': 'נתוני האנליטיקה נמחקו',
+        }),
+        data: { datasets },
       })
     );
   } catch (error) {

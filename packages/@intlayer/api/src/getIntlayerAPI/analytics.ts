@@ -17,6 +17,8 @@ import type {
   GetPageFlowResult,
   CheckAnalyticsSetupParams,
   CheckAnalyticsSetupResult,
+  DeleteAnalyticsDataBody,
+  DeleteAnalyticsDataResult,
   DeleteFunnelResult,
   FunnelRange,
   GetFunnelsResult,
@@ -76,6 +78,7 @@ const analyticsEndpoints = {
   deleteFunnel: { method: 'DELETE', path: '/funnels/:funnelId' },
   getFunnelTargets: { method: 'GET', path: '/funnel-targets' },
   runFunnelReport: { method: 'POST', path: '/funnel-report' },
+  deleteAnalyticsData: { method: 'POST', path: '/data/delete' },
 } as const satisfies RouteEndpoints<AnalyticsRoutes>;
 
 export const getAnalyticsAPI = (
@@ -530,7 +533,28 @@ export const getAnalyticsAPI = (
       { method: analyticsEndpoints.runFunnelReport.method, body }
     );
 
+  /**
+   * Permanently deletes collected data of the project, in all its environments.
+   * Needs `analytics:admin`.
+   * @param body - Data to delete.
+   */
+  const deleteData = async (
+    body: DeleteAnalyticsDataBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteAnalyticsDataResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.deleteAnalyticsData
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.deleteAnalyticsData.method, body }
+    );
+
   return {
+    deleteData,
     getFunnels,
     addFunnel,
     updateFunnel,

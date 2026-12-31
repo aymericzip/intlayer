@@ -296,6 +296,15 @@ export const experimentContract = defineRouteGroup({
         response: { 200: responseDataSchema(experimentResultsSchema) },
       },
     }),
+    deleteExperimentResults: defineRoute({
+      method: 'DELETE',
+      path: '/:experimentKey/results',
+      summary: 'Permanently delete the results of an experiment, and keep it',
+      schemas: {
+        params: experimentKeyParamsSchema,
+        response: { 200: responseDataSchema(experimentSchema) },
+      },
+    }),
     getExperimentHistory: defineRoute({
       method: 'GET',
       path: '/:experimentKey/history',
@@ -388,6 +397,10 @@ export type GetExperimentResultsParams = RouteParams<
   ExperimentRoutes['getExperimentResults']
 >;
 export type GetExperimentResultsResult = ResponseData<ExperimentResults>;
+export type DeleteExperimentResultsParams = RouteParams<
+  ExperimentRoutes['deleteExperimentResults']
+>;
+export type DeleteExperimentResultsResult = ResponseData<ExperimentAPI>;
 export type GetExperimentHistoryParams = RouteParams<
   ExperimentRoutes['getExperimentHistory']
 >;

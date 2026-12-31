@@ -90,6 +90,36 @@ describe('analytics:write', () => {
   });
 });
 
+describe('analytics:admin', () => {
+  const canDeleteAnalytics = (session: ReturnType<typeof createSession>) =>
+    Boolean(
+      hasPermission(
+        getSessionRoles(session as never),
+        'analytics:admin'
+      )(session as never)
+    );
+
+  it('is granted to the admins of the project and of its organization', () => {
+    const organizationSession = createSession();
+    organizationSession.organization.adminsIds = [userId] as never[];
+
+    expect(canDeleteAnalytics(createSession({ adminsIds: [userId] }))).toBe(
+      true
+    );
+    expect(canDeleteAnalytics(organizationSession)).toBe(true);
+  });
+
+  it('is refused to members, reviewers and legacy access keys', () => {
+    expect(canDeleteAnalytics(createSession())).toBe(false);
+    expect(
+      canDeleteAnalytics(
+        createSession({ membersIds: [], viewersIds: [userId] })
+      )
+    ).toBe(false);
+    expect(LEGACY_ACCESS_KEY_PERMISSIONS).not.toContain('analytics:admin');
+  });
+});
+
 describe('hasPermission with access key grants', () => {
   it('denies a permission the session was not granted', () => {
     expect(canReadAnalytics(createSession(), ['dictionary:read'])).toBe(false);

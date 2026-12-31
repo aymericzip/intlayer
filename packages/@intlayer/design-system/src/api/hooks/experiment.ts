@@ -3,6 +3,7 @@
 import type {
   AddExperimentBody,
   DeleteExperimentParams,
+  DeleteExperimentResultsParams,
   DuplicateExperimentParams,
   GetExperimentParams,
   PreflightExperimentBody,
@@ -144,6 +145,23 @@ export const useDeleteExperiment = () => {
     mutationFn: (experimentKey: DeleteExperimentParams['experimentKey']) =>
       experimentAPI.deleteExperiment(experimentKey),
     meta: { ...invalidateExperimentQueries, signal: 'experiment_deleted' },
+  });
+};
+
+/** Permanently deletes the results of an experiment, which is kept. */
+export const useDeleteExperimentResults = () => {
+  const experimentAPI = useExperimentAPI();
+
+  return useMutation({
+    mutationKey: [EXPERIMENT_QUERY_KEY, 'delete-results'],
+    mutationFn: (
+      experimentKey: DeleteExperimentResultsParams['experimentKey']
+    ) => experimentAPI.deleteExperimentResults(experimentKey),
+    meta: {
+      signal: 'experiment_results_deleted',
+      // The signals show the experiments that counted them
+      invalidateQueries: [[EXPERIMENT_QUERY_KEY], ['analytics', 'report']],
+    },
   });
 };
 

@@ -1,6 +1,7 @@
 import {
   addExperiment,
   deleteExperiment,
+  deleteExperimentResults,
   duplicateExperiment,
   getExperiment,
   getExperimentHistory,
@@ -27,6 +28,7 @@ export const experimentRouter = async (fastify: FastifyInstance) => {
     transitionExperiment,
     duplicateExperiment,
     getExperimentResults,
+    deleteExperimentResults,
     getExperimentHistory,
     preflightExperiment,
     promoteExperiment,

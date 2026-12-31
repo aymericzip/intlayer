@@ -1,4 +1,10 @@
-import { Filter, Target, Users } from '@intlayer/design-system/icons';
+import { useSession } from '@intlayer/design-system/api';
+import {
+  Filter,
+  Target,
+  TriangleAlert,
+  Users,
+} from '@intlayer/design-system/icons';
 import {
   App_Dashboard,
   App_Dashboard_Analytics,
@@ -19,6 +25,7 @@ import {
   localeMap,
 } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
+import { AnalyticsDangerZone } from '#components/Dashboard/AnalyticsDangerZone/AnalyticsDangerZone';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
 import {
@@ -96,7 +103,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   },
 });
 
-type AnalyticsSection = 'audience' | 'signals' | 'funnels';
+type AnalyticsSection = 'audience' | 'signals' | 'funnels' | 'danger-zone';
 
 const ANALYTICS_SECTIONS: AnalyticsSection[] = [
   'audience',
@@ -104,19 +111,38 @@ const ANALYTICS_SECTIONS: AnalyticsSection[] = [
   'funnels',
 ];
 
+/** With the section of the administrators, who can delete the data. */
+const ADMIN_ANALYTICS_SECTIONS: AnalyticsSection[] = [
+  ...ANALYTICS_SECTIONS,
+  'danger-zone',
+];
+
 function AnalyticsPage() {
   const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
   const { title: signalsTab } = useIntlayer('tracked-goals');
   const { title: funnelsTab } = useIntlayer('analytics-funnels');
+  const { sections: settingsLabels } = useIntlayer('settings-section-layout');
+  const { session } = useSession();
+  const canDeleteData =
+    session?.permissions?.includes('analytics:admin') ?? false;
   const [section = 'audience', setSection] = usePersistedHashSection(
     'intlayer:analytics:section',
-    ANALYTICS_SECTIONS
+    canDeleteData ? ADMIN_ANALYTICS_SECTIONS : ANALYTICS_SECTIONS
   );
 
   const tabs: DashboardTab<AnalyticsSection>[] = [
     { value: 'audience', label: audienceTab, icon: Users },
     { value: 'signals', label: signalsTab, icon: Target },
     { value: 'funnels', label: funnelsTab, icon: Filter },
+    ...(canDeleteData
+      ? [
+          {
+            value: 'danger-zone' as const,
+            label: settingsLabels.dangerZone,
+            icon: TriangleAlert,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -134,6 +160,7 @@ function AnalyticsPage() {
         {section === 'audience' && <DashboardAudience />}
         {section === 'signals' && <TrackedGoals />}
         {section === 'funnels' && <Funnels />}
+        {section === 'danger-zone' && <AnalyticsDangerZone />}
       </div>
     </DashboardContentLayout>
   );
