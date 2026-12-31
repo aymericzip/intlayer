@@ -123,3 +123,23 @@ export const getTrustedClientIp = (request: FastifyRequest): string => {
     ? normalizeIp(cloudflareClientIp)
     : nearestPublicHop;
 };
+
+/**
+ * Header carrying the client address to Better Auth, which counts the login
+ * attempts per address. Always overwritten: a client may send it too.
+ */
+export const TRUSTED_CLIENT_IP_HEADER = 'x-intlayer-client-ip';
+
+/** Replaces the trusted address header with the address of the request. */
+export const setTrustedClientIpHeader = (
+  headers: Headers,
+  request: FastifyRequest
+): void => {
+  const clientIp = getTrustedClientIp(request);
+
+  if (clientIp) {
+    headers.set(TRUSTED_CLIENT_IP_HEADER, clientIp);
+  } else {
+    headers.delete(TRUSTED_CLIENT_IP_HEADER);
+  }
+};

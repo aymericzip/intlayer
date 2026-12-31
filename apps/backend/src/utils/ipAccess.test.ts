@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import type { FastifyRequest } from 'fastify';
-import { getTrustedClientIp, isIpAllowed } from './ipAccess';
+import {
+  getTrustedClientIp,
+  isIpAllowed,
+  setTrustedClientIpHeader,
+  TRUSTED_CLIENT_IP_HEADER,
+} from './ipAccess';
 
 const CLOUDFLARE_IP = '172.68.1.1';
 const PROXY_IP = '::ffff:172.18.0.2';
@@ -76,5 +81,35 @@ describe('getTrustedClientIp', () => {
     );
     expect(getIp('::1')).toBe('::1');
     expect(getIp(undefined)).toBe('');
+  });
+});
+
+describe('setTrustedClientIpHeader', () => {
+  const getHeader = (
+    remoteAddress: string | undefined,
+    requestHeaders: Record<string, string>
+  ): string | null => {
+    const headers = new Headers({ [TRUSTED_CLIENT_IP_HEADER]: '192.0.2.1' });
+
+    setTrustedClientIpHeader(headers, {
+      headers: requestHeaders,
+      socket: { remoteAddress },
+    } as unknown as FastifyRequest);
+
+    return headers.get(TRUSTED_CLIENT_IP_HEADER);
+  };
+
+  it('overwrites the value sent by the client', () => {
+    expect(
+      getHeader(PROXY_IP, {
+        'x-forwarded-for': CLOUDFLARE_IP,
+        'cf-connecting-ip': '198.51.100.1',
+      })
+    ).toBe('198.51.100.1');
+    expect(getHeader('203.0.113.7', {})).toBe('203.0.113.7');
+  });
+
+  it('drops it when the address is unknown', () => {
+    expect(getHeader(undefined, {})).toBeNull();
   });
 });

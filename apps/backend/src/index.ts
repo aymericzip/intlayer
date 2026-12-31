@@ -92,6 +92,7 @@ import { initializeAuth } from '@utils/auth/getAuth';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import { registerOpenAPI } from '@utils/contract/registerOpenAPI';
 import { corsOptions } from '@utils/cors';
+import { setTrustedClientIpHeader } from '@utils/ipAccess';
 import { startIpGeolocation } from '@utils/ipGeolocation';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import { connectDB } from '@utils/mongoDB/connectDB';
@@ -308,6 +309,7 @@ const startServer = async () => {
       Object.entries(request.headers).forEach(([key, value]) => {
         if (value) headers.append(key, String(value));
       });
+      setTrustedClientIpHeader(headers, request);
 
       // Create Fetch API-compatible request
       const req = new Request(url.toString(), {

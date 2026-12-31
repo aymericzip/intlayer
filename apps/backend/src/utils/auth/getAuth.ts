@@ -14,6 +14,7 @@ import {
 } from '@services/session.service';
 import { getUserByEmail, getUserById } from '@services/user.service';
 import { hasAccessLimits } from '@utils/environmentAccess';
+import { TRUSTED_CLIENT_IP_HEADER } from '@utils/ipAccess';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapSessionToAPI } from '@utils/mapper/session';
@@ -236,6 +237,8 @@ export const getAuth = (dbClient: MongoClient): Auth => {
     },
 
     advanced: {
+      // Set by the auth route handler, never by the client
+      ipAddress: { ipAddressHeaders: [TRUSTED_CLIENT_IP_HEADER] },
       crossSubDomainCookies: {
         enabled: isProd,
         domain: isProd ? process.env.DOMAIN : undefined,
