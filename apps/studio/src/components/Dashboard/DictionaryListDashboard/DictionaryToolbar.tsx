@@ -21,6 +21,7 @@ import {
   countDictionaryFilters,
   parseDictionaryFilters,
 } from './dictionaryFilters';
+import { DictionaryTransferButtons } from './DictionaryTransferButtons';
 import { PushUnmergedDictionariesButton } from './PushUnmergedDictionariesButton';
 import type { useDictionaryDashboard } from './useDictionaryDashboard';
 
@@ -153,6 +154,19 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
               onPushed={dashboard.actions.refetch}
             />
           )}
+
+          <DictionaryTransferButtons
+            {...dashboard.queries}
+            hasFilters={
+              Boolean(params.search) ||
+              appliedFilterCount > 0 ||
+              Boolean(dashboard.queries.filteredQuery.keys)
+            }
+            selectedDictionaries={table
+              .getSelectedRowModel()
+              .rows.map(({ original }) => original)}
+            canImport={hasDictionaryWritePermission}
+          />
 
           <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
 

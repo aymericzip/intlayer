@@ -1,5 +1,5 @@
 import type { GlossaryTermAPI } from '@intlayer/backend-contract/glossary';
-import { useSession } from '@intlayer/design-system/api';
+import { useGlossaryAPI, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { Pencil, Plus, Trash2 } from '@intlayer/design-system/icons';
@@ -14,6 +14,8 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { ImportButton } from '#components/DataTransfer/ImportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
@@ -25,6 +27,11 @@ import {
   filterGlossaryTerms,
   getOverriddenTermIds,
 } from './utils/glossaryTerms';
+import {
+  importGlossaryTerms,
+  parseTerm,
+  toPortableTerm,
+} from './utils/glossaryTransfer';
 
 type GlossaryTermListProps = {
   terms: GlossaryTermAPI[];
@@ -42,6 +49,7 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
   const { locale: interfaceLocale } = useLocale();
   const { session } = useSession();
   const access = useDictionaryAccess();
+  const glossaryAPI = useGlossaryAPI();
   const [search, setSearch] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editedTerm, setEditedTerm] = useState<GlossaryTermAPI>();
@@ -200,6 +208,22 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
       </Button>
     );
 
+  /** Imports the terms: offered on an empty glossary too. */
+  const renderImportButton = (hasVisibleLabel: boolean) =>
+    canWrite && (
+      <ImportButton
+        parseItem={parseTerm}
+        importItems={(importedTerms) =>
+          importGlossaryTerms(importedTerms, terms, {
+            addTerm: glossaryAPI.addGlossaryTerm,
+            updateTerm: glossaryAPI.updateGlossaryTerm,
+          })
+        }
+        invalidateQueries={[['glossary']]}
+        hasVisibleLabel={hasVisibleLabel}
+      />
+    );
+
   return (
     <div className="flex w-full flex-1 flex-col gap-6 text-sm text-text/80">
       {terms.length === 0 ? (
@@ -208,6 +232,7 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
           title={content.emptyState.title}
           description={content.emptyState.description}
         >
+          {renderImportButton(true)}
           {renderAddButton(false)}
         </EmptyState>
       ) : (
@@ -230,7 +255,20 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
                 requiredColumnId="term"
               />
             }
-            actions={renderAddButton(true)}
+            actions={
+              <>
+                <ExportButton
+                  fileName="glossary"
+                  hasFilters={Boolean(search.trim())}
+                  formatItem={toPortableTerm}
+                  getItems={({ isFiltered }) =>
+                    isFiltered ? filterGlossaryTerms(terms, search) : terms
+                  }
+                />
+                {renderImportButton(false)}
+                {renderAddButton(true)}
+              </>
+            }
           />
           <DictionaryTable
             tableId={TABLE_ID}

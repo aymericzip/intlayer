@@ -1,9 +1,11 @@
 import type {
   DatabaseJobAPI,
   DatabaseRecordAPI,
+  RecordQueryBody,
 } from '@intlayer/backend-contract/database';
 import { toCanonicalJson, DATABASE_LIMITS } from '@intlayer/db/core';
 import {
+  useDatabaseAPI,
   useGetDatabaseJobs,
   useGetDatabaseTableVariants,
   useGetOrganizationStorage,
@@ -33,6 +35,8 @@ import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { fetchAllCursors } from '#components/DataTransfer/exportItems';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { ListPaginationLayout } from '#components/ListPagination/ListPagination';
@@ -61,6 +65,7 @@ import {
   parseFilterState,
   serializeFilterState,
 } from '../utils/fieldFilters';
+import { toPortableRecord } from '../utils/recordsExport';
 import { getCountedStorageBytes, getStorageLevel } from '../utils/storage';
 import { VariantLabel } from '../VariantLabel';
 import { BulkActions } from './BulkActions';
@@ -203,16 +208,21 @@ const RecordsView: FC<
       visibleLocales.find((value) => value === params.sortLocale) ?? locale;
   }
 
+  /** Filters and sort of the page. */
+  const filteredQuery: RecordQueryBody = {
+    ...(where ? { where } : {}),
+    ...(sort ? { orderBy: { [sort.field]: sort.direction } } : {}),
+    filterLocale,
+    sortLocale: sort?.locale,
+  };
+
   const recordsQuery = useQueryDatabaseRecords(
     table.name,
     {
+      ...filteredQuery,
       limit: params.pageSize,
       withTranslationStatus: true,
       ...(currentCursor ? { cursor: currentCursor } : {}),
-      ...(where ? { where } : {}),
-      ...(sort ? { orderBy: { [sort.field]: sort.direction } } : {}),
-      filterLocale,
-      sortLocale: sort?.locale,
       ...(variant ? { variant } : {}),
     },
     { enabled: canReadRecords }
@@ -242,6 +252,7 @@ const RecordsView: FC<
     table: table.name,
     active: 'true',
   });
+  const databaseAPI = useDatabaseAPI();
   const importRecords = useImportDatabaseRecords();
 
   // Column preferences, per user and per table (UI-24)
@@ -488,6 +499,35 @@ const RecordsView: FC<
                 event.target.value = '';
               }}
             />
+            {canReadRecords && (
+              <ExportButton
+                fileName={table.name}
+                hasFilters={Boolean(where)}
+                selectedItems={records.filter(({ _id }) =>
+                  selectedIds.includes(_id)
+                )}
+                formatItem={toPortableRecord}
+                // Without the variant: an import writes the base records
+                getItems={({ isFiltered, ...request }) =>
+                  fetchAllCursors(async (cursor, limit) => {
+                    const { data } = await databaseAPI.queryRecords(
+                      table.name,
+                      {
+                        ...(isFiltered ? filteredQuery : {}),
+                        limit,
+                        cursor,
+                        withTranslationStatus: true,
+                      }
+                    );
+
+                    return {
+                      items: data?.records ?? [],
+                      cursor: data?.cursor ?? null,
+                    };
+                  }, request)
+                }
+              />
+            )}
             <PermissionButton
               permission="databaseRecord:write"
               label={toolbar.importJson.value}

@@ -5,6 +5,7 @@ import {
   useGetOrganizations,
   useGetUsers,
   useUpdateUser,
+  useUserAPI,
 } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Badge } from '@intlayer/design-system/badge';
@@ -39,6 +40,7 @@ export const UsersAdminPageContent: FC = () => {
     organizationId: { type: 'string', fallbackValue: 'all' },
   });
 
+  const userAPI = useUserAPI();
   const navigate = useLocalizedNavigate();
   const { mutateAsync: deleteUserById } = useDeleteUser();
   const { mutateAsync: updateUser } = useUpdateUser();
@@ -50,12 +52,12 @@ export const UsersAdminPageContent: FC = () => {
   const organizations =
     (organizationsData as GetOrganizationsResult | undefined)?.data ?? [];
 
+  const usersFilters = {
+    ...params,
+    ...(params.organizationId === 'all' && { organizationId: undefined }),
+  };
   const usersQuery = useGetUsers(
-    {
-      fetchAll: 'true',
-      ...params,
-      ...(params.organizationId === 'all' && { organizationId: undefined }),
-    },
+    { fetchAll: 'true', ...usersFilters },
     { placeholderData: keepPreviousData }
   );
 
@@ -260,6 +262,13 @@ export const UsersAdminPageContent: FC = () => {
       query={{ isPending, isError, refetch }}
       totalItems={usersResponse?.total_items}
       totalPages={usersResponse?.total_pages}
+      fetchPage={(page, isFiltered) =>
+        userAPI.getUsers({
+          fetchAll: 'true',
+          ...(isFiltered && usersFilters),
+          ...page,
+        })
+      }
       searchPlaceholder={searchPlaceholder.value}
       columnLabels={{
         name: tableHeaders.name,

@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'bun:test';
 import type { GlossaryTermAPI } from '@intlayer/backend-contract/glossary';
 import type { SessionAPI } from '@intlayer/backend-contract/session';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -15,6 +16,7 @@ let session: SessionAPI;
 
 vi.mock('@intlayer/design-system/api', () => ({
   useSession: () => ({ session }),
+  useGlossaryAPI: () => ({}),
   useAddGlossaryTerm: () => addTerm,
   useUpdateGlossaryTerm: () => updateTerm,
   useDeleteGlossaryTerm: () => deleteTerm,
@@ -84,7 +86,9 @@ const renderList = () => {
   flushSync(() =>
     root.render(
       <IntlayerProvider locale="en">
-        <GlossaryTermList terms={terms} />
+        <QueryClientProvider client={new QueryClient()}>
+          <GlossaryTermList terms={terms} />
+        </QueryClientProvider>
       </IntlayerProvider>
     )
   );
@@ -191,6 +195,7 @@ describe('GlossaryTermList', () => {
     const page = renderList();
 
     expect(page.queryByRole('button', { name: 'Add a term' })).toBeNull();
+    expect(page.queryByRole('button', { name: 'Import JSON' })).toBeNull();
     expect(page.queryByRole('button', { name: 'Edit the term' })).toBeNull();
     expect(page.queryByRole('button', { name: 'Delete' })).toBeNull();
   });

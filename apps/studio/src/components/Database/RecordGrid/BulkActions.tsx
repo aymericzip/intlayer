@@ -17,12 +17,9 @@ import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
 import { useNumber } from 'react-intlayer/format';
+import { downloadTextFile } from '#utils/downloadTextFile';
 import { PermissionButton } from '../PermissionButton';
-import {
-  downloadTextFile,
-  recordsToCsv,
-  recordsToJson,
-} from '../utils/recordsExport';
+import { recordsToCsv, recordsToJson } from '../utils/recordsExport';
 import { formatBytes } from '../utils/storage';
 
 type BulkActionsProps = {

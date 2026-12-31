@@ -1,6 +1,8 @@
 import type { RowData } from '@tanstack/react-table';
 import type { ComponentProps, ReactNode } from 'react';
 import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { fetchAllPages } from '#components/DataTransfer/exportItems';
 import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { AdminDataTable } from './AdminDataTable';
 import { AdminListPagination } from './AdminListPagination';
@@ -24,6 +26,14 @@ type AdminListPageProps<TData extends RowData, ColumnId extends string> = Omit<
   requiredColumnId: NoInfer<ColumnId>;
   /** Filters, next to the search. */
   filters?: ReactNode;
+  /**
+   * Reads one page for the export, with the search and the filters of the page
+   * or without them.
+   */
+  fetchPage: (
+    page: { page: number; pageSize: number },
+    isFiltered: boolean
+  ) => Promise<{ data: TData[] | null; total_pages: number | null }>;
   /** Bulk deletion and creation, at the end of the toolbar. */
   actions?: ReactNode;
   /** Content between the toolbar and the table. */
@@ -41,6 +51,7 @@ export const AdminListPage = <TData extends RowData, ColumnId extends string>({
   columnLabels,
   requiredColumnId,
   filters,
+  fetchPage,
   actions,
   children,
   ...tableProps
@@ -64,7 +75,24 @@ export const AdminListPage = <TData extends RowData, ColumnId extends string>({
           />
         </>
       }
-      actions={actions}
+      actions={
+        <>
+          <ExportButton<TData>
+            fileName={tableProps.tableId}
+            hasFilters={Boolean(tableProps.onReset)}
+            selectedItems={tableProps.table
+              .getSelectedRowModel()
+              .rows.map(({ original }) => original)}
+            getItems={({ isFiltered, ...request }) =>
+              fetchAllPages(
+                (page, pageSize) => fetchPage({ page, pageSize }, isFiltered),
+                request
+              )
+            }
+          />
+          {actions}
+        </>
+      }
     />
 
     {children}

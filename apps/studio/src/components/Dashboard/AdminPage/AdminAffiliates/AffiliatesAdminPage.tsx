@@ -5,6 +5,7 @@ import type {
 import {
   useGetAffiliateInvitations,
   useGetAffiliates,
+  useStripeAPI,
 } from '@intlayer/design-system/api';
 import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
@@ -119,6 +120,7 @@ export const AffiliatesAdminPage: FC = () => {
   const { params, setParams } = useSearchParamState(ADMIN_LIST_PARAMS);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const stripeAPI = useStripeAPI();
   const navigate = useLocalizedNavigate();
 
   const {
@@ -225,6 +227,12 @@ export const AffiliatesAdminPage: FC = () => {
         query={{ isPending, isError, refetch }}
         totalItems={affiliatesData?.total_items}
         totalPages={affiliatesData?.total_pages}
+        fetchPage={(page, isFiltered) =>
+          stripeAPI.getAffiliates({
+            ...page,
+            ...(isFiltered && params.search ? { search: params.search } : {}),
+          })
+        }
         searchPlaceholder={content.searchByReferralCode.value}
         columnLabels={{
           id: content.id,

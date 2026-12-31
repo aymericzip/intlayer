@@ -1,5 +1,6 @@
 import type { AssetAPI } from '@intlayer/backend-contract/asset';
 import {
+  useAssetAPI,
   useDeleteAsset,
   useGetAssets,
   useUpdateAsset,
@@ -26,6 +27,8 @@ import { AssetLocalesModal } from '#components/Assets/AssetLocalesModal';
 import { AssetPreviewModal } from '#components/Assets/AssetPreviewModal';
 import { useAssetLocales } from '#components/Assets/useAssetLocales';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { fetchAllPages } from '#components/DataTransfer/exportItems';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ListToolbar } from '#components/ListToolbar/ListToolbar';
@@ -118,6 +121,7 @@ function AssetsPage() {
     'intlayer:view-mode:assets',
     'grid'
   );
+  const assetAPI = useAssetAPI();
   const uploadMutation = useUploadAsset();
   const deleteMutation = useDeleteAsset();
   const updateMutation = useUpdateAsset();
@@ -182,6 +186,22 @@ function AssetsPage() {
           tools={viewMode === 'list' && <AssetColumnsMenu />}
           actions={
             <>
+              <ExportButton
+                fileName="assets"
+                hasFilters={Boolean(params.search)}
+                getItems={({ isFiltered, ...request }) =>
+                  fetchAllPages(
+                    (page, pageSize) =>
+                      assetAPI.getAssets(
+                        page,
+                        pageSize,
+                        {},
+                        isFiltered ? params.search : undefined
+                      ),
+                    request
+                  )
+                }
+              />
               <ViewModeToggle value={viewMode} onChange={setViewMode} />
               <input
                 ref={fileInputRef}

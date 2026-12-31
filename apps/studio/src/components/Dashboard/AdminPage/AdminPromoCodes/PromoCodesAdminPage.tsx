@@ -2,6 +2,7 @@ import type { PromoCodeAPI } from '@intlayer/backend-contract/stripe';
 import {
   useDeletePromoCode,
   useGetPromoCodes,
+  useStripeAPI,
   useUpdatePromoCode,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
@@ -35,6 +36,7 @@ export const PromoCodesAdminPage: FC = () => {
   const [promoCodeToDelete, setPromoCodeToDelete] =
     useState<PromoCodeAPI | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const stripeAPI = useStripeAPI();
   const navigate = useLocalizedNavigate();
 
   const {
@@ -173,6 +175,12 @@ export const PromoCodesAdminPage: FC = () => {
         query={{ isPending, isError, refetch }}
         totalItems={promoCodesData?.total_items}
         totalPages={promoCodesData?.total_pages}
+        fetchPage={(page, isFiltered) =>
+          stripeAPI.getPromoCodes({
+            ...page,
+            search: (isFiltered && params.search) || undefined,
+          })
+        }
         searchPlaceholder={content.searchPlaceholder.value}
         columnLabels={{
           id: content.idCol,

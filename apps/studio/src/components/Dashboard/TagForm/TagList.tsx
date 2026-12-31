@@ -3,6 +3,7 @@ import {
   useDeleteTag,
   useGetTags,
   useSession,
+  useTagAPI,
 } from '@intlayer/design-system/api';
 import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { ArrowRight, Plus, Trash2 } from '@intlayer/design-system/icons';
@@ -15,6 +16,12 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import {
+  type ExportRequest,
+  fetchAllPages,
+} from '#components/DataTransfer/exportItems';
+import { ImportButton } from '#components/DataTransfer/ImportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ListToolbar } from '#components/ListToolbar/ListToolbar';
@@ -33,6 +40,7 @@ import { DictionaryTable } from '../DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '../DictionaryListDashboard/SortHeader';
 import { DeleteTagsModal } from './DeleteTagsModal';
 import { TagCreationForm } from './TagCreationForm';
+import { importTags, parseTag, toPortableTag } from './tagTransfer';
 
 /** Identifies the list, whose columns can be hidden and reordered. */
 const TABLE_ID = 'tags';
@@ -81,6 +89,24 @@ export const TagList: FC = () => {
   );
 
   const { mutateAsync: deleteTag, isPending: isDeleting } = useDeleteTag();
+
+  const tagAPI = useTagAPI();
+
+  /** Reads the tags of every page. */
+  const fetchTags = (
+    search: string | undefined,
+    request: Omit<ExportRequest, 'isFiltered'>
+  ) =>
+    fetchAllPages(
+      (page, pageSize) =>
+        tagAPI.getTags({
+          page,
+          pageSize,
+          search,
+          includeDictionaryTags: 'true',
+        }),
+      request
+    );
 
   const tags = tagResponse?.data ?? [];
   const totalPages: number = tagResponse?.total_pages ?? 1;
@@ -242,6 +268,31 @@ export const TagList: FC = () => {
                 {deleteSelectedButton.text} ({selectedCount})
               </Button>
             )}
+            <ExportButton
+              fileName="tags"
+              hasFilters={Boolean(params.search)}
+              selectedItems={table
+                .getSelectedRowModel()
+                .rows.map(({ original }) => original)}
+              formatItem={toPortableTag}
+              getItems={({ isFiltered, ...request }) =>
+                fetchTags(isFiltered ? params.search : undefined, request)
+              }
+            />
+            <ImportButton
+              parseItem={parseTag}
+              importItems={async (importedTags) =>
+                importTags(
+                  importedTags,
+                  await fetchTags(undefined, {
+                    signal: new AbortController().signal,
+                  }),
+                  tagAPI
+                )
+              }
+              invalidateQueries={[['tags']]}
+              disabled={!canWriteTags}
+            />
             <ViewModeToggle value={viewMode} onChange={setViewMode} />
             <Button
               Icon={Plus}

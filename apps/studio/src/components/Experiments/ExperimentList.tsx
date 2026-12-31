@@ -16,6 +16,7 @@ import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/Dat
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import {
   FilterChoiceList,
@@ -368,6 +369,13 @@ export const ExperimentList: FC<ExperimentListProps> = ({
         }
         actions={
           <>
+            <ExportButton
+              fileName="experiments"
+              hasFilters={Boolean(search.trim()) || statuses.length > 0}
+              getItems={({ isFiltered }) =>
+                isFiltered ? matches : experiments
+              }
+            />
             <ViewModeToggle value={viewMode} onChange={setViewMode} />
             {canWrite && (
               <Button

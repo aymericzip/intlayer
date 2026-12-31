@@ -1,3 +1,4 @@
+import type { GetDictionariesParams } from '@intlayer/backend-contract/dictionary';
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
 import {
   useDeleteDictionaries,
@@ -129,22 +130,28 @@ export const useDictionaryDashboard = (
     });
 
   // Queries & Mutations
+  const filteredQuery: GetDictionariesParams = {
+    kind,
+    type: getDictionaryQueryTypes(type, kind),
+    search: params.search,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
+    tags: fixedTag ? [fixedTag] : params.tags,
+    location:
+      params.location !== 'none'
+        ? (params.location as 'none' | 'remote' | 'local' | 'both')
+        : undefined,
+    keys: activeVisualEditorKeys,
+  };
+  /** Every dictionary the page can list, whatever its filters. */
+  const scopeQuery: GetDictionariesParams = {
+    kind,
+    tags: fixedTag ? [fixedTag] : undefined,
+    sortBy: 'key',
+    sortOrder: 'asc',
+  };
   const { data, isPending, isError, refetch } = useGetDictionaries(
-    {
-      kind,
-      type: getDictionaryQueryTypes(type, kind),
-      page: params.page,
-      pageSize: params.pageSize,
-      search: params.search,
-      sortBy: params.sortBy,
-      sortOrder: params.sortOrder,
-      tags: fixedTag ? [fixedTag] : params.tags,
-      location:
-        params.location !== 'none'
-          ? (params.location as 'none' | 'remote' | 'local' | 'both')
-          : undefined,
-      keys: activeVisualEditorKeys,
-    },
+    { ...filteredQuery, page: params.page, pageSize: params.pageSize },
     { placeholderData: keepPreviousData }
   );
 
@@ -289,6 +296,7 @@ export const useDictionaryDashboard = (
     params,
     setParam,
     setParams,
+    queries: { filteredQuery, scopeQuery },
     state: {
       isCreationModalOpen,
       setIsCreationModalOpen,

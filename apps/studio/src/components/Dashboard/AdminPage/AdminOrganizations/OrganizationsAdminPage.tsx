@@ -5,6 +5,7 @@ import type {
 import {
   useDeleteOrganizationById,
   useGetOrganizations,
+  useOrganizationAPI,
 } from '@intlayer/design-system/api';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -33,6 +34,7 @@ export const OrganizationsAdminPageContent: FC = () => {
 
   const { params, setParams } = useSearchParamState(ADMIN_LIST_PARAMS);
 
+  const organizationAPI = useOrganizationAPI();
   const navigate = useLocalizedNavigate();
 
   const organizationsQuery = useGetOrganizations(
@@ -156,6 +158,13 @@ export const OrganizationsAdminPageContent: FC = () => {
       query={{ isPending, isError, refetch }}
       totalItems={organizationsResponse?.total_items}
       totalPages={organizationsResponse?.total_pages}
+      fetchPage={(page, isFiltered) =>
+        organizationAPI.getOrganizations({
+          fetchAll: 'true',
+          ...(isFiltered && params),
+          ...page,
+        })
+      }
       searchPlaceholder={searchPlaceholder.value}
       columnLabels={{
         name: tableHeaders.name,

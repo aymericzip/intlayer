@@ -65,40 +65,23 @@ export const recordsToCsv = (
   ].join('\n');
 };
 
+/** Fields of a record kept in a file, which the import reads back. */
+export const toPortableRecord = ({
+  _id,
+  data,
+  sourceLocale,
+  translations,
+}: DatabaseRecordAPI) => ({
+  _id,
+  sourceLocale,
+  data,
+  ...(translations ? { translations } : {}),
+});
+
 /**
  * Builds the JSON export: content, source locale and translation states.
  *
  * @param records - Records read without locale.
  */
 export const recordsToJson = (records: DatabaseRecordAPI[]): string =>
-  JSON.stringify(
-    records.map(({ _id, data, sourceLocale, translations }) => ({
-      _id,
-      sourceLocale,
-      data,
-      ...(translations ? { translations } : {}),
-    })),
-    null,
-    2
-  );
-
-/**
- * Downloads a text file in the browser.
- *
- * @param fileName - Name proposed to the user.
- * @param content - Text of the file.
- * @param mimeType - Type of the file.
- */
-export const downloadTextFile = (
-  fileName: string,
-  content: string,
-  mimeType: string
-): void => {
-  const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-};
+  JSON.stringify(records.map(toPortableRecord), null, 2);

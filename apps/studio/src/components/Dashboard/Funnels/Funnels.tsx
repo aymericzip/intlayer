@@ -4,6 +4,7 @@ import type {
   FunnelTargetOption,
 } from '@intlayer/backend-contract/analytics';
 import {
+  useAnalyticsAPI,
   useGetFunnels,
   useGetFunnelTargets,
   useSession,
@@ -20,6 +21,8 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { ImportButton } from '#components/DataTransfer/ImportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Skeleton } from '#components/Skeleton';
@@ -27,12 +30,14 @@ import { useViewMode } from '#hooks/useViewMode';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import {
+  countFunnelFilters,
   EMPTY_FUNNEL_FILTERS,
   type FunnelFilters,
   filterFunnels,
 } from './funnelFilters';
 import { FunnelItem } from './FunnelItem';
 import { FunnelToolbar } from './FunnelToolbar';
+import { importFunnels, parseFunnel, toPortableFunnel } from './funnelTransfer';
 import { useGridReorder } from './useGridReorder';
 
 const FUNNEL_RANGES: FunnelRange[] = ['7d', '30d', '90d'];
@@ -55,6 +60,8 @@ export const Funnels: FC = () => {
     'grid'
   );
   const { session } = useSession();
+  const analyticsAPI = useAnalyticsAPI();
+  const canWrite = session?.permissions?.includes('analytics:write') ?? false;
   const [savedOrder, setSavedOrder] = usePersistedStore<string[]>(
     `intlayer:funnels:order:${session?.project?.id}`,
     []
@@ -129,6 +136,35 @@ export const Funnels: FC = () => {
             shape="squircle"
             size="sm"
           />
+        }
+        transferButtons={
+          <>
+            {hasFunnels && (
+              <ExportButton
+                fileName="funnels"
+                hasFilters={
+                  Boolean(search.trim()) || countFunnelFilters(filters) > 0
+                }
+                formatItem={toPortableFunnel}
+                getItems={({ isFiltered }) =>
+                  isFiltered
+                    ? orderedFunnels.filter(({ id }) =>
+                        matchingIds.includes(id)
+                      )
+                    : orderedFunnels
+                }
+              />
+            )}
+            {canWrite && (
+              <ImportButton
+                parseItem={parseFunnel}
+                importItems={(importedFunnels) =>
+                  importFunnels(importedFunnels, funnels, analyticsAPI)
+                }
+                invalidateQueries={[['analytics', 'funnels']]}
+              />
+            )}
+          </>
         }
         viewMode={viewMode}
         onViewModeChange={setViewMode}

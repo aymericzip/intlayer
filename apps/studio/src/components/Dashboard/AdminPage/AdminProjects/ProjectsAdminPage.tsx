@@ -5,6 +5,7 @@ import type {
 import {
   useDeleteProjectById,
   useGetProjects,
+  useProjectAPI,
 } from '@intlayer/design-system/api';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -33,6 +34,7 @@ export const ProjectsAdminPageContent: FC = () => {
 
   const { params, setParams } = useSearchParamState(ADMIN_LIST_PARAMS);
 
+  const projectAPI = useProjectAPI();
   const navigate = useLocalizedNavigate();
 
   const projectsQuery = useGetProjects(
@@ -154,6 +156,13 @@ export const ProjectsAdminPageContent: FC = () => {
       query={{ isPending, isError, refetch }}
       totalItems={projectsResponse?.total_items}
       totalPages={projectsResponse?.total_pages}
+      fetchPage={(page, isFiltered) =>
+        projectAPI.getProjects({
+          fetchAll: 'true',
+          ...(isFiltered && params),
+          ...page,
+        })
+      }
       searchPlaceholder={searchPlaceholder.value}
       columnLabels={{
         name: tableHeaders.name,

@@ -36,6 +36,8 @@ type FunnelToolbarProps = {
   visitors: VisitorFilter | undefined;
   onVisitorsChange: (visitors: VisitorFilter | undefined) => void;
   rangeSelector: ReactNode;
+  /** Export and import of the funnels. */
+  transferButtons: ReactNode;
   viewMode: ViewMode;
   onViewModeChange: (viewMode: ViewMode) => void;
   /** Whether a new funnel is already open. */
@@ -56,6 +58,7 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
   visitors,
   onVisitorsChange,
   rangeSelector,
+  transferButtons,
   viewMode,
   onViewModeChange,
   isCreating,
@@ -102,6 +105,7 @@ export const FunnelToolbar: FC<FunnelToolbarProps> = ({
       actions={
         <>
           {rangeSelector}
+          {transferButtons}
           {hasFunnels && (
             <>
               <ViewModeToggle value={viewMode} onChange={onViewModeChange} />

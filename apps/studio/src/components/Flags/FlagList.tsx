@@ -28,6 +28,7 @@ import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/D
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FlagRulesDrawer } from '#components/Experiments/FlagRulesDrawer';
 import {
@@ -625,6 +626,13 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         }
         actions={
           <>
+            <ExportButton
+              fileName="flags"
+              hasFilters={
+                Boolean(search.trim()) || countFlagFilters(filters) > 0
+              }
+              getItems={({ isFiltered }) => (isFiltered ? matches : flags)}
+            />
             <ViewModeToggle value={viewMode} onChange={setViewMode} />
           </>
         }

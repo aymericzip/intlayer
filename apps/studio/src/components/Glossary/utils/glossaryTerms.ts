@@ -14,7 +14,7 @@ export type GlossaryTermFormValues = {
 };
 
 /** The backend compares terms the same way. */
-const getTermKey = (term: string): string =>
+export const getTermKey = (term: string): string =>
   term.trim().normalize('NFC').toLowerCase();
 
 /**

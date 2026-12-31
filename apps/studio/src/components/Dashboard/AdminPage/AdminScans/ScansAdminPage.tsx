@@ -5,6 +5,7 @@ import type {
   TechnologyUsage,
 } from '@intlayer/backend-contract/scan';
 import {
+  useAuditAPI,
   useGetScannedHosts,
   useGetTechnologyUsage,
 } from '@intlayer/design-system/api';
@@ -17,6 +18,8 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
+import { fetchAllPages } from '#components/DataTransfer/exportItems';
 import { FilterPills } from '#components/Filters/FilterPills';
 import { ListToolbar } from '#components/ListToolbar/ListToolbar';
 import { PageError } from '#components/PageStates/PageStates';
@@ -83,10 +86,14 @@ export const ScansAdminPageContent: FC = () => {
   const selectedHost = params.host || undefined;
 
   const technologyUsageQuery = useGetTechnologyUsage({ category });
+  const auditAPI = useAuditAPI();
+  const hostFilters = {
+    ...(technologyId ? { technologyId } : category ? { category } : {}),
+    ...(params.search ? { search: params.search } : {}),
+  };
   const scannedHostsQuery = useGetScannedHosts(
     {
-      ...(technologyId ? { technologyId } : category ? { category } : {}),
-      ...(params.search ? { search: params.search } : {}),
+      ...hostFilters,
       page: params.page.toString(),
       pageSize: params.pageSize.toString(),
     },
@@ -263,6 +270,23 @@ export const ScansAdminPageContent: FC = () => {
                 </Button>
               )}
             </>
+          }
+          actions={
+            <ExportButton
+              fileName={TABLE_ID}
+              hasFilters={Object.keys(hostFilters).length > 0}
+              getItems={({ isFiltered, ...request }) =>
+                fetchAllPages(
+                  (page, pageSize) =>
+                    auditAPI.getScannedHosts({
+                      ...(isFiltered && hostFilters),
+                      page: page.toString(),
+                      pageSize: pageSize.toString(),
+                    }),
+                  request
+                )
+              }
+            />
           }
         />
 

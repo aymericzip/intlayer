@@ -28,6 +28,7 @@ import { useNumber } from 'react-intlayer/format';
 import { ColumnsPopover } from '#components/ColumnsPopover/ColumnsPopover';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
+import { ExportButton } from '#components/DataTransfer/ExportButton';
 import { NoResults } from '#components/EmptyState/NoResults';
 import {
   FilterChoiceList,
@@ -602,6 +603,12 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
                 onDone={() => setRowSelection({})}
               />
             )}
+            <ExportButton
+              fileName="tables"
+              hasFilters={isFiltered}
+              selectedItems={isDiagram ? undefined : selectedTables}
+              getItems={(request) => (request.isFiltered ? matches : tables)}
+            />
             <ViewSwitch<TableListView>
               label={views.label.value}
               options={[

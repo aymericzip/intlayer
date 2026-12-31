@@ -3,7 +3,11 @@ import type {
   GetDiscussionsResult,
 } from '@intlayer/backend-contract/ai';
 import type { GetUsersResult, UserAPI } from '@intlayer/backend-contract/user';
-import { useGetDiscussions, useGetUsers } from '@intlayer/design-system/api';
+import {
+  useAiAPI,
+  useGetDiscussions,
+  useGetUsers,
+} from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
@@ -46,15 +50,22 @@ export const DiscussionsAdminPageContent: FC = () => {
     undefined
   );
 
+  const aiAPI = useAiAPI();
+  const discussionsScope = {
+    fetchAll: 'true',
+    includeMessages: 'false',
+  } as const;
+  const discussionsFilters = {
+    ...(params.sortBy && { sortBy: params.sortBy }),
+    ...(params.sortOrder && { sortOrder: params.sortOrder }),
+    ...(params.search && { search: params.search }),
+  };
   const discussionsQuery = useGetDiscussions(
     {
-      fetchAll: 'true',
-      includeMessages: 'false',
+      ...discussionsScope,
+      ...discussionsFilters,
       page: params.page.toString(),
       pageSize: params.pageSize.toString(),
-      ...(params.sortBy && { sortBy: params.sortBy }),
-      ...(params.sortOrder && { sortOrder: params.sortOrder }),
-      ...(params.search && { search: params.search }),
     },
     { placeholderData: keepPreviousData }
   );
@@ -316,6 +327,15 @@ export const DiscussionsAdminPageContent: FC = () => {
         query={{ isPending, isError, refetch }}
         totalItems={discussionsResponse?.total_items}
         totalPages={discussionsResponse?.total_pages}
+        // The messages stay out of the file, as they are out of the list
+        fetchPage={({ page, pageSize }, isFiltered) =>
+          aiAPI.getDiscussions({
+            ...discussionsScope,
+            ...(isFiltered && discussionsFilters),
+            page: page.toString(),
+            pageSize: pageSize.toString(),
+          })
+        }
         searchPlaceholder={searchPlaceholder.value}
         columnLabels={{
           id: tableHeaders.id,
