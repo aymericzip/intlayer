@@ -5,13 +5,14 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
 type DeleteFlagModalProps = {
-  flagKey: FlagAPI['key'] | null;
+  /** Flag to delete; `null` closes the modal. */
+  flag: Pick<FlagAPI, 'key' | 'kind'> | null;
   onClose: () => void;
 };
 
-/** Confirms deletion of a flag removed from the configuration. */
+/** Confirms the deletion of a flag. */
 export const DeleteFlagModal: FC<DeleteFlagModalProps> = ({
-  flagKey,
+  flag,
   onClose,
 }) => {
   const { delete: content } = useIntlayer('flags-dashboard');
@@ -19,11 +20,11 @@ export const DeleteFlagModal: FC<DeleteFlagModalProps> = ({
 
   return (
     <ConfirmModal
-      isOpen={flagKey !== null}
+      isOpen={flag !== null}
       onClose={onClose}
       onConfirm={() => {
-        if (flagKey === null) return;
-        deleteFlag.mutate(flagKey, { onSettled: onClose });
+        if (flag === null) return;
+        deleteFlag.mutate(flag.key, { onSettled: onClose });
       }}
       title={content.title}
       confirmLabel={content.label.value}
@@ -31,9 +32,13 @@ export const DeleteFlagModal: FC<DeleteFlagModalProps> = ({
       isLoading={deleteFlag.isPending}
     >
       <p dir="ltr" className="font-mono text-sm">
-        {flagKey}
+        {flag?.key}
       </p>
-      <p className="text-sm text-neutral">{content.description}</p>
+      <p className="text-sm text-neutral">
+        {flag?.kind === 'content'
+          ? content.contentDescription
+          : content.description}
+      </p>
     </ConfirmModal>
   );
 };

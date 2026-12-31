@@ -103,7 +103,10 @@ export const deleteFlag = async (
     context.assertPermission('flag:admin');
 
     const { flagKey } = request.params;
-    const flagToDelete = await flagService.getFlagByKey(context.scope, flagKey);
+    const flagToDelete = await flagService.getDeletableFlag(
+      context.scope,
+      flagKey
+    );
     const undo = await saveDeletedItem(request.session, 'flag', () =>
       readStoredDocuments(FlagModel, [flagToDelete.id])
     );

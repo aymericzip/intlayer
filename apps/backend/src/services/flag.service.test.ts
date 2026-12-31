@@ -24,6 +24,7 @@ vi.mock('@services/database/recordStore', () => ({ findTableVariantNames }));
 const {
   addExperimentRule,
   createContentFlag,
+  deleteFlag,
   removeExperimentRule,
   syncFlagDeclarations,
   updateFlagRules,
@@ -49,6 +50,7 @@ const createFlagDocument = (fields: StoredFlagFields) => {
     isDeclared: true,
     set: vi.fn((update: object) => Object.assign(document, update)),
     save: vi.fn(async () => document),
+    deleteOne: vi.fn(async () => ({})),
   };
 
   return document;
@@ -421,6 +423,39 @@ describe('experiment rules', () => {
     expect(storedFlag.rules).toEqual([]);
     expect(storedFlag.value).toBe(true);
     expect(storedFlag.revision).toBe(1);
+  });
+});
+
+describe('deleteFlag', () => {
+  const createLayoutFlag = (rules: unknown[]) =>
+    createFlagDocument({
+      key: 'content.hero',
+      type: 'string',
+      values: ['default', 'bold'],
+      defaultValue: 'default',
+      value: 'default',
+      rules,
+    });
+
+  it('deletes a flag without experiment', async () => {
+    const flag = createLayoutFlag([]);
+    flagModel.findOne.mockResolvedValue(flag);
+
+    await deleteFlag(scope, 'content.hero');
+
+    expect(flag.deleteOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the flag of a running experiment', async () => {
+    const flag = createLayoutFlag([
+      { id: 'rule', kind: 'experiment', experimentKey: 'hero-test' },
+    ]);
+    flagModel.findOne.mockResolvedValue(flag);
+
+    await expect(deleteFlag(scope, 'content.hero')).rejects.toMatchObject({
+      errorKey: 'FLAG_IN_EXPERIMENT',
+    });
+    expect(flag.deleteOne).not.toHaveBeenCalled();
   });
 });
 

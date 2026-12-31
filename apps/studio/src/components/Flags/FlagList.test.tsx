@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { expect, it, onTestFinished, vi } from 'bun:test';
+import type { FlagAPI } from '@intlayer/backend-contract/flag';
+import { fireEvent, within } from '@testing-library/dom';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { IntlayerProvider } from 'react-intlayer';
+
+const idleMutation = { mutate: vi.fn(), isPending: false };
+
+vi.mock('@intlayer/design-system/api', () => ({
+  useSession: () => ({
+    session: { permissions: ['flag:read', 'flag:write', 'flag:admin'] },
+  }),
+  useGetExperiments: () => ({ data: { data: [] } }),
+  useGetUsers: () => ({ data: { data: [] } }),
+  useUpdateFlagValue: () => idleMutation,
+  useUpdateFlagRules: () => idleMutation,
+  useDeleteFlag: () => idleMutation,
+}));
+
+const { FlagList } = await import('./FlagList');
+
+const createFlag = (fields: Pick<FlagAPI, 'key' | 'kind'>): FlagAPI => ({
+  id: fields.key,
+  organizationId: 'organization',
+  projectId: 'project',
+  environmentId: null,
+  type: 'boolean',
+  value: false,
+  defaultValue: false,
+  isDeclared: true,
+  creatorId: 'user',
+  createdAt: '2026-12-31T00:00:00.000Z',
+  updatedAt: '2026-12-31T00:00:00.000Z',
+  ...fields,
+});
+
+const renderList = (flags: FlagAPI[]) => {
+  const container = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(container);
+  onTestFinished(() => {
+    root.unmount();
+    container.remove();
+  });
+  flushSync(() =>
+    root.render(
+      <IntlayerProvider locale="en">
+        <FlagList flags={flags} />
+      </IntlayerProvider>
+    )
+  );
+  return { container, page: within(document.body) };
+};
+
+it('shows the content flags unfolded, and deletes them', async () => {
+  const { container, page } = renderList([
+    createFlag({ key: 'content.hero', kind: 'content' }),
+  ]);
+
+  expect(container.querySelector('details')).toBeNull();
+  expect(page.getByText('content.hero')).toBeTruthy();
+
+  fireEvent.click(page.getByRole('button', { name: 'Delete the flag' }));
+  expect(await page.findByText('Delete this feature flag?')).toBeTruthy();
+});
+
+it('greys the deletion of a declared flag, and explains why', () => {
+  const { page } = renderList([createFlag({ key: 'checkout', kind: 'code' })]);
+
+  expect(page.getByRole('button', { name: 'Delete the flag' })).toHaveProperty(
+    'disabled',
+    true
+  );
+  expect(
+    page.getByRole('button', { name: /npx intlayer config push/ })
+  ).toHaveProperty('disabled', false);
+});

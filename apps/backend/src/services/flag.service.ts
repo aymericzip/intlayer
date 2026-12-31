@@ -379,18 +379,44 @@ export const createContentFlag = async (
 };
 
 /**
+ * Flag to delete. A running experiment needs its flag to pause or complete.
+ *
+ * @param scope - Project environment.
+ * @param key - Key of the flag.
+ * @throws GenericError `FLAG_NOT_FOUND`, `FLAG_IN_EXPERIMENT`.
+ */
+export const getDeletableFlag = async (
+  scope: FlagScope,
+  key: string
+): Promise<FlagDocument> => {
+  const flag = await getFlagByKey(scope, key);
+  const experimentRule = (flag.rules ?? []).find(
+    (rule) => rule.kind === 'experiment'
+  );
+
+  if (experimentRule) {
+    throw new GenericError('FLAG_IN_EXPERIMENT', {
+      key,
+      experimentKey: experimentRule.experimentKey,
+    });
+  }
+
+  return flag;
+};
+
+/**
  * Deletes a flag.
  *
  * @param scope - Project environment.
  * @param key - Key of the flag.
  * @returns The deleted flag.
- * @throws GenericError `FLAG_NOT_FOUND`.
+ * @throws GenericError `FLAG_NOT_FOUND`, `FLAG_IN_EXPERIMENT`.
  */
 export const deleteFlag = async (
   scope: FlagScope,
   key: string
 ): Promise<FlagDocument> => {
-  const flag = await getFlagByKey(scope, key);
+  const flag = await getDeletableFlag(scope, key);
 
   await flag.deleteOne();
 

@@ -8,6 +8,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import {
+  CircleHelp,
   Flag,
   RotateCcw,
   SlidersHorizontal,
@@ -17,7 +18,7 @@ import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
-import { type FC, useMemo, useState } from 'react';
+import { type FC, type ReactNode, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
@@ -43,6 +44,7 @@ import {
 } from './ConfirmFlagChangeModal';
 import { DeleteFlagModal } from './DeleteFlagModal';
 import { FlagValueControl } from './FlagValueControl';
+import { getFlagDeletionLock } from './utils/flagDeletion';
 import {
   countFlagFilters,
   EMPTY_FLAG_FILTERS,
@@ -85,6 +87,72 @@ const useFlagAuthorNames = (flags: FlagAPI[]): Map<string, string> => {
   );
 };
 
+type FlagDeleteButtonProps = {
+  flag: FlagAPI;
+  onDelete: (flag: FlagAPI) => void;
+};
+
+/** Deletes a flag, or explains why it cannot be deleted yet. */
+const FlagDeleteButton: FC<FlagDeleteButtonProps> = ({ flag, onDelete }) => {
+  const { delete: content } = useIntlayer('flags-dashboard');
+  const lock = getFlagDeletionLock(flag);
+
+  const button = (
+    <Button
+      variant="hoverable"
+      color="error"
+      size="icon-sm"
+      Icon={Trash2}
+      label={content.label.value}
+      disabled={lock !== null}
+      onClick={() => onDelete(flag)}
+    />
+  );
+
+  if (lock === null) return button;
+
+  const hint = {
+    declared: content.declaredHint,
+    experiment: content.experimentHint,
+  }[lock].value;
+
+  return (
+    <PopoverHint
+      hint={hint}
+      xAlign="end"
+      className="items-center"
+      panelClassName="max-w-xs whitespace-normal"
+    >
+      {button}
+      {/* A disabled button gets no focus: this one opens the hint */}
+      <Button
+        variant="hoverable"
+        color="text"
+        size="icon-sm"
+        Icon={CircleHelp}
+        label={hint}
+      />
+    </PopoverHint>
+  );
+};
+
+type FlagGroupProps = {
+  title: ReactNode;
+  description: ReactNode;
+  children: ReactNode;
+};
+
+/** Titled group of flags, under the ones of the configuration. */
+const FlagGroup: FC<FlagGroupProps> = ({ title, description, children }) => (
+  <section className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2 px-4 md:px-10">
+      <h2 className="font-medium">{title}</h2>
+      <p className="text-neutral">{description}</p>
+    </div>
+    {children}
+  </section>
+);
+
 type FlagRowsProps = {
   flags: FlagAPI[];
   sort: FlagSort;
@@ -118,7 +186,7 @@ const FlagRows: FC<FlagRowsProps> = ({
   viewMode,
 }) => {
   const { locale } = useLocale();
-  const { list, delete: deleteContent } = useIntlayer('flags-dashboard');
+  const { list } = useIntlayer('flags-dashboard');
   const { flagRules } = useIntlayer('experiments-dashboard');
   const dateFormat = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
@@ -300,15 +368,8 @@ const FlagRows: FC<FlagRowsProps> = ({
       id: 'actions',
       header: '',
       cell: ({ row }) =>
-        canDelete && !row.original.isDeclared ? (
-          <Button
-            variant="hoverable"
-            color="error"
-            size="icon-sm"
-            Icon={Trash2}
-            label={deleteContent.label.value}
-            onClick={() => onDelete(row.original)}
-          />
+        canDelete ? (
+          <FlagDeleteButton flag={row.original} onDelete={onDelete} />
         ) : null,
     },
   ];
@@ -391,7 +452,7 @@ const FlagFiltersPanel: FC<FlagFiltersPanelProps> = ({ filters, onChange }) => {
 
 type PendingFlagAction =
   | ({ type: 'update' } & FlagChange)
-  | { type: 'delete'; flagKey: FlagAPI['key'] };
+  | { type: 'delete'; flag: FlagAPI };
 
 type FlagListProps = {
   flags: FlagAPI[];
@@ -399,8 +460,8 @@ type FlagListProps = {
 
 /**
  * Flags of the environment: search, filters, sortable columns and a control
- * per value. A change in production asks for a confirmation; flags gone from
- * the configuration are grouped apart, read only, and can be deleted.
+ * per value. A change in production asks for a confirmation. Content flags and
+ * flags gone from the configuration (read only) have their own group.
  */
 export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const content = useIntlayer('flags-dashboard');
@@ -448,7 +509,6 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const undeclaredFlags = matches.filter(
     (flag) => !flag.isDeclared && flag.kind !== 'content'
   );
-  const isFiltered = Boolean(search.trim()) || countFlagFilters(filters) > 0;
 
   const savingValues = new Map<string, FlagAPI['value']>(
     updateFlagValueMutation.isPending && updateFlagValueMutation.variables
@@ -490,8 +550,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     canDelete: permissions.includes('flag:admin'),
     savingValues,
     onValueChange: handleValueChange,
-    onDelete: (flag: FlagAPI) =>
-      setPendingAction({ type: 'delete', flagKey: flag.key }),
+    onDelete: (flag: FlagAPI) => setPendingAction({ type: 'delete', flag }),
     onEditRules: (flag: FlagAPI) => setRulesFlagKey(flag.key),
     runningExperiments,
   };
@@ -537,34 +596,20 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         <FlagRows flags={declaredFlags} {...rowsProps} />
       )}
       {contentFlags.length > 0 && (
-        <details
-          open={isFiltered}
-          className="flex flex-col gap-3 px-4 md:px-10"
+        <FlagGroup
+          title={flagRules.contentFlagsTitle({ count: contentFlags.length })}
+          description={flagRules.contentFlagsDescription}
         >
-          <summary className="cursor-pointer font-medium">
-            {flagRules.contentFlagsTitle({ count: contentFlags.length })}
-          </summary>
-          <p className="mt-2 text-neutral">
-            {flagRules.contentFlagsDescription}
-          </p>
-          <div className="-mx-4 mt-3 md:-mx-10">
-            <FlagRows flags={contentFlags} {...rowsProps} />
-          </div>
-        </details>
+          <FlagRows flags={contentFlags} {...rowsProps} />
+        </FlagGroup>
       )}
       {undeclaredFlags.length > 0 && (
-        <details
-          open={isFiltered}
-          className="flex flex-col gap-3 px-4 md:px-10"
+        <FlagGroup
+          title={content.undeclared.title({ count: undeclaredFlags.length })}
+          description={content.undeclared.description}
         >
-          <summary className="cursor-pointer font-medium">
-            {content.undeclared.title({ count: undeclaredFlags.length })}
-          </summary>
-          <p className="mt-2 text-neutral">{content.undeclared.description}</p>
-          <div className="-mx-4 mt-3 md:-mx-10">
-            <FlagRows flags={undeclaredFlags} {...rowsProps} />
-          </div>
-        </details>
+          <FlagRows flags={undeclaredFlags} {...rowsProps} />
+        </FlagGroup>
       )}
 
       {rulesFlag && (
@@ -577,9 +622,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         />
       )}
       <DeleteFlagModal
-        flagKey={
-          pendingAction?.type === 'delete' ? pendingAction.flagKey : null
-        }
+        flag={pendingAction?.type === 'delete' ? pendingAction.flag : null}
         onClose={closeConfirmation}
       />
       <ConfirmFlagChangeModal

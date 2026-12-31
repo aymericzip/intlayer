@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
+import type { ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
@@ -27,12 +28,12 @@ const change = {
 } satisfies FlagChange;
 
 const renderModals = ({
-  flagKey = null,
+  flag = null,
   change = null,
   isUpdating = false,
   locale = 'en',
 }: {
-  flagKey?: string | null;
+  flag?: ComponentProps<typeof DeleteFlagModal>['flag'];
   change?: FlagChange | null;
   isUpdating?: boolean;
   locale?: 'en' | 'ar';
@@ -49,7 +50,7 @@ const renderModals = ({
   flushSync(() =>
     root.render(
       <IntlayerProvider locale={locale}>
-        <DeleteFlagModal flagKey={flagKey} onClose={onClose} />
+        <DeleteFlagModal flag={flag} onClose={onClose} />
         <ConfirmFlagChangeModal
           change={change}
           onClose={onClose}
@@ -83,7 +84,7 @@ it('shows the production change and submits the new value on confirmation', asyn
 
 it('deletes by key even when a separate update is pending', async () => {
   const { dialog, onClose, mutate } = renderModals({
-    flagKey: 'checkout',
+    flag: { key: 'checkout', kind: 'code' },
     isUpdating: true,
   });
   expect(await dialog.findByText('Delete this feature flag?')).toBeTruthy();
@@ -104,12 +105,25 @@ it('deletes by key even when a separate update is pending', async () => {
 
 it('keeps the flag key left-to-right and blocks a pending deletion', async () => {
   deleteFlag.isPending = true;
-  const { dialog } = renderModals({ flagKey: 'checkout', locale: 'ar' });
+  const { dialog } = renderModals({
+    flag: { key: 'checkout', kind: 'code' },
+    locale: 'ar',
+  });
   expect(await dialog.findByText('حذف علم الميزة هذا؟')).toBeTruthy();
   expect(dialog.getByText('checkout').dir).toBe('ltr');
   expect(dialog.getByRole('button', { name: 'حذف العلم' })).toHaveProperty(
     'disabled',
     true
+  );
+});
+
+it('tells that a content flag gives its content back to the default', async () => {
+  const { dialog } = renderModals({
+    flag: { key: 'content.hero', kind: 'content' },
+  });
+  expect(await dialog.findByText('content.hero')).toBeTruthy();
+  expect(dialog.getByRole('dialog').textContent).toContain(
+    'its content goes back to the default variant'
   );
 });
 

@@ -544,7 +544,9 @@ The **Feature flags** page of Studio lists the flags of the selected environment
 - A switch changes a boolean flag, a list changes a string flag.
 - A change in production asks for a confirmation first.
 - **Reset to default** appears once a value differs from its default.
-- A flag removed from `intlayer.config.ts` moves to **No longer declared**. Your app ignores it. Delete it once no branch uses it anymore.
+- A flag created from a dictionary or a table is listed under **Content flags**. Delete it to go back to the default variant.
+- A flag declared in `intlayer.config.ts` cannot be deleted from Studio. Remove it from the file, then run `npx intlayer config push`: it moves to **No longer declared**, and your app ignores it. Delete it once no branch uses it anymore.
+- A flag with a running experiment cannot be deleted. Pause or complete the experiment first.
 
 Project admins and members can switch flags. Reviewers can only see them.
 
