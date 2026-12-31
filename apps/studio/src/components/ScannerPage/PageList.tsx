@@ -39,7 +39,7 @@ export const PageList: FC<PageListProps> = ({
   );
 
   return (
-    <div className="flex shrink-0 flex-col border-neutral/20 px-2 pt-2 max-md:max-h-56 max-md:border-b md:w-64 md:border-e">
+    <div className="flex flex-col border-neutral/20 px-2 pt-2 max-md:max-h-56 max-md:border-b md:h-full md:border-e">
       <div className="flex items-center gap-1 p-2">
         <SearchInput
           aria-label={searchAriaLabel.value}

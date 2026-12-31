@@ -16,6 +16,7 @@ import { MagneticLink } from '#components/Link/MagneticLink';
 import { useApplicationURL } from '#hooks/useApplicationURL';
 import { isLocalUrl } from './isLocalUrl';
 import { PageList } from './PageList';
+import { PageListResizer } from './PageListResizer';
 
 /** Asks for a public URL when the one of the project cannot be scanned. */
 const PublicUrlRequired: FC<{ url?: string }> = ({ url }) => {
@@ -86,13 +87,15 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden max-md:flex-col">
-      <PageList
-        urls={urls}
-        activeUrl={result?.url}
-        isLoading={isDiscovering}
-        onSelect={scan}
-        onRefresh={() => discoverUrls(applicationURL)}
-      />
+      <PageListResizer>
+        <PageList
+          urls={urls}
+          activeUrl={result?.url}
+          isLoading={isDiscovering}
+          onSelect={scan}
+          onRefresh={() => discoverUrls(applicationURL)}
+        />
+      </PageListResizer>
 
       <ScrollFade className="flex min-w-0 flex-1 flex-col items-center p-4 md:p-6">
         {error && <ScanErrorMessage error={error} className="my-6" />}
