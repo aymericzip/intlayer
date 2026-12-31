@@ -3,6 +3,7 @@ export * from './IntlayerCompilerPlugin';
 export * from './intlayerChunkPlugin';
 export * from './intlayerDictionaryHmrPlugin';
 export * from './intlayerHtmlPreloadPlugin';
+export * from './intlayerLiveStartupPlugin';
 export * from './intlayerMinifyPlugin';
 export * from './intlayerNavigationPlugin';
 export * from './intlayerOptimizePlugin';

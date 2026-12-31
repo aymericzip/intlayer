@@ -33,7 +33,7 @@ export const startUnrefTimer = (
 };
 
 /**
- * Fetch with a timeout, without caching.
+ * Fetch with a timeout, without caching unless `init.cache` says otherwise.
  *
  * @returns The response, or `undefined` when fetch is unavailable.
  */
@@ -54,8 +54,8 @@ export const fetchLive = async (
 
   try {
     return await liveFetch(url, {
-      ...init,
       cache: 'no-store',
+      ...init,
       signal: abortController?.signal,
     });
   } finally {

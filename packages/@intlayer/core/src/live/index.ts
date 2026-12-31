@@ -1,11 +1,13 @@
 export * from './liveBootSnapshot';
 export * from './liveConnection';
+export * from './liveStartup';
 export * from './liveStore';
 export * from './liveSyncURL';
 export * from './liveTransfer';
 export type {
   LiveBootSnapshot,
   LiveHealth,
+  LiveStartup,
   LiveState,
   LiveStateChange,
   LiveStateListener,

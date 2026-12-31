@@ -34,6 +34,7 @@ import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
 import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
+import { intlayerLiveStartup } from './intlayerLiveStartupPlugin';
 import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerNavigation } from './intlayerNavigationPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
@@ -337,6 +338,12 @@ export const intlayer = (
   // emits, so each code-split boundary loads its content in one request.
   plugins.push(intlayerChunk(intlayerConfig));
 
+  // Live startup: a page rendered in the browser loads the dictionaries changed
+  // since the build from `intlayer live`, instead of their outdated chunk.
+  // Before the preload, which calls the loaders this plugin wraps.
+  const eagerDynamicImports = new Map<string, Set<string>>();
+  plugins.push(intlayerLiveStartup(intlayerConfig, eagerDynamicImports));
+
   // Preload: makes each dynamic entry point start its locale's dictionary load
   // while it evaluates, so the content travels with the chunk that needs it
   // instead of being requested once that chunk renders.
@@ -366,7 +373,12 @@ export const intlayer = (
   // HTML preload: starts the startup dictionary chunks from index.html, in
   // parallel with the entry JS, instead of once that JS has evaluated.
   plugins.push(
-    intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys, preloadedReads)
+    intlayerHtmlPreload(
+      intlayerConfig,
+      preloadedDictionaryKeys,
+      preloadedReads,
+      eagerDynamicImports
+    )
   );
 
   // SSR chunk preload: lets the server render announce the browser chunks of

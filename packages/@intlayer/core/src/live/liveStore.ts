@@ -126,6 +126,10 @@ export const subscribeLiveState = (
   };
 };
 
+/** Revision of a dictionary in the last state received, if any. */
+export const getLiveRevision = (key: string): string | undefined =>
+  liveRevisions.get(key);
+
 /** Last flag values received, if any. */
 export const getLiveFlagValues = (): FlagValues | undefined => latestFlagValues;
 
@@ -185,7 +189,8 @@ export const storeLiveDictionary = (
   return entry;
 };
 
-const isDictionaryPayload = (
+/** Whether an answer of the live routes is the dictionary of this key. */
+export const isDictionaryPayload = (
   payload: unknown,
   key: string
 ): payload is Dictionary =>

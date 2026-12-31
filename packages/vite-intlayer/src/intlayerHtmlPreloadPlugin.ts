@@ -139,7 +139,7 @@ export const findEagerDynamicImports = (program: unknown): string[] => {
  * File names of the chunks evaluated before first paint: the entry chunk, its
  * static imports and the `import()`s they run unconditionally.
  */
-const collectStartupClosure = (
+export const collectStartupClosure = (
   entryChunk: StartupChunk,
   bundle: StartupBundle,
   eagerDynamicImports: EagerDynamicImports
@@ -315,37 +315,19 @@ const buildExclusiveDomainMap = (
   );
 };
 
+const serialize = (value: unknown): string => JSON.stringify(value);
+
 /**
- * Builds the inline script that resolves the visitor's locale and preloads its
- * startup dictionary chunks.
- *
- * The resolution reproduces `resolveBrowserLocale` (what the preamble uses):
- * an exclusive domain, then a URL that carries a locale, then cookies,
- * localStorage and sessionStorage in configured order, then the default
- * locale. Agreeing with it is what makes the preloaded chunk the one the
- * preamble asks for; disagreeing costs one unused download, nothing more.
- *
- * Branches the configuration cannot reach are not emitted, keeping the script
- * at a few hundred bytes. It is inline, so a strict `script-src` policy needs a
- * hash or nonce for it (or `build.dictionariesPreload: false`).
+ * Statements declaring `l`, the locale of the visitor (`undefined` for the
+ * default one), for the inline scripts of `index.html`. Reproduces
+ * `resolveBrowserLocale`: see {@link buildStartupPreloadScript}.
  *
  * @param options - Routing settings to specialise the resolver for.
- * @param chunksByLocale - Chunks to preload per locale.
- * @param assetBase - Prefix joined to every chunk file name.
- * @returns The script source, or `null` when no locale has chunks to preload.
  */
-export const buildStartupPreloadScript = (
-  options: LocaleResolverOptions,
-  chunksByLocale: StartupChunksByLocale,
-  assetBase: string
-): string | null => {
-  const preloadMap = Object.fromEntries(
-    Object.entries(chunksByLocale).filter(([, files]) => files.length > 0)
-  );
-  if (Object.keys(preloadMap).length === 0) return null;
-
+export const buildLocaleResolverStatements = (
+  options: LocaleResolverOptions
+): string => {
   const { locales, defaultLocale, mode, domains, storage } = options;
-  const serialize = (value: unknown): string => JSON.stringify(value);
   const statements: string[] = [];
 
   // First path segment, once past the base path the application is served from
@@ -389,9 +371,43 @@ export const buildStartupPreloadScript = (
   }
 
   return [
-    `(function(){var s=${serialize(locales)},v=function(x){return s.indexOf(x)>-1?x:void 0},l;`,
+    `var s=${serialize(locales)},v=function(x){return s.indexOf(x)>-1?x:void 0},l;`,
     `try{${statements.join('')}}catch(e){}`,
-    `(${serialize(preloadMap)}[l||${serialize(defaultLocale)}]||[]).forEach(function(h){`,
+  ].join('');
+};
+
+/**
+ * Builds the inline script that resolves the visitor's locale and preloads its
+ * startup dictionary chunks.
+ *
+ * The resolution reproduces `resolveBrowserLocale` (what the preamble uses):
+ * an exclusive domain, then a URL that carries a locale, then cookies,
+ * localStorage and sessionStorage in configured order, then the default
+ * locale. Agreeing with it is what makes the preloaded chunk the one the
+ * preamble asks for; disagreeing costs one unused download, nothing more.
+ *
+ * Branches the configuration cannot reach are not emitted, keeping the script
+ * at a few hundred bytes. It is inline, so a strict `script-src` policy needs a
+ * hash or nonce for it (or `build.dictionariesPreload: false`).
+ *
+ * @param options - Routing settings to specialise the resolver for.
+ * @param chunksByLocale - Chunks to preload per locale.
+ * @param assetBase - Prefix joined to every chunk file name.
+ * @returns The script source, or `null` when no locale has chunks to preload.
+ */
+export const buildStartupPreloadScript = (
+  options: LocaleResolverOptions,
+  chunksByLocale: StartupChunksByLocale,
+  assetBase: string
+): string | null => {
+  const preloadMap = Object.fromEntries(
+    Object.entries(chunksByLocale).filter(([, files]) => files.length > 0)
+  );
+  if (Object.keys(preloadMap).length === 0) return null;
+
+  return [
+    `(function(){${buildLocaleResolverStatements(options)}`,
+    `(${serialize(preloadMap)}[l||${serialize(options.defaultLocale)}]||[]).forEach(function(h){`,
     `var e=document.createElement("link");e.rel="modulepreload";e.crossOrigin="";`,
     `e.href=${serialize(assetBase)}+h;document.head.appendChild(e)})})();`,
   ].join('');
@@ -417,7 +433,7 @@ export const resolveAssetBase = (base: string, htmlPath: string): string => {
 };
 
 /** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
-const isSvelteKitProject = (baseDir: string): boolean =>
+export const isSvelteKitProject = (baseDir: string): boolean =>
   detectFileRouter(baseDir)?.name === 'SvelteKit';
 
 /**
@@ -438,15 +454,17 @@ const isSvelteKitProject = (baseDir: string): boolean =>
  * @param intlayerConfig - Resolved Intlayer configuration.
  * @param preloadedKeys - Keys the preload plugin injected its preamble into.
  * @param preloadedReads - Collection and variant reads preloaded per module.
+ * @param eagerDynamicImports - Registry receiving the unconditional `import()`
+ *   targets of each module, which `intlayerLiveStartup` reads.
  */
 export const intlayerHtmlPreload = (
   intlayerConfig: IntlayerConfig,
   preloadedKeys: ReadonlySet<string>,
-  preloadedReads: PreloadedReadsByModule = new Map()
+  preloadedReads: PreloadedReadsByModule = new Map(),
+  eagerDynamicImports: Map<string, Set<string>> = new Map()
 ): Plugin => {
   const appLogger = getAppLogger(intlayerConfig);
   let base = '/';
-  const eagerDynamicImports = new Map<string, Set<string>>();
   /** The bundler's parser, which the HTML hook has no access to. */
   let parse: ((code: string) => unknown) | undefined;
   /** The generated entry points only hold loaders, never run on evaluation. */

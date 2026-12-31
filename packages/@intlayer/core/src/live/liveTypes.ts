@@ -42,6 +42,19 @@ export type LiveTransferRecord = {
   dictionaries?: Dictionary[];
 };
 
+/** Requests the inline script of `index.html` starts before the entry JS. */
+export type LiveStartup = {
+  /** `/state`, or `undefined` when it failed or came too late. */
+  state: Promise<LiveState | undefined>;
+  /** Changed dictionaries the page starts with, by URL. */
+  responses: Record<string, Promise<Response | undefined> | undefined>;
+  /**
+   * Whether the HTML already holds content (prerendered, or a template filled
+   * by a server): it must hydrate with the content of the build.
+   */
+  isPrerendered?: boolean;
+};
+
 /** Links of `intlayer live`, answered by `/_intlayer/health`. */
 export type LiveHealth = {
   status: 'ok';
