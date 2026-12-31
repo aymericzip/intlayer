@@ -1,4 +1,5 @@
 import { Container } from '@intlayer/design-system/container';
+import { useTrackedClick } from '@intlayer/design-system/hooks';
 import { ExternalLink } from '@intlayer/design-system/icons';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Modal } from '@intlayer/design-system/modal';
@@ -26,6 +27,9 @@ export const ReviewerProfile: FC<ReviewerProfileProps> = ({ reviewer }) => {
   const { missionsCompleted } = useIntlayer('reviewer-card');
   const [isPictureOpen, setIsPictureOpen] = useState(false);
   const { github, linkedin, portfolio } = reviewer.socialLinks ?? {};
+  const handleSocialClick = useTrackedClick<HTMLAnchorElement>(
+    'reviewer_link_click'
+  );
 
   return (
     <article className="flex flex-col gap-8">
@@ -84,6 +88,7 @@ export const ReviewerProfile: FC<ReviewerProfileProps> = ({ reviewer }) => {
               rel="nofollow noopener noreferrer"
               aria-label={content.githubAriaLabel.value}
               className={SOCIAL_LINK_CLASS_NAME}
+              onClick={handleSocialClick}
             >
               <TechLogos.GITHUB className="size-5" />
             </a>
@@ -95,6 +100,7 @@ export const ReviewerProfile: FC<ReviewerProfileProps> = ({ reviewer }) => {
               rel="nofollow noopener noreferrer"
               aria-label={content.linkedinAriaLabel.value}
               className={SOCIAL_LINK_CLASS_NAME}
+              onClick={handleSocialClick}
             >
               <TechLogos.LINKEDIN className="size-5" />
             </a>
@@ -105,6 +111,7 @@ export const ReviewerProfile: FC<ReviewerProfileProps> = ({ reviewer }) => {
               target="_blank"
               rel="nofollow noopener noreferrer"
               className={SOCIAL_LINK_CLASS_NAME}
+              onClick={handleSocialClick}
             >
               <ExternalLink aria-hidden className="size-4" />
               {content.portfolioAriaLabel}

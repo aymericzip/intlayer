@@ -7,6 +7,7 @@ import {
   Container,
   type ContainerProps,
 } from '@intlayer/design-system/container';
+import { useTrackedClick } from '@intlayer/design-system/hooks';
 import {
   ExternalLink,
   ThumbsDown,
@@ -42,6 +43,10 @@ export const ProjectCard = ({
     handleUpvote,
     handleDownvote,
   } = useShowcaseLike(project);
+
+  const handleWebsiteClick = useTrackedClick<HTMLAnchorElement>(
+    'showcase_website_click'
+  );
 
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isFaviconLoaded, setIsFaviconLoaded] = useState(false);
@@ -117,6 +122,7 @@ export const ProjectCard = ({
           href={project.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={handleWebsiteClick}
           className={cn(
             'flex items-center justify-center rounded-full bg-background/90 text-text transition-colors hover:bg-background',
             EXPANDING_BUTTON_CLASS_NAME

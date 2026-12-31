@@ -24,6 +24,7 @@ export const ShowcaseHeader: FC = () => {
         size="lg"
         roundedSize="full"
         label={submitButton.value}
+        signal="showcase_submit_click"
       >
         {submitButton}
       </Link>

@@ -30,6 +30,10 @@ const config: CustomIntlayerConfig = {
   //     zh: 'studio.intlayer.cn',
   //   },
   // },
+  analytics: {
+    // Same visit from intlayer.org to its subdomains
+    crossDomain: true,
+  },
   compiler: {
     saveComponents: true,
   },

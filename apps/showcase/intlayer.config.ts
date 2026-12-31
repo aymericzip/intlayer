@@ -31,6 +31,10 @@ const config: IntlayerConfig = {
   //   },
   // },
   editor: {},
+  analytics: {
+    // Same visit from intlayer.org to its subdomains
+    crossDomain: true,
+  },
 };
 
 export default config;

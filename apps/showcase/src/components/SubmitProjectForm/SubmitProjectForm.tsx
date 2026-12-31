@@ -8,6 +8,7 @@ import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import { useSearch } from '@tanstack/react-router';
 import { type FC, type FocusEvent, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ModalStatus } from './ModalStatus';
@@ -18,6 +19,7 @@ import { useSubmitProjectFormSchema } from './useSubmitProjectFormSchema';
 export const SubmitProjectForm: FC = () => {
   const isHydrated = useIsMounted();
   const navigate = useLocalizedNavigate();
+  const { track } = useTracker();
   const { session, revalidateSession } = useSession();
   const schema = useSubmitProjectFormSchema();
   const presetValues = useSearch({ from: '/{-$locale}/submit' });
@@ -116,6 +118,7 @@ export const SubmitProjectForm: FC = () => {
                   color="text"
                   label={content.signInButton.label.value}
                   onClick={() => {
+                    track('login_click');
                     const redirectUrl = encodeURIComponent(
                       window.location.href
                     );

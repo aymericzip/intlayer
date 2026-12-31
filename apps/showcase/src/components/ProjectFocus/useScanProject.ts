@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTracker } from 'react-intlayer/analytics';
 import type { ScanStep, ShowcaseProject } from '#/utils/projectActions/types';
 
 export const useScanProject = () => {
+  const { track } = useTracker();
   const [scanStep, setScanStep] = useState<ScanStep | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scannedProject, setScannedProject] = useState<ShowcaseProject | null>(
@@ -62,6 +64,7 @@ export const useScanProject = () => {
 
             if (msg.step === 'SUCCESS' && msg.project) {
               setScannedProject(msg.project);
+              track('showcase_project_scanned');
             }
           } catch {
             // ignore malformed SSE lines

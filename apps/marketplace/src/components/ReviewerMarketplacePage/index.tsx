@@ -62,6 +62,7 @@ export const ReviewerMarketplacePage: FC = () => {
           size="lg"
           roundedSize="full"
           label={getListedButton.value}
+          signal="get_listed_click"
         >
           {getListedButton}
         </Link>

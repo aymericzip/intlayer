@@ -1,5 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { useTrackedClick } from '@intlayer/design-system/hooks';
 import { Loader } from '@intlayer/design-system/loader';
 import type { FC } from 'react';
 import { useState } from 'react';
@@ -23,6 +24,10 @@ export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
     useIntlayer('reviewer-profile-page');
   const { data, isLoading } = useGetReviewerById(reviewerId);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const handleBookingClick = useTrackedClick<HTMLButtonElement>(
+    'booking_click',
+    () => setIsBookingOpen(true)
+  );
 
   const reviewer = data?.data ?? null;
 
@@ -61,7 +66,7 @@ export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
               type="button"
               color="text"
               roundedSize="full"
-              onClick={() => setIsBookingOpen(true)}
+              onClick={handleBookingClick}
               isFullWidth
               label={`${bookButtonPrefix.value} ${reviewer.name ?? fallbackName.value}`}
             >

@@ -83,6 +83,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={github.label.value}
             to={github.url.value}
+            signal="github_click"
             variant="button-outlined"
             color="text"
             size="lg"
@@ -112,6 +113,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             <Link
               label={login.label.value}
               to={login.url.value}
+              signal="login_click"
               variant="button"
               color="text"
               size="lg"
@@ -146,6 +148,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={discord.label.value}
             to={discord.url.value}
+            signal="discord_click"
             target="_blank"
             color="text"
             variant="button-outlined"
@@ -158,6 +161,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={github.label.value}
             to={github.url.value}
+            signal="github_click"
             color="text"
             variant="button"
             roundedSize="full"
