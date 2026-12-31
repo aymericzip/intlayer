@@ -50,8 +50,10 @@ import { DemoBanner } from '#components/Dashboard/DemoBanner';
 import { InstanceStatusBanner } from '#components/Dashboard/InstanceStatusBanner';
 import { NavigationProgressBar } from '#components/Dashboard/NavigationProgressBar';
 import {
+  getAnalyticsSections,
   getSettingsSections,
   type SettingsScope,
+  type SettingsSectionDefinition,
 } from '#components/Dashboard/SettingsSectionLayout';
 import { StarPromptBanner } from '#components/Dashboard/StarPromptBanner';
 import { TranslationStatusBar } from '#components/TranslationStatusBar';
@@ -234,6 +236,22 @@ function DashboardLayout() {
     [DashboardRightPanelId.DictionaryList]: dictionaryList.value,
   };
 
+  const toSectionItem = (
+    pageKey: string,
+    path: string,
+    { id, labelKey, icon, tone }: SettingsSectionDefinition
+  ): SidebarNavigationItem => ({
+    key: `${pageKey}-${id}`,
+    href: `${path}#${id}`,
+    icon,
+    tone,
+    label: settingsSectionLabels[labelKey].value,
+    title: settingsSectionLabels[labelKey].value,
+  });
+
+  const isPageOpen = (path: string): boolean =>
+    getCleanPath(pathWithoutLocale) === getCleanPath(path);
+
   /** Sections of a settings page, once its project or organization is set. */
   const getSettingsItems = (
     scope: SettingsScope,
@@ -241,15 +259,8 @@ function DashboardLayout() {
   ): SidebarNavigationItem[] | undefined => {
     if (!session?.[scope]) return undefined;
 
-    return getSettingsSections(scope, session.roles).map(
-      ({ id, labelKey, icon, tone }) => ({
-        key: `${scope}-${id}`,
-        href: `${path}#${id}`,
-        icon,
-        tone,
-        label: settingsSectionLabels[labelKey].value,
-        title: settingsSectionLabels[labelKey].value,
-      })
+    return getSettingsSections(scope, session.roles).map((section) =>
+      toSectionItem(scope, path, section)
     );
   };
 
@@ -459,7 +470,8 @@ function DashboardLayout() {
           },
         ]
       : []),
-    ...(sections.analytics
+    // Listed while open even when hidden: its sections are only linked here
+    ...(sections.analytics || isPageOpen(App_Dashboard_Analytics_Path)
       ? [
           {
             key: 'analytics',
@@ -468,6 +480,16 @@ function DashboardLayout() {
             label: navigation.analytics.label.value,
             title: navigation.analytics.title.value,
             description: navigation.analytics.description.value,
+            items:
+              hasProject && isPageOpen(App_Dashboard_Analytics_Path)
+                ? getAnalyticsSections(session.permissions).map((section) =>
+                    toSectionItem(
+                      'analytics',
+                      App_Dashboard_Analytics_Path,
+                      section
+                    )
+                  )
+                : undefined,
           },
         ]
       : []),
@@ -486,10 +508,7 @@ function DashboardLayout() {
     // The sidebar lists the sections of the open settings page only
     ...settingsPages.map((page) => ({
       ...page,
-      items:
-        page.href && getCleanPath(pathWithoutLocale) === getCleanPath(page.href)
-          ? page.items
-          : undefined,
+      items: page.href && isPageOpen(page.href) ? page.items : undefined,
     })),
     {
       key: 'admin',

@@ -9,9 +9,12 @@ type SettingsSectionLabelKey =
   | 'plan'
   | 'security'
   | 'email'
+  | 'audience'
+  | 'signals'
+  | 'funnels'
   | 'dangerZone';
 
-type SettingsSectionDefinition = {
+export type SettingsSectionDefinition = {
   /** Stable id, also used as the URL hash (`#members`). */
   id: string;
   /** Key of `sections` in the `settings-section-layout` dictionary. */
@@ -24,7 +27,7 @@ type SettingsSectionDefinition = {
   tone?: 'danger';
 };
 
-const DANGER_ZONE_SECTION = {
+export const DANGER_ZONE_SECTION = {
   id: 'danger-zone',
   labelKey: 'dangerZone',
   icon: 'TriangleAlert',

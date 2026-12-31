@@ -12,6 +12,7 @@ import {
   Database,
   EllipsisVertical,
   FileText,
+  Filter,
   Flag,
   FlaskConical,
   FolderKanban,
@@ -41,6 +42,7 @@ import {
   SquareCode,
   Table2,
   Tags,
+  Target,
   TriangleAlert,
   User,
   Users,
@@ -153,6 +155,8 @@ export const iconMap: Record<string, IconComponent> = {
   SlidersHorizontal,
   Sparkles,
   GitBranch,
+  Target,
+  Filter,
 };
 
 export const shouldHaveOrganizationRoutes = [

@@ -1,11 +1,5 @@
 import { useSession } from '@intlayer/design-system/api';
 import {
-  Filter,
-  Target,
-  TriangleAlert,
-  Users,
-} from '@intlayer/design-system/icons';
-import {
   App_Dashboard,
   App_Dashboard_Analytics,
   App_Dashboard_Analytics_Path,
@@ -28,12 +22,12 @@ import { useIntlayer } from 'react-intlayer';
 import { AnalyticsDangerZone } from '#components/Dashboard/AnalyticsDangerZone/AnalyticsDangerZone';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
-import {
-  type DashboardTab,
-  DashboardTabs,
-} from '#components/Dashboard/DashboardTabs';
 import { Funnels } from '#components/Dashboard/Funnels/Funnels.tsx';
-import { usePersistedHashSection } from '#components/Dashboard/SettingsSectionLayout';
+import {
+  type AnalyticsSectionId,
+  getAnalyticsSections,
+  useHashSection,
+} from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';
 
@@ -103,64 +97,29 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   },
 });
 
-type AnalyticsSection = 'audience' | 'signals' | 'funnels' | 'danger-zone';
-
-const ANALYTICS_SECTIONS: AnalyticsSection[] = [
-  'audience',
-  'signals',
-  'funnels',
-];
-
-/** With the section of the administrators, who can delete the data. */
-const ADMIN_ANALYTICS_SECTIONS: AnalyticsSection[] = [
-  ...ANALYTICS_SECTIONS,
-  'danger-zone',
-];
-
 function AnalyticsPage() {
-  const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
-  const { title: signalsTab } = useIntlayer('tracked-goals');
-  const { title: funnelsTab } = useIntlayer('analytics-funnels');
-  const { sections: settingsLabels } = useIntlayer('settings-section-layout');
+  const { title } = useIntlayer('analytics-dashboard-page');
+  const { sections: sectionLabels } = useIntlayer('settings-section-layout');
   const { session } = useSession();
-  const canDeleteData =
-    session?.permissions?.includes('analytics:admin') ?? false;
-  const [section = 'audience', setSection] = usePersistedHashSection(
-    'intlayer:analytics:section',
-    canDeleteData ? ADMIN_ANALYTICS_SECTIONS : ANALYTICS_SECTIONS
+  const sections = getAnalyticsSections(session?.permissions);
+  const [sectionId = 'audience'] = useHashSection<AnalyticsSectionId>(
+    sections.map(({ id }) => id)
   );
-
-  const tabs: DashboardTab<AnalyticsSection>[] = [
-    { value: 'audience', label: audienceTab, icon: Users },
-    { value: 'signals', label: signalsTab, icon: Target },
-    { value: 'funnels', label: funnelsTab, icon: Filter },
-    ...(canDeleteData
-      ? [
-          {
-            value: 'danger-zone' as const,
-            label: settingsLabels.dangerZone,
-            icon: TriangleAlert,
-          },
-        ]
-      : []),
-  ];
+  const labelKey = sections.find(({ id }) => id === sectionId)?.labelKey;
 
   return (
     <DashboardContentLayout title={title}>
-      <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
-      <h2 className="sr-only">
-        {tabs.find(({ value }) => value === section)?.label}
-      </h2>
+      {labelKey && <h2 className="sr-only">{sectionLabels[labelKey]}</h2>}
       <div
         className={cn(
           INSIGHTS_PAGE_CLASS_NAME,
           'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
         )}
       >
-        {section === 'audience' && <DashboardAudience />}
-        {section === 'signals' && <TrackedGoals />}
-        {section === 'funnels' && <Funnels />}
-        {section === 'danger-zone' && <AnalyticsDangerZone />}
+        {sectionId === 'audience' && <DashboardAudience />}
+        {sectionId === 'signals' && <TrackedGoals />}
+        {sectionId === 'funnels' && <Funnels />}
+        {sectionId === 'danger-zone' && <AnalyticsDangerZone />}
       </div>
     </DashboardContentLayout>
   );
