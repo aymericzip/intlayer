@@ -247,7 +247,16 @@ export const loadAnalyticsTools: LoadAnalyticsTools = (
         ),
         range: describe(
           z.optional(
-            z.enum(['24h', '7d', '30d', '90d', '6mo', '1y', '3y'] as const)
+            z.enum([
+              '24h',
+              '7d',
+              '30d',
+              '90d',
+              '6mo',
+              '1y',
+              '3y',
+              'all',
+            ] as const)
           ),
           'Window (default 30d).'
         ),

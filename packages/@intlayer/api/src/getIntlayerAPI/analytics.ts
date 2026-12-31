@@ -131,7 +131,7 @@ export const getAnalyticsAPI = (
    * Audience report: distinct visitors (today / 7d / window), page views, the
    * evolution series, and locale + country breakdowns.
    * @param range - Rolling window, either a named range (`1h`, `24h`, `7d`,
-   *   `30d`, `90d`, `6mo`, `1y`, `3y`) or a number of days (default 30).
+   *   `30d`, `90d`, `6mo`, `1y`, `3y`, `all`) or a number of days (default 30).
    * @param visitors - Visitors to keep, everyone but the team by default.
    * @returns The audience statistics.
    */

@@ -11,6 +11,7 @@ const RANGE_COVERAGE_DAYS: Record<AudienceRange, number> = {
   '6mo': 182,
   '1y': 365,
   '3y': 1095,
+  all: Number.POSITIVE_INFINITY,
 };
 
 /** Ranges up to this coverage are always offered, whatever the history. */
@@ -40,7 +41,7 @@ export const getCollectedDayCount = (dataSince: string, now: Date): number => {
 /**
  * Keeps the ranges worth offering: a long range is dropped when the shorter
  * range before it already covers every collected day (one month of data
- * hides `90d`, `6mo`, `1y` and `3y`).
+ * hides `90d`, `6mo`, `1y` and `3y`). `all` is always offered.
  *
  * @param ranges - Candidate ranges, shortest first.
  * @param dataSince - First day with data, `null`/`undefined` when unknown.
@@ -55,7 +56,10 @@ export const getAvailableAudienceRanges = <TRange extends AudienceRange>(
     : 0;
 
   return ranges.filter((range, index) => {
-    if (RANGE_COVERAGE_DAYS[range] <= ALWAYS_AVAILABLE_COVERAGE_DAYS) {
+    if (
+      range === 'all' ||
+      RANGE_COVERAGE_DAYS[range] <= ALWAYS_AVAILABLE_COVERAGE_DAYS
+    ) {
       return true;
     }
 

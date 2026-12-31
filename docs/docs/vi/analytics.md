@@ -617,7 +617,7 @@ Lượt truy cập này không được tính vào thống kê. Trang phải cô
 
 Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics** trong [Intlayer Studio](https://studio.intlayer.org/analytics) (hiển thị ở thanh bên sau khi dự án được chọn) sẽ hiển thị:
 
-- **Người dùng đang hoạt động**: khách truy cập duy nhất trong khoảng đã chọn, từ chế độ xem trực tiếp và một giờ qua đến 3 năm. Khoảng dài hơn 30 ngày xuất hiện khi đã đủ lịch sử.
+- **Người dùng đang hoạt động**: khách truy cập duy nhất trong khoảng đã chọn, từ chế độ xem trực tiếp và một giờ qua đến 3 năm, hoặc toàn bộ thời gian. Khoảng dài hơn 30 ngày xuất hiện khi đã đủ lịch sử.
 - **Người dùng hôm nay** và **người dùng trong 7 ngày qua**.
 - **Lượt xem trang (Page views)** trong khoảng thời gian đã chọn.
 - Một **biểu đồ diễn biến (evolution graph)** của số khách truy cập duy nhất hàng ngày.

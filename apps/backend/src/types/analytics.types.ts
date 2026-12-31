@@ -211,7 +211,8 @@ export type AnalyticsPageTransitionSchema = RenameId<AnalyticsPageTransition>;
 
 /**
  * Selectable windows for the audience report. `live` is the realtime view:
- * sessions active in the last 30 minutes, bucketed per minute.
+ * sessions active in the last 30 minutes, bucketed per minute. `all`
+ * starts at the first day with data.
  */
 export type AudienceRange =
   | 'live'
@@ -222,7 +223,8 @@ export type AudienceRange =
   | '90d'
   | '6mo'
   | '1y'
-  | '3y';
+  | '3y'
+  | 'all';
 
 /**
  * Bucket size of the evolution series. Derived from the requested range so a

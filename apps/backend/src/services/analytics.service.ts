@@ -977,11 +977,14 @@ export const buildBreakdownRows = (
     )
     .slice(0, MAX_BREAKDOWN_ROWS);
 
-/** Window size and series bucketing for every selectable audience range. */
-const RANGE_DEFINITIONS: Record<
-  AudienceRange,
-  { hours: number; granularity: AudienceGranularity }
-> = {
+/** Size of a report window, and of the points of its series. */
+type RangeDefinition = { hours: number; granularity: AudienceGranularity };
+
+/** Ranges of a fixed size: `all` depends on the first day with data. */
+type FixedAudienceRange = Exclude<AudienceRange, 'all'>;
+
+/** Window size and series bucketing for every fixed audience range. */
+const RANGE_DEFINITIONS: Record<FixedAudienceRange, RangeDefinition> = {
   live: { hours: LIVE_WINDOW_MINUTES / 60, granularity: 'minute' },
   '1h': { hours: 1, granularity: 'minute' },
   '24h': { hours: 24, granularity: 'hour' },
@@ -998,7 +1001,38 @@ export const DEFAULT_AUDIENCE_RANGE: AudienceRange = '30d';
 
 /** Narrows an untrusted string to a supported audience range. */
 export const isAudienceRange = (value: string): value is AudienceRange =>
-  Object.hasOwn(RANGE_DEFINITIONS, value);
+  value === 'all' || Object.hasOwn(RANGE_DEFINITIONS, value);
+
+/** Shortest `all` window, so that a new project still has a readable chart. */
+const MIN_ALL_TIME_DAYS = 7;
+
+/**
+ * Window of the `all` range: every day since the first one with data, today
+ * included, with the same bucket size as the fixed range of that length.
+ *
+ * @param dataSince - First day with data (`YYYY-MM-DD`), `null` without any.
+ * @param now - Report time (epoch ms).
+ */
+export const getAllTimeDefinition = (
+  dataSince: string | null,
+  now: number = Date.now()
+): RangeDefinition => {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const collectedDays = dataSince
+    ? Math.floor((now - Date.parse(`${dataSince}T00:00:00Z`)) / dayMs) + 1
+    : 0;
+  const days = Math.max(MIN_ALL_TIME_DAYS, collectedDays);
+  const hours = days * 24;
+
+  if (hours <= RANGE_DEFINITIONS['90d'].hours) {
+    return { hours, granularity: 'day' };
+  }
+
+  return {
+    hours,
+    granularity: hours <= RANGE_DEFINITIONS['1y'].hours ? 'week' : 'month',
+  };
+};
 
 /**
  * Maps a legacy `?days=` window onto the closest supported range, so clients
@@ -1008,7 +1042,14 @@ export const isAudienceRange = (value: string): value is AudienceRange =>
  * @returns The narrowest range that covers at least `days`.
  */
 export const audienceRangeFromDays = (days: number): AudienceRange => {
-  const dayRanges: AudienceRange[] = ['7d', '30d', '90d', '6mo', '1y', '3y'];
+  const dayRanges: FixedAudienceRange[] = [
+    '7d',
+    '30d',
+    '90d',
+    '6mo',
+    '1y',
+    '3y',
+  ];
   const requestedHours = Math.max(1, days) * 24;
 
   return (
@@ -1897,7 +1938,11 @@ export const getPageFlow = async (
   visitors?: VisitorFilter
 ): Promise<PageFlow> => {
   const scope: AnalyticsScope = { projectId, ...getVisitorCondition(visitors) };
-  const dayCount = Math.ceil(RANGE_DEFINITIONS[range].hours / 24);
+  const { hours } =
+    range === 'all'
+      ? getAllTimeDefinition(await getFirstDataDay(projectId))
+      : RANGE_DEFINITIONS[range];
+  const dayCount = Math.ceil(hours / 24);
   const startDay = dayOffset(Math.max(0, dayCount - 1));
 
   // The counters of the navigations have no language
@@ -2045,21 +2090,23 @@ export const getAudience = async (
   range: AudienceRange = DEFAULT_AUDIENCE_RANGE,
   visitors?: VisitorFilter
 ): Promise<AudienceStats> => {
-  const { hours, granularity } = RANGE_DEFINITIONS[range];
+  const dataSince = await getFirstDataDay(projectId);
+  const { hours, granularity } =
+    range === 'all'
+      ? getAllTimeDefinition(dataSince)
+      : RANGE_DEFINITIONS[range];
   const scope: AnalyticsScope = { projectId, ...getVisitorCondition(visitors) };
   const isSubDay = granularity === 'minute' || granularity === 'hour';
 
-  const [usersToday, usersLast7Days, dataSince, windowStats] =
-    await Promise.all([
-      AnalyticsVisitorModel.countDocuments({ ...scope, day: dayOffset(0) }),
-      countDistinctVisitors(scope, dayOffset(6)),
-      getFirstDataDay(projectId),
-      range === 'live'
-        ? getLiveAudience(scope)
-        : isSubDay
-          ? getSubDayAudience(scope, range, granularity, hours)
-          : getDailyAudience(scope, range, granularity, hours),
-    ]);
+  const [usersToday, usersLast7Days, windowStats] = await Promise.all([
+    AnalyticsVisitorModel.countDocuments({ ...scope, day: dayOffset(0) }),
+    countDistinctVisitors(scope, dayOffset(6)),
+    range === 'live'
+      ? getLiveAudience(scope)
+      : isSubDay
+        ? getSubDayAudience(scope, range, granularity, hours)
+        : getDailyAudience(scope, range, granularity, hours),
+  ]);
 
   return { usersToday, usersLast7Days, dataSince, ...windowStats };
 };

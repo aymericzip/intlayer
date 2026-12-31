@@ -617,7 +617,7 @@ Der Besuch wird nicht in Ihren Statistiken gezählt. Die Website muss öffentlic
 
 Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [Intlayer Studio](https://studio.intlayer.org/analytics) (sichtbar in der Seitenleiste, sobald ein Projekt ausgewählt ist) Folgendes an:
 
-- **Aktive Nutzer**: eindeutige Besucher im ausgewählten Zeitfenster, von einer Live-Ansicht und der letzten Stunde bis zu 3 Jahren. Zeitfenster über 30 Tage erscheinen, sobald genug Verlauf vorliegt.
+- **Aktive Nutzer**: eindeutige Besucher im ausgewählten Zeitfenster, von einer Live-Ansicht und der letzten Stunde bis zu 3 Jahren, oder der gesamte Zeitraum. Zeitfenster über 30 Tage erscheinen, sobald genug Verlauf vorliegt.
 - **Nutzer heute** und **Nutzer in den letzten 7 Tagen**.
 - **Seitenaufrufe** über das ausgewählte Zeitfenster.
 - Ein **Verlaufsdiagramm** der täglichen eindeutigen Besucher.

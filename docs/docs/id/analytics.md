@@ -617,7 +617,7 @@ Kunjungan ini tidak dihitung dalam statistik Anda. Situs harus publik: `localhos
 
 Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studio](https://studio.intlayer.org/analytics) (terlihat di sidebar setelah proyek dipilih) menampilkan:
 
-- **Pengguna aktif**: pengunjung unik pada rentang yang dipilih, dari tampilan live dan satu jam terakhir hingga 3 tahun. Rentang di atas 30 hari muncul setelah riwayatnya cukup.
+- **Pengguna aktif**: pengunjung unik pada rentang yang dipilih, dari tampilan live dan satu jam terakhir hingga 3 tahun, atau sepanjang waktu. Rentang di atas 30 hari muncul setelah riwayatnya cukup.
 - **Pengguna hari ini** dan **pengguna dalam 7 hari terakhir**.
 - **Page view** pada rentang yang dipilih.
 - **Grafik perkembangan** pengunjung unik harian.

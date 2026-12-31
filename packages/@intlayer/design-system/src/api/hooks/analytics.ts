@@ -20,7 +20,7 @@ import { type AppQueryOptions, useAppQuery } from './utils';
  * country breakdowns.
  *
  * @param range - Rolling window, either a named range (`live`, `1h`, `24h`,
- *   `7d`, `30d`, `90d`, `6mo`, `1y`, `3y`) or a number of days (default 30).
+ *   `7d`, `30d`, `90d`, `6mo`, `1y`, `3y`, `all`) or a number of days (default 30).
  * @param options - Extra react-query options.
  * @param visitors - Visitors to keep, everyone but the team by default.
  */

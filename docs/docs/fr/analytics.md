@@ -617,7 +617,7 @@ La visite n'est pas comptée dans vos statistiques. Le site doit être public : 
 
 Une fois que votre projet a collecté des événements, la page **Analytics** dans [Intlayer Studio](https://studio.intlayer.org/analytics) (visible dans la barre latérale une fois qu'un projet est sélectionné) affiche :
 
-- **Utilisateurs actifs** : visiteurs uniques sur la fenêtre sélectionnée, d'une vue live et la dernière heure jusqu'à 3 ans. Les fenêtres de plus de 30 jours apparaissent quand l'historique est suffisant.
+- **Utilisateurs actifs** : visiteurs uniques sur la fenêtre sélectionnée, d'une vue live et la dernière heure jusqu'à 3 ans, ou depuis le début. Les fenêtres de plus de 30 jours apparaissent quand l'historique est suffisant.
 - **Utilisateurs aujourd'hui** et **utilisateurs au cours des 7 derniers jours**.
 - **Pages vues** sur la fenêtre sélectionnée.
 - Un **graphique d'évolution** des visiteurs uniques quotidiens.

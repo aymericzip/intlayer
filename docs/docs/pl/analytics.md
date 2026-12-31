@@ -617,7 +617,7 @@ Ta wizyta nie jest liczona w statystykach. Strona musi być publiczna: `localhos
 
 Gdy projekt zbierze zdarzenia, strona **Analytics** w [Intlayer Studio](https://studio.intlayer.org/analytics) (widoczna w panelu bocznym po wybraniu projektu) pokazuje:
 
-- **Aktywni użytkownicy**: unikalni odwiedzający w wybranym oknie, od widoku na żywo i ostatniej godziny do 3 lat. Okna dłuższe niż 30 dni pojawiają się, gdy historia jest wystarczająca.
+- **Aktywni użytkownicy**: unikalni odwiedzający w wybranym oknie, od widoku na żywo i ostatniej godziny do 3 lat, albo cały okres. Okna dłuższe niż 30 dni pojawiają się, gdy historia jest wystarczająca.
 - **Użytkownicy dzisiaj** i **użytkownicy z ostatnich 7 dni**.
 - **Odsłony** w wybranym oknie.
 - **Wykres zmian** dziennej liczby unikalnych odwiedzających.

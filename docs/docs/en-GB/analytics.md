@@ -617,7 +617,7 @@ The visit is not counted in your statistics. The site must be public: `localhost
 
 Once your project has collected events, the **Analytics** page in [Intlayer Studio](https://studio.intlayer.org/analytics) (visible in the sidebar once a project is selected) shows:
 
-- **Active users**: distinct visitors over the selected window, from a live view and the last hour up to 3 years. Ranges longer than 30 days appear once there is enough history.
+- **Active users**: distinct visitors over the selected window, from a live view and the last hour up to 3 years, or all time. Ranges longer than 30 days appear once there is enough history.
 - **Users today** and **users over the last 7 days**.
 - **Page views** over the selected window.
 - An **evolution graph** of daily distinct visitors.

@@ -617,7 +617,7 @@ La visita no se cuenta en tus estadísticas. El sitio debe ser público: `localh
 
 Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en [Intlayer Studio](https://studio.intlayer.org/analytics) (visible en la barra lateral una vez que se selecciona un proyecto) muestra:
 
-- **Usuarios activos**: visitantes únicos en el período seleccionado, desde una vista en vivo y la última hora hasta 3 años. Los períodos de más de 30 días aparecen cuando hay suficiente historial.
+- **Usuarios activos**: visitantes únicos en el período seleccionado, desde una vista en vivo y la última hora hasta 3 años, o todo el período. Los períodos de más de 30 días aparecen cuando hay suficiente historial.
 - **Usuarios hoy** y **usuarios en los últimos 7 días**.
 - **Vistas de página** durante el período seleccionado.
 - Un **gráfico de evolución** de visitantes únicos diarios.

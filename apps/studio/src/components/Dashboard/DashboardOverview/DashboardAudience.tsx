@@ -112,10 +112,11 @@ const RANGE_OPTIONS = [
   '6mo',
   '1y',
   '3y',
+  'all',
 ] as const satisfies readonly AudienceRange[];
 
 /** Ranges longer than the visits are kept. */
-const LONG_RANGES: AudienceRange[] = ['6mo', '1y', '3y'];
+const LONG_RANGES: AudienceRange[] = ['6mo', '1y', '3y', 'all'];
 
 /** How often the `live` view polls for fresh activity. */
 const LIVE_REFRESH_INTERVAL_MS = 15_000;
@@ -682,6 +683,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
     '6mo': content.rangeLast6Months.value,
     '1y': content.rangeLast1Year.value,
     '3y': content.rangeLast3Years.value,
+    all: content.rangeAllTime.value,
   };
 
   const rangeChoices: SwitchSelectorChoices<AudienceRange> =

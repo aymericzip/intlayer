@@ -30,6 +30,7 @@ import {
   collectLiveActivity,
   collectPageTransitions,
   DEFAULT_AUDIENCE_RANGE,
+  getAllTimeDefinition,
   getPageMetadata,
   isAudienceRange,
   LIVE_WINDOW_MINUTES,
@@ -59,6 +60,7 @@ describe('isAudienceRange', () => {
       '6mo',
       '1y',
       '3y',
+      'all',
     ]) {
       expect(isAudienceRange(range)).toBe(true);
     }
@@ -95,6 +97,35 @@ describe('audienceRangeFromDays', () => {
 
   it('agrees with the default range for the historical default window', () => {
     expect(audienceRangeFromDays(30)).toBe(DEFAULT_AUDIENCE_RANGE);
+  });
+});
+
+describe('getAllTimeDefinition', () => {
+  const now = Date.parse('2026-12-31T15:00:00Z');
+
+  it('covers every day since the first one with data, today included', () => {
+    expect(getAllTimeDefinition('2026-12-02', now)).toEqual({
+      hours: 30 * 24,
+      granularity: 'day',
+    });
+  });
+
+  it('widens the points as the history grows', () => {
+    expect(getAllTimeDefinition('2026-10-03', now).granularity).toBe('day');
+    expect(getAllTimeDefinition('2026-10-02', now).granularity).toBe('week');
+    expect(getAllTimeDefinition('2026-01-01', now).granularity).toBe('week');
+    expect(getAllTimeDefinition('2025-12-31', now).granularity).toBe('month');
+  });
+
+  it('is not capped to the longest fixed range', () => {
+    expect(getAllTimeDefinition('2022-12-31', now).hours).toBe(1462 * 24);
+  });
+
+  it('keeps a readable window with little or no data', () => {
+    const shortest = { hours: 7 * 24, granularity: 'day' as const };
+
+    expect(getAllTimeDefinition(null, now)).toEqual(shortest);
+    expect(getAllTimeDefinition('2026-12-31', now)).toEqual(shortest);
   });
 });
 

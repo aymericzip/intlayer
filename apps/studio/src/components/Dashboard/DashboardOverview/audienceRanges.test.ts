@@ -14,6 +14,7 @@ const ALL_RANGES = [
   '6mo',
   '1y',
   '3y',
+  'all',
 ] as const;
 
 const NOW = new Date('2026-11-09T15:00:00Z');
@@ -37,6 +38,7 @@ describe('getAvailableAudienceRanges', () => {
       '24h',
       '7d',
       '30d',
+      'all',
     ]);
   });
 
@@ -48,6 +50,7 @@ describe('getAvailableAudienceRanges', () => {
       '7d',
       '30d',
       '90d',
+      'all',
     ]);
     expect(getAvailableAudienceRanges(ALL_RANGES, '2025-06-01', NOW)).toEqual([
       ...ALL_RANGES,
@@ -61,6 +64,7 @@ describe('getAvailableAudienceRanges', () => {
       '24h',
       '7d',
       '30d',
+      'all',
     ]);
   });
 });

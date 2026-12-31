@@ -617,7 +617,7 @@ Bu ziyaret istatistiklerinize sayılmaz. Site herkese açık olmalıdır: `local
 
 Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer.org/analytics) içindeki **Analytics** sayfası (bir proje seçildikten sonra kenar çubuğunda (sidebar) görünür) şunları gösterir:
 
-- **Aktif kullanıcılar**: seçilen penceredeki benzersiz ziyaretçiler; canlı görünüm ve son bir saatten 3 yıla kadar. 30 günden uzun pencereler yeterli geçmiş oluştuğunda görünür.
+- **Aktif kullanıcılar**: seçilen penceredeki benzersiz ziyaretçiler; canlı görünüm ve son bir saatten 3 yıla kadar veya tüm zamanlar. 30 günden uzun pencereler yeterli geçmiş oluştuğunda görünür.
 - **Bugünkü kullanıcılar** ve **son 7 gündeki kullanıcılar**.
 - Seçili pencere boyunca **Sayfa görüntülemeleri (Page views)**.
 - Günlük tekil ziyaretçilerin bir **gelişim grafiği (evolution graph)**.

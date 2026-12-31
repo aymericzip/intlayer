@@ -65,7 +65,7 @@ export const incomingAnalyticsEventSchema = z.looseObject({
 
 /**
  * Time windows of the audience report. `live` covers the sessions active in the
- * last 30 minutes, bucketed per minute.
+ * last 30 minutes, bucketed per minute. `all` starts at the first day with data.
  */
 export const audienceRangeSchema = z.enum([
   'live',
@@ -77,6 +77,7 @@ export const audienceRangeSchema = z.enum([
   '6mo',
   '1y',
   '3y',
+  'all',
 ]);
 
 export const audienceGranularitySchema = z.enum([
