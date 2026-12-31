@@ -26,6 +26,7 @@ import {
   INSIGHTS_COLUMN_CLASS_NAME,
   INSIGHTS_COLUMNS_CLASS_NAME,
   INSIGHTS_PAGE_CLASS_NAME,
+  INSIGHTS_SECTION_CLASS_NAME,
   InsightsSection,
   Stat,
   StatStrip,
@@ -109,7 +110,8 @@ const ConfigRow: FC<ConfigRowProps> = ({
 /**
  * Project overview / insights dashboard. Centralizes the localization health of
  * the selected project: locale and key counts, per-locale completion, missing
- * translations, recent activity and team/configuration status.
+ * translations, recent activity and team/configuration status. A section without
+ * data is left out: a project without dictionaries only shows its configuration.
  */
 export const DashboardOverview: FC = () => {
   const content = useIntlayer('dashboard-overview');
@@ -138,94 +140,100 @@ export const DashboardOverview: FC = () => {
     return <DashboardOverviewSkeleton />;
   }
 
+  const hasDictionaries = insights.dictionaryCount > 0;
+  const hasTranslations = insights.keyCount > 0;
   const hasMissing = insights.missingTranslationCount > 0;
 
   return (
     <div className={cn(INSIGHTS_PAGE_CLASS_NAME, 'px-4 py-8 sm:px-10')}>
       {/* Headline metrics, completion leads */}
-      <StatStrip>
-        <Stat
-          label={content.statCompletion}
-          value={
-            <AnimatedNumber
-              value={insights.overallCompletionRate}
-              format={PERCENT_FORMAT}
-            />
-          }
-          hint={
-            <>
-              {formatNumber(insights.translatedUnitCount)} /{' '}
-              {formatNumber(insights.translationUnitCount)}{' '}
-              {content.translatedSuffix}
-            </>
-          }
-        />
-        <Stat
-          label={content.statLocales}
-          value={<AnimatedNumber value={insights.localeCount} />}
-          hint={
-            insights.defaultLocale
-              ? getLocaleName(insights.defaultLocale, locale)
-              : undefined
-          }
-        />
-        <Stat
-          label={content.statDictionaries}
-          value={<AnimatedNumber value={insights.dictionaryCount} />}
-        />
-        <Stat
-          label={content.statKeys}
-          value={<AnimatedNumber value={insights.keyCount} />}
-        />
-      </StatStrip>
+      {hasDictionaries && (
+        <StatStrip>
+          <Stat
+            label={content.statCompletion}
+            value={
+              <AnimatedNumber
+                value={insights.overallCompletionRate}
+                format={PERCENT_FORMAT}
+              />
+            }
+            hint={
+              <>
+                {formatNumber(insights.translatedUnitCount)} /{' '}
+                {formatNumber(insights.translationUnitCount)}{' '}
+                {content.translatedSuffix}
+              </>
+            }
+          />
+          <Stat
+            label={content.statLocales}
+            value={<AnimatedNumber value={insights.localeCount} />}
+            hint={
+              insights.defaultLocale
+                ? getLocaleName(insights.defaultLocale, locale)
+                : undefined
+            }
+          />
+          <Stat
+            label={content.statDictionaries}
+            value={<AnimatedNumber value={insights.dictionaryCount} />}
+          />
+          <Stat
+            label={content.statKeys}
+            value={<AnimatedNumber value={insights.keyCount} />}
+          />
+        </StatStrip>
+      )}
 
       {/* Completion by locale: the main chart, carrying translation health */}
-      <InsightsSection
-        title={content.completionByLocale}
-        description={
-          <span className="flex flex-wrap gap-x-6 gap-y-1">
-            <span>
-              {content.missingTranslations}{' '}
-              <span
-                className={cn(
-                  'font-medium tabular-nums',
-                  hasMissing ? 'text-warning' : 'text-text'
-                )}
+      {hasTranslations && (
+        <InsightsSection
+          title={content.completionByLocale}
+          description={
+            <span className="flex flex-wrap gap-x-6 gap-y-1">
+              <span>
+                {content.missingTranslations}{' '}
+                <span
+                  className={cn(
+                    'font-medium tabular-nums',
+                    hasMissing ? 'text-warning' : 'text-text'
+                  )}
+                >
+                  {formatNumber(insights.missingTranslationCount)}
+                </span>
+              </span>
+              <span>
+                {content.dictionariesWithMissing}{' '}
+                <span className="font-medium text-text tabular-nums">
+                  {formatNumber(insights.dictionariesWithMissingTranslations)}
+                </span>
+              </span>
+              <span>
+                {content.fullyTranslatedLocales}{' '}
+                <span className="font-medium text-text tabular-nums">
+                  {formatNumber(insights.fullyTranslatedLocaleCount)} /{' '}
+                  {formatNumber(insights.localeCount)}
+                </span>
+              </span>
+            </span>
+          }
+          actions={
+            hasMissing && (
+              <Link
+                to={App_Dashboard_Translate_Path}
+                variant="button"
+                color="text"
+                label={content.fillMissingAction.value}
               >
-                {formatNumber(insights.missingTranslationCount)}
-              </span>
-            </span>
-            <span>
-              {content.dictionariesWithMissing}{' '}
-              <span className="font-medium text-text tabular-nums">
-                {formatNumber(insights.dictionariesWithMissingTranslations)}
-              </span>
-            </span>
-            <span>
-              {content.fullyTranslatedLocales}{' '}
-              <span className="font-medium text-text tabular-nums">
-                {formatNumber(insights.fullyTranslatedLocaleCount)} /{' '}
-                {formatNumber(insights.localeCount)}
-              </span>
-            </span>
-          </span>
-        }
-        actions={
-          hasMissing && (
-            <Link
-              to={App_Dashboard_Translate_Path}
-              variant="button"
-              color="text"
-              label={content.fillMissingAction.value}
-            >
-              <WandSparkles className="size-4 shrink-0" aria-hidden />
-              {content.fillMissingAction}
-            </Link>
-          )
-        }
-      >
-        <LocaleCompletionList localeInsights={insights.localeInsights} />
-      </InsightsSection>
+                <WandSparkles className="size-4 shrink-0" aria-hidden />
+                {content.fillMissingAction}
+              </Link>
+            )
+          }
+        >
+          <LocaleCompletionList localeInsights={insights.localeInsights} />
+        </InsightsSection>
+      )}
 
       {/* AI usage, only when there is something to show */}
       {hasAIUsage && aiStats && (
@@ -289,25 +297,29 @@ export const DashboardOverview: FC = () => {
       )}
 
       {/* Recent activity + team & config */}
-      <div className={INSIGHTS_COLUMNS_CLASS_NAME}>
-        <InsightsSection
-          title={content.recentActivity}
-          actions={
-            <Link
-              to={App_Dashboard_Dictionaries_Path}
-              variant="invisible-link"
-              color="text"
-              label={content.viewDictionariesAction.value}
-              className="text-sm text-neutral transition-colors hover:text-text"
-            >
-              {content.viewDictionariesAction}
-            </Link>
-          }
-          className={INSIGHTS_COLUMN_CLASS_NAME}
-        >
-          {insights.recentlyUpdated.length === 0 ? (
-            <EmptyState size="sm" glyph="clock" title={content.noActivity} />
-          ) : (
+      <div
+        className={
+          hasDictionaries
+            ? INSIGHTS_COLUMNS_CLASS_NAME
+            : INSIGHTS_SECTION_CLASS_NAME
+        }
+      >
+        {hasDictionaries && (
+          <InsightsSection
+            title={content.recentActivity}
+            actions={
+              <Link
+                to={App_Dashboard_Dictionaries_Path}
+                variant="invisible-link"
+                color="text"
+                label={content.viewDictionariesAction.value}
+                className="text-sm text-neutral transition-colors hover:text-text"
+              >
+                {content.viewDictionariesAction}
+              </Link>
+            }
+            className={INSIGHTS_COLUMN_CLASS_NAME}
+          >
             <ul className="flex flex-col">
               {insights.recentlyUpdated.map((item) => (
                 <li
@@ -328,12 +340,12 @@ export const DashboardOverview: FC = () => {
                 </li>
               ))}
             </ul>
-          )}
-        </InsightsSection>
+          </InsightsSection>
+        )}
 
         <InsightsSection
           title={content.teamAndConfig}
-          className={INSIGHTS_COLUMN_CLASS_NAME}
+          className={hasDictionaries ? INSIGHTS_COLUMN_CLASS_NAME : undefined}
         >
           <ul className="flex flex-col">
             <ConfigRow
