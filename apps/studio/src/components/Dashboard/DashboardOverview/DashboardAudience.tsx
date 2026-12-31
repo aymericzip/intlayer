@@ -463,7 +463,8 @@ const EvolutionChart: FC<EvolutionChartProps> = ({
           </div>
         )}
       </div>
-      <div className="flex items-center justify-between text-xs text-neutral">
+      {/* The chart runs left to right in every language, so its dates too */}
+      <div className="flex items-center justify-between text-xs text-neutral rtl:flex-row-reverse">
         <span>{formatBucket(firstBucket, granularity, locale)}</span>
         <span>{formatBucket(lastBucket, granularity, locale)}</span>
       </div>
@@ -501,6 +502,7 @@ const CursorMarker: FC<CursorMarkerProps> = ({ xRatio, yRatio, label }) => {
         style={{ left: `${xRatio * 100}%`, top: `${yRatio * 100}%` }}
       />
       <span
+        dir="auto"
         className="absolute rounded-md bg-text px-2 py-1 text-xs font-medium whitespace-nowrap text-text-opposite shadow-sm"
         style={{
           left: `${xRatio * 100}%`,

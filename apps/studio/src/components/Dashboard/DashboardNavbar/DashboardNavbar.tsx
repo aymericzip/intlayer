@@ -220,7 +220,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
             {project && (
               <>
                 {organization && (
-                  <ChevronRight className="size-3.5 shrink-0 text-neutral/60" />
+                  <ChevronRight className="size-3.5 shrink-0 rtl-mirror-icons text-neutral/60" />
                 )}
                 <ProjectDropdown />
                 {hasSeveralEnvironments && (

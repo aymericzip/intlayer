@@ -142,7 +142,7 @@ export const dictionaryFormContent = {
     qualifierTypeSelect: {
       description: t({
         en: 'Define whether this dictionary is a plain dictionary, a collection item, a named variant, or a meta record.',
-        ar: 'يحدد ما إذا كان هذا القاموس قاموسًا عاديًا أو عنصر مجموعة أو نوعًا مسمى أو سجل بيانات وصفية.',
+        ar: 'يحدد ما إذا كان هذا القاموس قاموسًا عاديًا أو عنصر مجموعة أو متغيرًا مسمى أو سجل بيانات وصفية.',
         de: 'Legt fest, ob dieses Wörterbuch ein normales Wörterbuch, ein Sammlungselement, eine benannte Variante oder ein Meta-Datensatz ist.',
         'en-GB':
           'Define whether this dictionary is a plain dictionary, a collection item, a named variant, or a meta record.',
@@ -249,7 +249,7 @@ export const dictionaryFormContent = {
       }),
       variant: t({
         en: 'Variant',
-        ar: 'نوع',
+        ar: 'متغير',
         de: 'Variante',
         'en-GB': 'Variant',
         es: 'Variante',
@@ -296,7 +296,7 @@ export const dictionaryFormContent = {
       }),
       label: t({
         en: 'Variant name',
-        ar: 'اسم النوع',
+        ar: 'اسم المتغير',
         de: 'Variantenname',
         'en-GB': 'Variant name',
         es: 'Nombre de variante',

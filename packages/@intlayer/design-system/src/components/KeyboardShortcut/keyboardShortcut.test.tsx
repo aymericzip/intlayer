@@ -15,6 +15,16 @@ describe('KeyboardShortcut', () => {
     expect(kbdElement).not.toBeNull();
   });
 
+  test('keeps the order of the keys in right-to-left text', () => {
+    const { container } = render(
+      <div dir="rtl">
+        <KeyboardShortcut shortcut="⌘ + F" />
+      </div>
+    );
+
+    expect(container.querySelector<HTMLElement>('kbd > span')?.dir).toBe('ltr');
+  });
+
   test('displays correct keys', () => {
     const { container } = render(<KeyboardShortcut shortcut="⌘ + F" />);
 

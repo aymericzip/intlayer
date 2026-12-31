@@ -40,9 +40,13 @@ export const StorageQuotaSection: FC = () => {
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
         <dt className="text-text/70">{storageGauge.databaseLabel}</dt>
-        <dd>{formatBytes(storage.usedBytes, locale)}</dd>
+        <dd>
+          <bdi dir="ltr">{formatBytes(storage.usedBytes, locale)}</bdi>
+        </dd>
         <dt className="text-text/70">{storageGauge.assetsLabel}</dt>
-        <dd>{formatBytes(storage.assetsBytes ?? 0, locale)}</dd>
+        <dd>
+          <bdi dir="ltr">{formatBytes(storage.assetsBytes ?? 0, locale)}</bdi>
+        </dd>
       </dl>
 
       <Button

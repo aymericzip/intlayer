@@ -221,14 +221,14 @@ const dashboardAudienceContent = {
       }),
       description: t({
         en: 'Install @intlayer/analytics in your application to start collecting visitors, page views and locales.',
-        ar: 'ثبّت @intlayer/analytics في تطبيقك لبدء جمع الزوار ومشاهدات الصفحات واللغات.',
+        ar: 'ثبّت \u2068@intlayer/analytics\u2069 في تطبيقك لبدء جمع الزوار ومشاهدات الصفحات واللغات.',
         de: 'Installieren Sie @intlayer/analytics in Ihrer Anwendung, um Besucher, Seitenaufrufe und Sprachen zu erfassen.',
         'en-GB':
           'Install @intlayer/analytics in your application to start collecting visitors, page views and locales.',
         es: 'Instale @intlayer/analytics en su aplicación para empezar a recopilar visitantes, páginas vistas e idiomas.',
         fr: 'Installez @intlayer/analytics dans votre application pour commencer à collecter les visiteurs, les pages vues et les langues.',
         'he-IL':
-          'התקינו את @intlayer/analytics באפליקציה שלכם כדי להתחיל לאסוף מבקרים, צפיות בדפים ושפות.',
+          'התקינו את \u2068@intlayer/analytics\u2069 באפליקציה שלכם כדי להתחיל לאסוף מבקרים, צפיות בדפים ושפות.',
         hi: 'विज़िटर, पेज व्यू और भाषाएँ एकत्र करना शुरू करने के लिए अपने एप्लिकेशन में @intlayer/analytics इंस्टॉल करें।',
         id: 'Instal @intlayer/analytics di aplikasi Anda untuk mulai mengumpulkan pengunjung, tampilan halaman, dan bahasa.',
         it: 'Installa @intlayer/analytics nella tua applicazione per iniziare a raccogliere visitatori, visualizzazioni di pagina e lingue.',
@@ -392,7 +392,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast24Hours: t({
       en: '24 hours',
-      ar: '٢٤ ساعة',
+      ar: '24 ساعة',
       de: '24 Stunden',
       'en-GB': '24 hours',
       es: '24 horas',
@@ -413,7 +413,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast30Days: t({
       en: '30 days',
-      ar: '٣٠ يومًا',
+      ar: '30 يومًا',
       de: '30 Tage',
       'en-GB': '30 days',
       es: '30 días',
@@ -434,7 +434,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast3Years: t({
       en: '3 years',
-      ar: '٣ سنوات',
+      ar: '3 سنوات',
       de: '3 Jahre',
       'en-GB': '3 years',
       es: '3 años',
@@ -455,7 +455,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast6Months: t({
       en: '6 months',
-      ar: '٦ أشهر',
+      ar: '6 أشهر',
       de: '6 Monate',
       'en-GB': '6 months',
       es: '6 meses',
@@ -476,7 +476,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast7Days: t({
       en: '7 days',
-      ar: '٧ أيام',
+      ar: '7 أيام',
       de: '7 Tage',
       'en-GB': '7 days',
       es: '7 días',
@@ -497,7 +497,7 @@ const dashboardAudienceContent = {
     }),
     rangeLast90Days: t({
       en: '90 days',
-      ar: '٩٠ يومًا',
+      ar: '90 يومًا',
       de: '90 Tage',
       'en-GB': '90 days',
       es: '90 días',
@@ -560,7 +560,7 @@ const dashboardAudienceContent = {
     }),
     statLast7Days: t({
       en: 'Last 7 days',
-      ar: 'آخر ٧ أيام',
+      ar: 'آخر 7 أيام',
       de: 'Letzte 7 Tage',
       'en-GB': 'Last 7 days',
       es: 'Últimos 7 días',

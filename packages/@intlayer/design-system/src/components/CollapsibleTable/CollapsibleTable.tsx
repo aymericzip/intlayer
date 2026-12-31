@@ -235,11 +235,13 @@ export const CollapsibleTable: FC<CollapsibleTableProps> = ({
         <div
           className={cn(
             'transition-transform duration-200',
-            isExpanded && 'rotate-90',
+            isExpanded && 'rotate-90 rtl:-rotate-90',
             disabled && 'opacity-50'
           )}
         >
-          {toggleIcon ?? <ChevronRight size={16} />}
+          {toggleIcon ?? (
+            <ChevronRight size={16} className="rtl-mirror-icons" />
+          )}
         </div>
       </button>
 

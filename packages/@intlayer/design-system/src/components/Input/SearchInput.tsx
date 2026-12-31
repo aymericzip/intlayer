@@ -44,7 +44,7 @@ export const SearchInput: FC<SearchInputProps> = ({
       {shortcutEnabled && (
         <kbd
           aria-hidden
-          className="pointer-events-none absolute inset-e-2 hidden items-center gap-0.5 rounded-md border px-1 font-sans text-xs text-neutral md:inline-flex"
+          className="pointer-events-none absolute inset-e-2 hidden items-center gap-0.5 rounded-md border px-1 font-sans text-xs text-neutral md:inline-flex rtl:flex-row-reverse"
           suppressHydrationWarning
         >
           <span>{isMac ? '⌘' : 'Ctrl'}</span>

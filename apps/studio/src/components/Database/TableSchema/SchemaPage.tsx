@@ -233,7 +233,9 @@ const SchemaVersions: FC<SchemaVersionsProps> = ({ definition, versions }) => {
               setFromVersion,
               versionsSection.from.value
             )}
-            <span>→</span>
+            <span aria-hidden className="rtl:-scale-x-100">
+              →
+            </span>
             {versionSelect(toVersion, setToVersion, versionsSection.to.value)}
           </div>
           {report && (

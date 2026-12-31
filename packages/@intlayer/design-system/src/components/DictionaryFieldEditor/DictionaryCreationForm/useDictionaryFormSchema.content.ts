@@ -71,7 +71,7 @@ export const dictionaryFormSchemaContent = {
 
     requiredErrorVariant: t({
       en: 'Please enter the name of the variant',
-      ar: 'الرجاء إدخال اسم النوع',
+      ar: 'الرجاء إدخال اسم المتغير',
       de: 'Bitte geben Sie den Namen der Variante ein',
       'en-GB': 'Please enter the name of the variant',
       es: 'Por favor, ingrese el nombre de la variante',

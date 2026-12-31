@@ -90,7 +90,7 @@ export const PageList: FC<PageListProps> = ({
                     <span
                       dir="ltr"
                       className={cn(
-                        'block w-full max-w-full truncate text-start font-mono text-xs font-normal transition-colors group-hover:text-text',
+                        'block w-full max-w-full truncate text-start font-mono text-xs font-normal transition-colors group-hover:text-text rtl:text-end',
                         isActive ? 'text-text' : 'text-neutral'
                       )}
                     >

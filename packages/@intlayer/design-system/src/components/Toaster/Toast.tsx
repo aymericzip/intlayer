@@ -171,7 +171,7 @@ export const ToastViewport: FC<ComponentProps<'ol'>> = ({
  * <Toast variant="error">Error message</Toast>
  */
 export const toastVariants = cva(
-  'group pointer-events-auto relative flex w-full cursor-grab touch-pan-y items-center justify-between space-x-2 overflow-hidden rounded-xl p-4 pe-6 shadow-[0_0_10px_-15px_rgba(0,0,0,0.3)] backdrop-blur transition-[transform,translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] [corner-shape:squircle] *:transition-opacity hover:scale-102 data-collapsed:*:opacity-0 data-hidden:pointer-events-none data-hidden:opacity-0 data-[state=closed]:translate-x-full data-[state=closed]:opacity-0 data-[swipe=cancel]:translate-x-0 data-[swipe=move]:translate-x-(--toast-swipe-move-x) data-[swipe=move]:cursor-grabbing data-[swipe=move]:transition-none data-[swipe=move]:select-none supports-[corner-shape:squircle]:rounded-3xl motion-reduce:transition-none starting:translate-y-[calc(var(--toast-direction,1)*-100%)] starting:opacity-0',
+  'group pointer-events-auto relative flex w-full cursor-grab touch-pan-y items-center justify-between space-x-2 overflow-hidden rounded-xl p-4 pe-6 shadow-[0_0_10px_-15px_rgba(0,0,0,0.3)] backdrop-blur transition-[transform,translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] [corner-shape:squircle] *:transition-opacity hover:scale-102 data-collapsed:*:opacity-0 data-hidden:pointer-events-none data-hidden:opacity-0 data-[state=closed]:translate-x-full data-[state=closed]:opacity-0 data-[swipe=cancel]:translate-x-0 data-[swipe=move]:translate-x-(--toast-swipe-move-x) data-[swipe=move]:cursor-grabbing data-[swipe=move]:transition-none data-[swipe=move]:select-none supports-[corner-shape:squircle]:rounded-3xl motion-reduce:transition-none rtl:data-[state=closed]:-translate-x-full starting:translate-y-[calc(var(--toast-direction,1)*-100%)] starting:opacity-0',
   {
     variants: {
       variant: {
@@ -343,8 +343,10 @@ export const Toast: FC<ToastRootProps> = ({
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
 
-    // Only a rightward swipe dismisses; leftward drags stay pinned.
-    gesture.deltaX = Math.max(0, deltaX);
+    // Only a swipe toward the inline end, the near screen edge, dismisses.
+    const isRightToLeft =
+      getComputedStyle(event.currentTarget).direction === 'rtl';
+    gesture.deltaX = isRightToLeft ? Math.min(0, deltaX) : Math.max(0, deltaX);
     setSwipe('move', '--toast-swipe-move-x', gesture.deltaX);
   };
 
@@ -355,7 +357,7 @@ export const Toast: FC<ToastRootProps> = ({
 
     hasSwipedRef.current = true;
 
-    if (gesture.deltaX >= provider.swipeThreshold) {
+    if (Math.abs(gesture.deltaX) >= provider.swipeThreshold) {
       // The closed state carries the toast off from where the swipe ended.
       setSwipe('end');
       close();

@@ -801,7 +801,7 @@ const dictionaryDetailsContent = {
       }),
       variant: t({
         en: 'Variant',
-        ar: 'نوع',
+        ar: 'متغير',
         de: 'Variante',
         'en-GB': 'Variant',
         es: 'Variante',
@@ -1098,7 +1098,7 @@ const dictionaryDetailsContent = {
       }),
       variants: t({
         en: 'Variants',
-        ar: 'الأنواع',
+        ar: 'المتغيرات',
         de: 'Varianten',
         'en-GB': 'Variants',
         es: 'Variantes',
@@ -1536,7 +1536,7 @@ const dictionaryDetailsContent = {
       }),
       variant: t({
         en: 'Variant',
-        ar: 'نوع',
+        ar: 'متغير',
         de: 'Variante',
         'en-GB': 'Variant',
         es: 'Variante',
@@ -1578,7 +1578,7 @@ const dictionaryDetailsContent = {
       }),
       variantValueLabel: t({
         en: 'Variant name',
-        ar: 'اسم النوع',
+        ar: 'اسم المتغير',
         de: 'Variantenname',
         'en-GB': 'Variant name',
         es: 'Nombre de variante',
@@ -1620,7 +1620,7 @@ const dictionaryDetailsContent = {
       }),
       variantFieldsLabel: t({
         en: 'Variant fields',
-        ar: 'حقول النوع',
+        ar: 'حقول المتغير',
         de: 'Variantenfelder',
         'en-GB': 'Variant fields',
         es: 'Campos de la variante',

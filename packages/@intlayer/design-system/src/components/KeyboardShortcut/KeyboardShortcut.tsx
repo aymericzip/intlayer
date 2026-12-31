@@ -309,24 +309,27 @@ export const KeyboardShortcut: FC<KeyboardShortcutProps> = ({
         className
       )}
     >
-      {keys.map((key, index) => {
-        const keyId = `${key}-${index}-${shortcut}`;
-        const displayKey = getDisplayKey(key);
-        return (
-          <span key={keyId} className="inline-flex items-center">
-            {index > 0 && <span className="text-neutral/50">+</span>}
-            <span
-              className={cn(
-                'min-w-4 px-0.5 text-center',
-                isKeyPressed(key) && 'scale-120 font-bold text-foreground'
-              )}
-              suppressHydrationWarning
-            >
-              {displayKey}
+      {/* Keys keep their order in right-to-left text */}
+      <span dir="ltr" className="inline-flex items-center gap-0.5">
+        {keys.map((key, index) => {
+          const keyId = `${key}-${index}-${shortcut}`;
+          const displayKey = getDisplayKey(key);
+          return (
+            <span key={keyId} className="inline-flex items-center">
+              {index > 0 && <span className="text-neutral/50">+</span>}
+              <span
+                className={cn(
+                  'min-w-4 px-0.5 text-center',
+                  isKeyPressed(key) && 'scale-120 font-bold text-foreground'
+                )}
+                suppressHydrationWarning
+              >
+                {displayKey}
+              </span>
             </span>
-          </span>
-        );
-      })}
+          );
+        })}
+      </span>
     </kbd>
   );
 };

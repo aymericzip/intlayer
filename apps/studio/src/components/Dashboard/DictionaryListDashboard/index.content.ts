@@ -884,7 +884,7 @@ const dictionaryFormContent = {
       }),
       variant: t({
         en: 'Variant',
-        ar: 'نوع',
+        ar: 'متغير',
         de: 'Variante',
         'en-GB': 'Variant',
         es: 'Variante',

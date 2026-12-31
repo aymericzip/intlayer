@@ -113,21 +113,30 @@ body {
 }
 
 /*
- * Mirrors directional icons (arrows, chevrons) in right-to-left text so
- * "next" / "go" affordances point toward the reading direction.
+ * Mirrors directional icons (arrows, chevrons, side panels, sign out) in
+ * right-to-left text so "next" / "go" affordances point toward the reading
+ * direction.
  * `:dir(rtl)` resolves on the icon itself, so left-to-right islands (code
  * blocks, IDE) keep their icons. Rotated icons are skipped: mirroring
- * before the rotation would flip a down-chevron up.
+ * before the rotation would flip a down-chevron up. Set it on a parent, or on
+ * the icon.
  */
 @utility rtl-mirror-icons {
-  &
-    :is(
-      svg.icon-arrow-right,
-      svg.icon-arrow-left,
-      svg.icon-chevron-right,
-      svg.icon-chevron-left,
-      svg.icon-circle-arrow-right
-    ):dir(rtl):not([class*='rotate-']) {
-    scale: -1 1;
+  &,
+  & * {
+    &:is(
+        svg.icon-arrow-right,
+        svg.icon-arrow-left,
+        svg.icon-chevron-right,
+        svg.icon-chevron-left,
+        svg.icon-circle-arrow-right,
+        svg.icon-corner-down-right,
+        svg.icon-log-in,
+        svg.icon-log-out,
+        svg.icon-panel-left-close,
+        svg.icon-panel-left-open
+      ):dir(rtl):not([class*='rotate-']) {
+      scale: -1 1;
+    }
   }
 }

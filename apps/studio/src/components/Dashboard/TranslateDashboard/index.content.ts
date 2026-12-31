@@ -332,7 +332,7 @@ const translateDashboardContent = {
 
     searchPlaceholder: t({
       en: 'Search for a dictionary',
-      ar: 'قاموس 검색',
+      ar: 'البحث عن قاموس',
       de: 'Wörterbuch suchen',
       'en-GB': 'Search for a dictionary',
       es: 'Buscar un diccionario',

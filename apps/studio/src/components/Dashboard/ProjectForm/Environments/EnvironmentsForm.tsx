@@ -453,7 +453,7 @@ export const EnvironmentsForm: FC = () => {
               </Select>
             </div>
 
-            <ArrowRight className="mt-5 size-4 shrink-0 text-text/60" />
+            <ArrowRight className="mt-5 size-4 shrink-0 rtl-mirror-icons text-text/60" />
 
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="text-xs font-medium text-neutral/70">

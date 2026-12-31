@@ -68,14 +68,14 @@ const emptyDictionariesContent = {
     }),
     description: t({
       en: 'Declare your content in `.content` files, set the access key of this project in intlayer.config.ts, then push your dictionaries:',
-      ar: 'عرّف المحتوى في ملفات `.content`، واضبط مفتاح الوصول لهذا المشروع في intlayer.config.ts، ثم ادفع القواميس:',
+      ar: 'عرّف المحتوى في ملفات \u2068`.content`\u2069، واضبط مفتاح الوصول لهذا المشروع في intlayer.config.ts، ثم ادفع القواميس:',
       de: 'Deklarieren Sie Ihre Inhalte in `.content`-Dateien, tragen Sie den Zugriffsschlüssel dieses Projekts in intlayer.config.ts ein und pushen Sie dann Ihre Wörterbücher:',
       'en-GB':
         'Declare your content in `.content` files, set the access key of this project in intlayer.config.ts, then push your dictionaries:',
       es: 'Declara tu contenido en archivos `.content`, configura la clave de acceso de este proyecto en intlayer.config.ts y luego haz push de tus diccionarios:',
       fr: 'Déclarez votre contenu dans des fichiers `.content`, renseignez la clé d’accès de ce projet dans intlayer.config.ts, puis poussez vos dictionnaires :',
       'he-IL':
-        'הגדירו את התוכן בקובצי `.content`, הגדירו את מפתח הגישה של הפרויקט ב-intlayer.config.ts, ואז דחפו את המילונים:',
+        'הגדירו את התוכן בקובצי \u2068`.content`\u2069, הגדירו את מפתח הגישה של הפרויקט ב-intlayer.config.ts, ואז דחפו את המילונים:',
       hi: 'अपनी सामग्री `.content` फ़ाइलों में घोषित करें, intlayer.config.ts में इस प्रोजेक्ट की एक्सेस कुंजी सेट करें, फिर अपने शब्दकोश पुश करें:',
       id: 'Deklarasikan konten Anda di file `.content`, atur kunci akses proyek ini di intlayer.config.ts, lalu push kamus Anda:',
       it: 'Dichiara i tuoi contenuti nei file `.content`, imposta la chiave di accesso di questo progetto in intlayer.config.ts, poi esegui il push dei dizionari:',

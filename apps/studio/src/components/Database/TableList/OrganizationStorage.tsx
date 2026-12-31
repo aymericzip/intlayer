@@ -59,7 +59,11 @@ export const OrganizationStorage: FC = () => {
                       <span dir="ltr">{formatFieldLabel(entry.table)}</span>
                     </Td>
                     <Td>{formatNumber(entry.recordCount)}</Td>
-                    <Td>{formatBytes(entry.storageBytes, locale)}</Td>
+                    <Td>
+                      <bdi dir="ltr">
+                        {formatBytes(entry.storageBytes, locale)}
+                      </bdi>
+                    </Td>
                   </Tr>
                 ))}
               </tbody>

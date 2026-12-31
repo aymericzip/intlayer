@@ -41,7 +41,7 @@ export const LongPressMessage: FC = () => {
       border
       borderColor="neutral"
       className={cn(
-        'ml-1 p-1 pr-2 text-sm text-text transition-opacity duration-100',
+        'ms-1 p-1 pe-2 text-sm text-text transition-opacity duration-100',
         hoveredContent?.dictionaryKey ? 'opacity-100' : 'opacity-0'
       )}
     >

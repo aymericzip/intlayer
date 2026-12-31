@@ -307,7 +307,10 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
               <span className="min-w-0 flex-1 truncate text-start">
                 {content.triggerText}
               </span>
-              <kbd className="rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs">
+              <kbd
+                dir="ltr"
+                className="rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs"
+              >
                 ⌘ K
               </kbd>
             </>
@@ -317,7 +320,10 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
             <span className="hidden min-w-0 flex-1 truncate text-start lg:inline">
               {content.triggerText}
             </span>
-            <kbd className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs lg:inline">
+            <kbd
+              dir="ltr"
+              className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs lg:inline"
+            >
               ⌘ K
             </kbd>
           </>

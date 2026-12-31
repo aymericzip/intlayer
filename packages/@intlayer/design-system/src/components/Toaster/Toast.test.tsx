@@ -53,6 +53,30 @@ describe('Toast', () => {
     await act(async () => {});
   });
 
+  test.each([
+    { direction: 'ltr', offset: 200, isDismissed: true },
+    { direction: 'ltr', offset: -200, isDismissed: false },
+    { direction: 'rtl', offset: -200, isDismissed: true },
+    { direction: 'rtl', offset: 200, isDismissed: false },
+  ])(
+    'swiped by $offset px in $direction: dismissed $isDismissed',
+    async ({ direction, offset, isDismissed }) => {
+      const onOpenChange = vi.fn();
+      const { container } = render(<Harness onOpenChange={onOpenChange} />);
+      const toast = container.querySelector('li') as HTMLLIElement;
+      toast.style.direction = direction;
+
+      const pointer = { pointerId: 1, button: 0, clientY: 0 };
+      fireEvent.pointerDown(toast, { ...pointer, clientX: 300 });
+      fireEvent.pointerMove(toast, { ...pointer, clientX: 300 + offset });
+      fireEvent.pointerUp(toast, { ...pointer, clientX: 300 + offset });
+
+      expect(onOpenChange.mock.calls).toEqual(isDismissed ? [[false]] : []);
+
+      await act(async () => {});
+    }
+  );
+
   test('pauses its timer while the viewport is hovered', async () => {
     const onOpenChange = vi.fn();
     const { container } = render(

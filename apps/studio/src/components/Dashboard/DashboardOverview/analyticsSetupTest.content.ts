@@ -138,14 +138,14 @@ const analyticsSetupTestContent = {
       }),
       notDetected: t({
         en: 'Your site sent no analytics event. Check that the version with @intlayer/analytics is deployed, and that it does not wait for cookie consent.',
-        ar: 'لم يرسل موقعك أي حدث تحليلي. تأكد من نشر الإصدار الذي يتضمن @intlayer/analytics ومن أنه لا ينتظر الموافقة على ملفات تعريف الارتباط.',
+        ar: 'لم يرسل موقعك أي حدث تحليلي. تأكد من نشر الإصدار الذي يتضمن \u2068@intlayer/analytics\u2069 ومن أنه لا ينتظر الموافقة على ملفات تعريف الارتباط.',
         de: 'Deine Website hat kein Analytics-Ereignis gesendet. Prüfe, ob die Version mit @intlayer/analytics bereitgestellt ist und nicht auf die Cookie-Einwilligung wartet.',
         'en-GB':
           'Your site sent no analytics event. Check that the version with @intlayer/analytics is deployed, and that it does not wait for cookie consent.',
         es: 'Tu sitio no envió ningún evento. Comprueba que la versión con @intlayer/analytics esté desplegada y que no espere el consentimiento de cookies.',
         fr: "Votre site n'a envoyé aucun événement. Vérifiez que la version avec @intlayer/analytics est déployée et qu'elle n'attend pas le consentement aux cookies.",
         'he-IL':
-          'האתר שלך לא שלח אף אירוע. ודאו שהגרסה עם @intlayer/analytics פרוסה ושהיא אינה ממתינה להסכמה לעוגיות.',
+          'האתר שלך לא שלח אף אירוע. ודאו שהגרסה עם \u2068@intlayer/analytics\u2069 פרוסה ושהיא אינה ממתינה להסכמה לעוגיות.',
         hi: 'आपकी साइट ने कोई इवेंट नहीं भेजा। जाँचें कि @intlayer/analytics वाला संस्करण डिप्लॉय है और वह कुकी सहमति की प्रतीक्षा नहीं करता।',
         id: 'Situs Anda tidak mengirim event apa pun. Pastikan versi dengan @intlayer/analytics sudah di-deploy dan tidak menunggu persetujuan cookie.',
         it: 'Il tuo sito non ha inviato alcun evento. Verifica che la versione con @intlayer/analytics sia distribuita e che non attenda il consenso ai cookie.',

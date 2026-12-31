@@ -52,7 +52,7 @@ const contentEditorContent = {
     variantSwitcher: {
       label: t({
         en: 'Variant',
-        ar: 'نوع',
+        ar: 'متغير',
         de: 'Variante',
         'en-GB': 'Variant',
         es: 'Variante',

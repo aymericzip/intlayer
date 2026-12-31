@@ -165,7 +165,8 @@ export const MergeDictionariesModal: FC<MergeDictionariesModalProps> = ({
                         <ArrowRight
                           className={cn(
                             'size-4 text-text/60 transition-transform',
-                            state.swapped && 'rotate-180'
+                            // A rotated icon is not mirrored: right-to-left needs no turn
+                            state.swapped && 'ltr:rotate-180'
                           )}
                         />
                       )}

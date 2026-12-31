@@ -162,7 +162,7 @@ const pageHelpContent = {
       }),
       variants: t({
         en: 'A variant is another version of the same content, for a season, an audience or an A/B test.',
-        ar: 'البديل نسخة أخرى من المحتوى نفسه، لموسم أو جمهور أو اختبار A/B.',
+        ar: 'المتغير نسخة أخرى من المحتوى نفسه، لموسم أو جمهور أو اختبار A/B.',
         de: 'Eine Variante ist eine andere Fassung desselben Inhalts, für eine Saison, eine Zielgruppe oder einen A/B-Test.',
         'en-GB':
           'A variant is another version of the same content, for a season, an audience or an A/B test.',
@@ -209,14 +209,14 @@ const pageHelpContent = {
       glossary: md(
         t({
           en: 'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
-          ar: 'المصطلحات التي يتبعها الذكاء الاصطناعي عندما يترجم Intlayer المحتوى. مع `@intlayer/ai` على جهازك، لا يتبع CLI سوى مصطلحات `intlayer.config.ts`.',
+          ar: 'المصطلحات التي يتبعها الذكاء الاصطناعي عندما يترجم Intlayer المحتوى. مع \u2068`@intlayer/ai`\u2069 على جهازك، لا يتبع CLI سوى مصطلحات `intlayer.config.ts`.',
           de: 'Begriffe, an die sich die KI hält, wenn Intlayer deine Inhalte übersetzt. Mit `@intlayer/ai` auf deinem Rechner beachtet die CLI nur die aus `intlayer.config.ts`.',
           'en-GB':
             'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
           es: 'Términos que sigue la IA cuando Intlayer traduce tu contenido. Con `@intlayer/ai` en tu ordenador, la CLI solo sigue los de `intlayer.config.ts`.',
           fr: 'Termes suivis par l’IA quand Intlayer traduit votre contenu. Avec `@intlayer/ai` sur votre ordinateur, la CLI ne suit que ceux d’`intlayer.config.ts`.',
           'he-IL':
-            'מונחים שה-AI פועל לפיהם כש-Intlayer מתרגם את התוכן. עם `@intlayer/ai` במחשב שלכם, ה-CLI פועל רק לפי המונחים של `intlayer.config.ts`.',
+            'מונחים שה-AI פועל לפיהם כש-Intlayer מתרגם את התוכן. עם \u2068`@intlayer/ai`\u2069 במחשב שלכם, ה-CLI פועל רק לפי המונחים של `intlayer.config.ts`.',
           hi: 'वे शब्द जिनका AI पालन करता है जब Intlayer आपकी सामग्री का अनुवाद करता है। आपके कंप्यूटर पर `@intlayer/ai` होने पर CLI केवल `intlayer.config.ts` के शब्दों का पालन करता है।',
           id: 'Istilah yang diikuti AI saat Intlayer menerjemahkan konten Anda. Dengan `@intlayer/ai` di komputer Anda, CLI hanya mengikuti istilah dari `intlayer.config.ts`.',
           it: 'Termini seguiti dall’IA quando Intlayer traduce i tuoi contenuti. Con `@intlayer/ai` sul tuo computer, la CLI segue solo quelli di `intlayer.config.ts`.',

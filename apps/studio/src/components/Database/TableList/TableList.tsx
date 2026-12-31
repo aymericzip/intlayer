@@ -238,7 +238,7 @@ const TableRows: FC<TableRowsProps> = ({
       header: renderSortHeader('size', tableList.columns.size.value),
       cell: ({ row }) => (
         <span className="tabular-nums">
-          {formatBytes(row.original.storageBytes, locale)}
+          <bdi dir="ltr">{formatBytes(row.original.storageBytes, locale)}</bdi>
         </span>
       ),
     },

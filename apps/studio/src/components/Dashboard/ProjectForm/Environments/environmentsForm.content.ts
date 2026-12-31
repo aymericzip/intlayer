@@ -502,14 +502,14 @@ export const environmentsFormContent = {
     matches: md(
       t({
         en: 'Matches `.env.{name}.local` and `.env.{name}` when using the CLI with `--env {name}`.',
-        ar: 'يطابق `.env.{name}.local` و `.env.{name}` عند استخدام CLI مع `--env {name}`.',
+        ar: 'يطابق \u2068`.env.{name}.local`\u2069 و \u2068`.env.{name}`\u2069 عند استخدام CLI مع `--env {name}`.',
         de: 'Entspricht `.env.{name}.local` und `.env.{name}` bei Verwendung der CLI mit `--env {name}`.',
         'en-GB':
           'Matches `.env.{name}.local` and `.env.{name}` when using the CLI with `--env {name}`.',
         es: 'Coincide con `.env.{name}.local` y `.env.{name}` al usar la CLI con `--env {name}`.',
         fr: "Correspond à `.env.{name}.local` et `.env.{name}` lors de l'utilisation de la CLI avec `--env {name}`.",
         'he-IL':
-          'מתאים ל-`.env.{name}.local` ול-`.env.{name}` בעת שימוש ב-CLI עם `--env {name}`.',
+          'מתאים ל-\u2068`.env.{name}.local`\u2069 ול-\u2068`.env.{name}`\u2069 בעת שימוש ב-CLI עם `--env {name}`.',
         hi: 'जब सीएलआई का उपयोग `--env {name}` के साथ किया जाता है, तो यह `.env.{name}.local` और `.env.{name}` से मेल खाता है।',
         id: 'Cocok dengan `.env.{name}.local` dan `.env.{name}` saat menggunakan CLI dengan `--env {name}`.',
         it: 'Corrisponde a `.env.{name}.local` e `.env.{name}` quando si usa la CLI con `--env {name}`.',
@@ -871,14 +871,14 @@ export const environmentsFormContent = {
 
     resolutionNote: t({
       en: 'Note: In your codebase, the environment will have to match a .env.{env}.locale -> .env.{env} -> .env resolution.',
-      ar: 'ملاحظة: في قاعدة الكود الخاصة بك، يجب أن تتوافق البيئة مع دقة .env.{env}.locale -> .env.{env} -> .env.',
+      ar: 'ملاحظة: في قاعدة الكود الخاصة بك، يجب أن تتوافق البيئة مع دقة \u2068.env.{env}.locale -> .env.{env} -> .env\u2069.',
       de: 'Hinweis: In Ihrer Codebasis muss die Umgebung mit einer Auflösung .env.{env}.locale -> .env.{env} -> .env übereinstimmen.',
       'en-GB':
         'Note: In your codebase, the environment will have to match a .env.{env}.locale -> .env.{env} -> .env resolution.',
       es: 'Nota: En su base de código, el entorno tendrá que coincidir con una resolución .env.{env}.locale -> .env.{env} -> .env.',
       fr: "Note : Dans votre base de code, l'environnement devra correspondre à une résolution .env.{env}.locale -> .env.{env} -> .env.",
       'he-IL':
-        'הערה: בבסיס הקוד שלכם, הסביבה תצטרך להתאים לסדר הפתרון .env.{env}.locale -> .env.{env} -> .env.',
+        'הערה: בבסיס הקוד שלכם, הסביבה תצטרך להתאים לסדר הפתרון \u2068.env.{env}.locale -> .env.{env} -> .env\u2069.',
       hi: 'नोट: आपके कोडबेस में, परिवेश को .env.{env}.locale -> .env.{env} -> .env रिज़ॉल्यूशन से मेल खाना होगा।',
       id: 'Catatan: Di basis kode Anda, lingkungan harus cocok dengan resolusi .env.{env}.locale -> .env.{env} -> .env.',
       it: "Nota: Nella tua base di codice, l'ambiente dovrà corrispondere a una risoluzione .env.{env}.locale -> .env.{env} -> .env.",

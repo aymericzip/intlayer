@@ -91,9 +91,9 @@ import {
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
-import { getPathWithoutLocale } from 'intlayer';
+import { getHTMLTextDir, getPathWithoutLocale } from 'intlayer';
 import { type FC, forwardRef, useEffect, useRef, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
@@ -653,7 +653,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             >
               {IconComponent && <IconComponent className="size-4 shrink-0" />}
               {isCollapsed && isItemPinned && (
-                <Pin className="absolute -top-2 -right-2 size-3 text-text/60" />
+                <Pin className="absolute -inset-e-2 -top-2 size-3 text-text/60" />
               )}
             </div>
 
@@ -671,7 +671,8 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
                     'group-focus-within/sidebar-item:max-w-[calc(100%-2rem)] group-hover/sidebar-item:max-w-[calc(100%-2rem)] motion-safe:transition-[max-width] motion-safe:duration-150'
                 )}
               >
-                {item.title}
+                {/* Page paths start with a slash, which right-to-left text moves */}
+                <bdi>{item.title}</bdi>
               </span>
             </span>
           </Link>
@@ -829,6 +830,10 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     renamePinnedItem: renameLabel,
     moreActions: moreActionsLabel,
   } = useIntlayer('dashboard-sidebar');
+  const { locale } = useLocale();
+  // The arrow points to the edge the sidebar folds against
+  const collapseShortcut =
+    getHTMLTextDir(locale) === 'rtl' ? 'Alt + ArrowRight' : 'Alt + ArrowLeft';
   const listRef = useReorderAnimation<HTMLElement>();
   const { isCollapsed, toggle: toggleCollapsed } = useDashboardSidebar();
   const { isMobile } = useDevice(MOBILE_MAX_WIDTH);
@@ -926,7 +931,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
 
   const { sortableRef } = useSortable({
     isTree: true,
-    // Alt + ArrowLeft collapses the sidebar
+    // Alt + an arrow collapses the sidebar
     isLevelKeyDisabled: true,
     canMove: (move) => resolveMove(move) !== null,
     onMove: (move) => {
@@ -1087,7 +1092,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
                 >
                   {!isCollapsed && collapseButton.label}
                   <KeyboardShortcut
-                    shortcut="Alt + ArrowLeft"
+                    shortcut={collapseShortcut}
                     onTriggered={toggleCollapsed}
                     size="sm"
                   />
