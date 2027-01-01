@@ -80,6 +80,25 @@ export const useGetDictionariesKeys = (options?: AppQueryOptions) => {
   });
 };
 
+/**
+ * Lists every dictionary of the project as `id → { key, updatedAt }`, without
+ * the content: for pickers and searches. The key starts with `dictionaries`,
+ * so what refreshes the lists (edit, project switch…) refreshes it too.
+ */
+export const useGetDictionariesIndex = (options?: AppQueryOptions) => {
+  const dictionaryAPI = useDictionaryAPI();
+
+  return useAppQuery({
+    queryKey: ['dictionaries', 'index'],
+    queryFn: ({ signal }) =>
+      dictionaryAPI.getDictionariesUpdateTimestamp({ signal }),
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    ...options,
+  });
+};
+
 export const useGetDictionary = (
   dictionaryKey: GetDictionaryParams['dictionaryKey'],
   version?: GetDictionaryQuery['version'],

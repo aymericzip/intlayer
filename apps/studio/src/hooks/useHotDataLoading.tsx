@@ -1,10 +1,8 @@
 import {
   useGetCIConfig,
-  useGetDictionaries,
-  useGetDictionariesKeys,
+  useGetDictionariesIndex,
   useGetOrganizations,
   useGetProjects,
-  useGetTags,
 } from '@intlayer/design-system/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -29,26 +27,12 @@ export const useHotDataLoading = () => {
     queryClient.setQueryDefaults(['projects'], defaults);
     queryClient.setQueryDefaults(['tags'], defaults);
     queryClient.setQueryDefaults(['dictionaries'], defaults);
-    queryClient.setQueryDefaults(['dictionariesKeys'], defaults);
     queryClient.setQueryDefaults(['users'], defaults);
   }, [queryClient]);
 
   // Unconditionally call hooks; their internal enable gating uses session state
   useGetOrganizations();
   useGetProjects();
-  useGetTags({
-    page: 1,
-    pageSize: 10,
-    search: undefined,
-  });
-  useGetDictionaries({
-    page: 1,
-    pageSize: 20,
-    search: '',
-    sortBy: 'updatedAt',
-    sortOrder: 'desc',
-    tags: '',
-    location: undefined,
-  });
-  useGetDictionariesKeys();
+  // Read by the global search and the translation panel
+  useGetDictionariesIndex();
 };

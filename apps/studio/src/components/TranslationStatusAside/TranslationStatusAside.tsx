@@ -1,7 +1,7 @@
 import type { DatabaseJobAPI } from '@intlayer/backend-contract/database';
 import {
   useFillAllTranslations,
-  useGetDictionaries,
+  useGetDictionariesIndex,
   usePauseTranslationJob,
   useResumeTranslationJob,
   useSession,
@@ -56,6 +56,7 @@ import {
   type TranslationTaskProgress,
   useTranslationJobs,
 } from '#hooks/useTranslationJobs';
+import { listIndexedDictionaries } from '#utils/listIndexedDictionaries';
 
 /** Finished entries shown in "Recent activity" before "View all". */
 const COLLAPSED_RECENT_COUNT = 3;
@@ -512,8 +513,8 @@ export const TranslationStatusAside: FC = () => {
   const [showAllRecent, setShowAllRecent] = useState(false);
 
   const { data: dictionariesData, isLoading: isLoadingDictionaries } =
-    useGetDictionaries({ pageSize: 1000 });
-  const allDictionaries = dictionariesData?.data ?? [];
+    useGetDictionariesIndex();
+  const allDictionaries = listIndexedDictionaries(dictionariesData?.data);
   const filteredDictionaries = allDictionaries.filter((dictionary) =>
     dictionary.key.toLowerCase().includes(dictionarySearch.toLowerCase())
   );

@@ -1,6 +1,6 @@
 import {
   useGetDatabaseTables,
-  useGetDictionaries,
+  useGetDictionariesIndex,
   useGetTags,
 } from '@intlayer/design-system/api';
 import { buttonVariants } from '@intlayer/design-system/button';
@@ -36,6 +36,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { listIndexedDictionaries } from '#utils/listIndexedDictionaries';
 import { splitHref } from '#utils/splitHref';
 import {
   filterGlobalSearchItems,
@@ -149,10 +150,9 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
   }, [isOpen]);
 
   // Lists are fetched on first open only.
-  const { data: dictionariesResponse } = useGetDictionaries(
-    { pageSize: 1000 },
-    { enabled: isOpen }
-  );
+  const { data: dictionariesResponse } = useGetDictionariesIndex({
+    enabled: isOpen,
+  });
   const { data: tagsResponse } = useGetTags(
     { pageSize: 1000, includeDictionaryTags: 'true' },
     { enabled: isOpen }
@@ -182,21 +182,26 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
           onSelect: select(() => navigate(splitHref(href))),
         })
       ),
-      ...(dictionariesResponse?.data ?? []).map(
-        ({ key }): GlobalSearchItem => ({
-          id: `dictionary:${key}`,
-          group: 'dictionaries',
-          label: key,
-          Icon: FileText,
-          href: `${App_Dashboard_Dictionaries_Path}/${key}`,
-          onSelect: select(() =>
-            navigate({
-              to: `${App_Dashboard_Dictionaries_Path}/$dictionaryKey`,
-              params: { dictionaryKey: key },
-            })
-          ),
-        })
-      ),
+      // The variants of a dictionary share its key, and its page
+      ...[
+        ...new Set(
+          listIndexedDictionaries(dictionariesResponse?.data).map(
+            ({ key }) => key
+          )
+        ),
+      ].map((key): GlobalSearchItem => ({
+        id: `dictionary:${key}`,
+        group: 'dictionaries',
+        label: key,
+        Icon: FileText,
+        href: `${App_Dashboard_Dictionaries_Path}/${key}`,
+        onSelect: select(() =>
+          navigate({
+            to: `${App_Dashboard_Dictionaries_Path}/$dictionaryKey`,
+            params: { dictionaryKey: key },
+          })
+        ),
+      })),
       ...(tablesResponse?.data?.tables ?? [])
         .filter(({ status }) => status !== 'archived')
         .map(({ name }): GlobalSearchItem => ({
