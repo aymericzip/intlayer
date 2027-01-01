@@ -126,6 +126,8 @@ organizationSchema.virtual('id').get(function () {
   return this._id.toString();
 });
 
+organizationSchema.index({ membersIds: 1, updatedAt: -1, _id: 1 });
+
 export const OrganizationModel = model<
   OrganizationSchema,
   OrganizationModelType

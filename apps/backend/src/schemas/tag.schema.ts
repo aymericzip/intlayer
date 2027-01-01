@@ -69,4 +69,6 @@ export const tagSchema = new Schema<TagSchema>(
   }
 );
 
+tagSchema.index({ organizationId: 1, updatedAt: -1, _id: 1 });
+
 export const TagModel = model<TagSchema, TagModelType>('tag', tagSchema);

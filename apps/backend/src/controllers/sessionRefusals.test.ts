@@ -68,8 +68,9 @@ vi.doMock('@services/database/databaseStorage.service', () =>
     'setAssetsBytes'
   )
 );
-vi.doMock('@services/dictionary.service', () =>
-  createServiceModule(
+vi.doMock('@services/dictionary.service', () => ({
+  ...createServiceModule(
+    'countDictionaries',
     'createDemoDictionaries',
     'findDictionaries',
     'findDictionarySummaries',
@@ -78,13 +79,18 @@ vi.doMock('@services/dictionary.service', () =>
     'getDictionaryById',
     'createDictionary',
     'deleteDictionariesByIds'
-  )
-);
+  ),
+  findLatestDictionaries: () =>
+    Promise.resolve(callService()).then((dictionary) => [
+      { dictionary, versionList: [] },
+    ]),
+}));
 vi.doMock('@services/email.service', () => createServiceModule('sendEmail'));
 vi.doMock('@services/organization.service', () =>
   createServiceModule(
     'getOrganizationById',
     'findOrganizations',
+    'countOrganizations',
     'createOrganization',
     'updateOrganizationById',
     'updateOrganizationMailerConfig'
@@ -118,7 +124,7 @@ vi.doMock('@services/sourceSync/sourceSyncQueue', () =>
   createServiceModule('scheduleDictionarySourceSync')
 );
 vi.doMock('@services/tag.service', () =>
-  createServiceModule('findTags', 'createTag', 'getTagById')
+  createServiceModule('findTags', 'countTags', 'createTag', 'getTagById')
 );
 vi.doMock('@services/translationQueue.service', () =>
   createServiceModule('addTranslationJob')
@@ -212,7 +218,7 @@ const REFUSALS: Refusal[] = [
     dictionaryController,
     'getDictionaries',
     ['project', 'user'],
-    ['dictionary:read', { targetDictionaries: document }],
+    ['dictionary:read', { targetDictionaries: [document] }],
   ],
   [
     dictionaryController,
@@ -334,7 +340,7 @@ const REFUSALS: Refusal[] = [
     projectController,
     'getProjectInsights',
     ['project', 'user'],
-    ['dictionary:read', { targetDictionaries: document }],
+    ['dictionary:read', { targetDictionaries: [document] }],
   ],
   [
     projectController,

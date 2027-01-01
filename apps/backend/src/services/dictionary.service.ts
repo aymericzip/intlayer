@@ -92,6 +92,56 @@ export const findDictionaries = async (
   }
 };
 
+/** A dictionary read with its last content version only. */
+export type LatestDictionary = {
+  dictionary: DictionaryDocument;
+  /** Every content version, oldest first. */
+  versionList: string[];
+};
+
+/**
+ * Finds dictionaries with the last version of their content: the older ones
+ * stay in the database, and only their names are listed.
+ * @param filters - MongoDB filter query.
+ * @param skip - Number of documents to skip.
+ * @param limit - Number of documents to limit.
+ * @param sortOptions - Sorting options.
+ */
+export const findLatestDictionaries = async (
+  filters: DictionaryFilters,
+  skip = 0,
+  limit = 100,
+  sortOptions: Record<string, 1 | -1> = {}
+): Promise<LatestDictionary[]> => {
+  const dictionaries = await DictionaryModel.aggregate<
+    DictionaryDocument & { versionList: string[] }
+  >([
+    { $match: castFilters(filters) },
+    ...(Object.keys(sortOptions).length > 0
+      ? [{ $sort: withStableOrder(sortOptions) }]
+      : []),
+    { $skip: skip },
+    { $limit: limit },
+    // `$objectToArray` keeps the order the versions were added in
+    {
+      $set: {
+        content: { $objectToArray: { $ifNull: ['$content', {}] } },
+      },
+    },
+    {
+      $set: {
+        versionList: '$content.k',
+        content: { $arrayToObject: { $slice: ['$content', -1] } },
+      },
+    },
+  ]);
+
+  return dictionaries.map(({ versionList, ...dictionary }) => ({
+    dictionary: new DictionaryModel(dictionary),
+    versionList,
+  }));
+};
+
 /**
  * Finds a dictionary by its ID and includes the 'versions' field.
  * @param dictionaryId - The ID of the dictionary to find.

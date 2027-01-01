@@ -199,12 +199,10 @@ export const getUsers = async (
     getUserFiltersAndPagination(request);
 
   try {
-    const users = await userService.findUsers(
-      filters,
-      skip,
-      pageSize,
-      sortOptions
-    );
+    const [users, totalItems] = await Promise.all([
+      userService.findUsers(filters, skip, pageSize, sortOptions),
+      userService.countUsers(filters),
+    ]);
 
     // Skip permission check when there are no users to protect.
     // An empty result is safe to return without checking roles.
@@ -223,8 +221,6 @@ export const getUsers = async (
         'PERMISSION_DENIED'
       );
     }
-
-    const totalItems = await userService.countUsers(filters);
 
     const formattedUsers = mapUsersToAPI(users);
 

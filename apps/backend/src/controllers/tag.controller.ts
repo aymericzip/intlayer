@@ -53,21 +53,13 @@ export const getTags = async (
     const { organization } = requireSession(request, 'user', 'organization');
     const project = request.session?.project;
 
-    const tags = await tagService.findTags(
-      filters,
-      skip,
-      pageSize,
-      sortOptions
-    );
-
-    assertPermission(request.session, 'tag:read', { targetTags: tags });
-
-    const createdTagCount = await tagService.countTags(filters);
     const environmentFilter = getDictionaryEnvironmentFilter(request.session);
 
-    const dictionaryTagKeys =
+    const [tags, createdTagCount, dictionaryTagKeys] = await Promise.all([
+      tagService.findTags(filters, skip, pageSize, sortOptions),
+      tagService.countTags(filters),
       dictionaryTagFilters && project && environmentFilter
-        ? await tagService.findDictionaryTagKeys(
+        ? tagService.findDictionaryTagKeys(
             {
               organizationId: organization.id,
               projectId: project.id,
@@ -75,7 +67,10 @@ export const getTags = async (
             },
             dictionaryTagFilters
           )
-        : [];
+        : [],
+    ]);
+
+    assertPermission(request.session, 'tag:read', { targetTags: tags });
 
     // They follow the created tags, over the pages
     const dictionaryTags = dictionaryTagKeys

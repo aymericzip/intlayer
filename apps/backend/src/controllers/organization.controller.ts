@@ -71,18 +71,19 @@ export const getOrganizations = async (
         searchedProjectOrganizationIds
       );
 
-    const organizations = await organizationService.findOrganizations(
-      filters,
-      skip,
-      pageSize,
-      sortOptions
-    );
+    const [organizations, totalItems] = await Promise.all([
+      organizationService.findOrganizations(
+        filters,
+        skip,
+        pageSize,
+        sortOptions
+      ),
+      organizationService.countOrganizations(filters),
+    ]);
 
     assertPermission(request.session, 'organization:read', {
       targetOrganizations: organizations,
     });
-
-    const totalItems = await organizationService.countOrganizations(filters);
 
     const responseData = formatPaginatedResponse<OrganizationAPI>({
       data: mapOrganizationsToAPI(organizations),

@@ -8,7 +8,7 @@ import { SessionModel } from '@schemas/session.schema';
 import * as ciService from '@services/ci.service';
 import {
   createDemoDictionaries,
-  findDictionaries,
+  findLatestDictionaries,
 } from '@services/dictionary.service';
 import { linkGitHubApp } from '@services/githubApp.service';
 import { getS3State } from '@services/instance.service';
@@ -92,12 +92,10 @@ export const getProjects = async (
   // so we can proceed safely without an early 403.
 
   try {
-    const projects = await projectService.findProjects(
-      filters,
-      skip,
-      pageSize,
-      sortOptions
-    );
+    const [projects, totalItems] = await Promise.all([
+      projectService.findProjects(filters, skip, pageSize, sortOptions),
+      projectService.countProjects(filters),
+    ]);
 
     // Skip permission check when there are no projects to protect.
     // An empty result is safe to return without checking roles.
@@ -116,8 +114,6 @@ export const getProjects = async (
         'PERMISSION_DENIED'
       );
     }
-
-    const totalItems = await projectService.countProjects(filters);
 
     const formattedProjects = mapProjectsToAPI(projects);
 
@@ -152,36 +148,37 @@ export const getProjectInsights = async (
   try {
     const { project } = requireSession(request, 'project', 'user');
 
-    const dictionaries = await findDictionaries(
-      {
-        projectIds: project.id,
-        ...requireDictionaryEnvironmentFilter(request.session),
-      },
-      0,
-      INSIGHTS_DICTIONARY_LIMIT,
-      undefined,
-      true
-    );
+    // The full project is read so member/environment/repository metadata is
+    // available regardless of how much the session embeds.
+    const [latestDictionaries, fullProject] = await Promise.all([
+      findLatestDictionaries(
+        {
+          projectIds: project.id,
+          ...requireDictionaryEnvironmentFilter(request.session),
+        },
+        0,
+        INSIGHTS_DICTIONARY_LIMIT
+      ),
+      projectService.getProjectById(project.id),
+    ]);
 
     assertPermission(request.session, 'dictionary:read', {
-      targetDictionaries: dictionaries,
+      targetDictionaries: latestDictionaries.map(
+        ({ dictionary }) => dictionary
+      ),
     });
 
-    // Fetch the full project so member/environment/repository metadata is
-    // available regardless of how much the session embeds.
-    const fullProject = await projectService.getProjectById(project.id);
     const projectAPI = mapProjectToAPI(fullProject);
 
-    const insightDictionaries: InsightDictionaryInput[] = dictionaries.map(
-      (dictionary) => {
+    const insightDictionaries: InsightDictionaryInput[] =
+      latestDictionaries.map(({ dictionary }) => {
         const apiDictionary = mapDictionaryToAPI(dictionary);
         return {
           key: apiDictionary.key,
           content: apiDictionary.content,
           updatedAt: new Date(apiDictionary.updatedAt).getTime(),
         };
-      }
-    );
+      });
 
     const insights = computeProjectInsights(projectAPI, insightDictionaries);
 

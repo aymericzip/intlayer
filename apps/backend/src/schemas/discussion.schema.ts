@@ -94,6 +94,8 @@ export const discussionSchema = new Schema<DiscussionSchema>(
   }
 );
 
+discussionSchema.index({ userId: 1, updatedAt: -1, _id: 1 });
+
 export const DiscussionModel = model<RenameId<Discussion>, Model<Discussion>>(
   'discussion',
   discussionSchema

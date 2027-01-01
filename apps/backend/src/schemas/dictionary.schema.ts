@@ -166,6 +166,15 @@ export const dictionarySchema = new Schema<DictionarySchema>(
   }
 );
 
+// Reads by key, then the lists of the Studio (last updated first)
+dictionarySchema.index({ projectIds: 1, environmentId: 1, key: 1 });
+dictionarySchema.index({
+  projectIds: 1,
+  environmentId: 1,
+  updatedAt: -1,
+  _id: 1,
+});
+
 export const DictionaryModel = model<RenameId<Dictionary>, Model<Dictionary>>(
   'dictionary',
   dictionarySchema

@@ -289,6 +289,9 @@ export const projectSchema = new Schema<ProjectSchema>(
   }
 );
 
+projectSchema.index({ organizationId: 1, updatedAt: -1, _id: 1 });
+projectSchema.index({ 'oAuth2Access.clientId': 1 });
+
 export const ProjectModel = model<ProjectSchema, ProjectModelType>(
   'project',
   projectSchema

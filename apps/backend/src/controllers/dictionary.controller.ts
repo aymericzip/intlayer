@@ -160,21 +160,28 @@ export const getDictionaries = async (
     const { project } = requireSession(request, 'project', 'user');
 
     const projectFilters = { ...filters, projectIds: project.id };
-    const dictionaries = await dictionaryService.findDictionaries(
-      projectFilters,
-      skip,
-      pageSize,
-      sortOptions
-    );
+    const [latestDictionaries, totalItems] = await Promise.all([
+      dictionaryService.findLatestDictionaries(
+        projectFilters,
+        skip,
+        pageSize,
+        sortOptions
+      ),
+      dictionaryService.countDictionaries(projectFilters),
+    ]);
 
     assertPermission(request.session, 'dictionary:read', {
-      targetDictionaries: dictionaries,
+      targetDictionaries: latestDictionaries.map(
+        ({ dictionary }) => dictionary
+      ),
     });
 
-    const totalItems =
-      await dictionaryService.countDictionaries(projectFilters);
-
-    const dictionariesAPI = dictionaries.map((el) => mapDictionaryToAPI(el));
+    const dictionariesAPI = latestDictionaries.map(
+      ({ dictionary, versionList }) => ({
+        ...mapDictionaryToAPI(dictionary),
+        versionList,
+      })
+    );
 
     const responseData = formatPaginatedResponse<DictionaryAPI>({
       data: dictionariesAPI,

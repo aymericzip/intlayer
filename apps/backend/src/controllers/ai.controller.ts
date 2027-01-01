@@ -1172,11 +1172,14 @@ export const getDiscussions = async (
     const projection: Record<string, 0> = includeMessages
       ? {}
       : { messages: 0 };
-    const discussions = await DiscussionModel.find(filters, projection)
-      .sort(withStableOrder(sortOptions))
-      .skip(skip)
-      .limit(pageSize)
-      .lean();
+    const [discussions, totalItems] = await Promise.all([
+      DiscussionModel.find(filters, projection)
+        .sort(withStableOrder(sortOptions))
+        .skip(skip)
+        .limit(pageSize)
+        .lean(),
+      DiscussionModel.countDocuments(filters),
+    ]);
 
     // Compute number of messages for each discussion
     const numberOfMessagesById: Record<string, number> = {};
@@ -1207,8 +1210,6 @@ export const getDiscussions = async (
         'PERMISSION_DENIED'
       );
     }
-
-    const totalItems = await DiscussionModel.countDocuments(filters);
 
     const responseData = formatPaginatedResponse({
       data: discussions.map((d: any) => ({
