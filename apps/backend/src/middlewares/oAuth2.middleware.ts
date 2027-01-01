@@ -11,10 +11,7 @@ import {
   getCliSessionTokenContext,
   isCliSessionToken,
 } from '@services/cliSessionToken.service';
-import {
-  getOAuth2AccessTokenContext,
-  validateOAuth2AccessToken,
-} from '@services/oAuth2.service';
+import { getOAuth2AccessTokenContext } from '@services/oAuth2.service';
 import { formatSession } from '@utils/auth/getAuth';
 import {
   type PublicBrowserTokenContext,
@@ -28,6 +25,7 @@ import {
   getAuthModel,
 } from '@utils/oAuth2';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { AuthenticatedOAuth2Token } from '@/types/oAuth2.types';
 
 // Configuration of the OAuth server
 const oauth = new OAuth2Server({
@@ -136,12 +134,9 @@ export const oAuth2Middleware = async (
       request as RequestWithOAuth2Information
     ).oauth.authenticate(oauthRequest, oauthResponse, authenticateOptions);
 
-    const validatedToken = await validateOAuth2AccessToken(
-      oAuthToken.accessToken
-    );
-
-    const result = await getOAuth2AccessTokenContext(
-      validatedToken,
+    // The library returns the token of `getAccessToken` as it is
+    const result = getOAuth2AccessTokenContext(
+      oAuthToken as AuthenticatedOAuth2Token,
       getTrustedClientIp(request)
     );
 

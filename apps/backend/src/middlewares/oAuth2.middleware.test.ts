@@ -12,7 +12,6 @@ vi.mock('@utils/oAuth2', () => ({
 }));
 vi.mock('@services/oAuth2.service', () => ({
   getOAuth2AccessTokenContext: vi.fn(),
-  validateOAuth2AccessToken: vi.fn(),
 }));
 vi.mock('@services/cliSessionToken.service', () => ({
   isCliSessionToken: () => true,

@@ -202,7 +202,7 @@ export type OAuth2AccessData = AccessKeyData & {
 };
 
 export type OAuth2AccessContext = {
-  accessToken: Token;
+  accessToken: Token['accessToken'];
   user?: UserAPI;
   project?: ProjectAPI;
   organization?: OrganizationAPI;

@@ -64,6 +64,9 @@ accessTokenSchema.index(
   }
 );
 
+// Read on every request made with an access key
+accessTokenSchema.index({ accessToken: 1 });
+
 export const OAuth2AccessTokenModel = model<Token, Model<Token>>(
   'oAuth2',
   accessTokenSchema

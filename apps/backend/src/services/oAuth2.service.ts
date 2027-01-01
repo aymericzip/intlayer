@@ -19,7 +19,10 @@ import {
   getSessionRoles,
 } from '@utils/permissions';
 import type { Types } from 'mongoose';
-import type { OAuth2Token } from '@/types/oAuth2.types';
+import type {
+  AuthenticatedOAuth2Token,
+  OAuth2Token,
+} from '@/types/oAuth2.types';
 import type { Organization } from '@/types/organization.types';
 import type {
   OAuth2Access,
@@ -324,7 +327,7 @@ export const extendOAuth2AccessToken = async (
  */
 export const getAccessToken = async (
   accessToken: string
-): Promise<OAuth2Token | false> => {
+): Promise<AuthenticatedOAuth2Token | false> => {
   const token = await OAuth2AccessTokenModel.findOne({
     accessToken: String(accessToken),
   });
@@ -344,19 +347,16 @@ export const getAccessToken = async (
 
   const { userId, clientId } = token;
 
-  const user = await getUserById(userId);
+  const [user, result] = await Promise.all([
+    getUserById(userId),
+    getClientAndProjectByClientId(clientId),
+  ]);
 
-  if (!user) {
+  if (!user || !result) {
     return false;
   }
 
-  const result = await getClientAndProjectByClientId(clientId);
-
-  if (!result) {
-    return false;
-  }
-
-  const { client, project, grants } = result;
+  const { client, project, grants, oAuth2Access } = result;
 
   const organization = await getOrganizationById(project.organizationId);
 
@@ -364,16 +364,18 @@ export const getAccessToken = async (
     return false;
   }
 
-  const formattedAccessToken = formatOAuth2Token(
-    token,
-    client,
-    mapUserToAPI(user),
-    project,
-    organization,
-    grants
-  );
-
-  return formattedAccessToken;
+  return {
+    ...formatOAuth2Token(
+      ensureMongoDocumentToObject(token),
+      client,
+      mapUserToAPI(user),
+      project,
+      organization,
+      grants
+    ),
+    oAuth2Access,
+    projectDocument: project,
+  };
 };
 
 /**
@@ -418,83 +420,41 @@ export const verifyScope = async (
 };
 
 /**
- * Validate OAuth2 access token and return user context
- */
-export const validateOAuth2AccessToken = async (
-  accessToken: string
-): Promise<Token> => {
-  try {
-    const token = await OAuth2AccessTokenModel.findOne({
-      accessToken,
-    });
-
-    if (!token) {
-      throw new GenericError('INVALID_ACCESS_TOKEN');
-    }
-
-    // Check if token is expired
-    if (new Date() > new Date(token.expiresIn)) {
-      throw new GenericError('EXPIRED_ACCESS_TOKEN');
-    }
-
-    return ensureMongoDocumentToObject(token);
-  } catch (_error) {
-    throw new GenericError('INVALID_ACCESS_TOKEN');
-  }
-};
-
-/**
- * Reads the session context of a validated access token.
+ * Builds the session context of an authenticated access token, from what
+ * {@link getAccessToken} already read.
  *
- * @param token - The validated token.
+ * @param token - The authenticated token.
  * @param clientIp - Address of the client, checked on every request: a token
  * outlives the request that issued it.
- * @throws GenericError `ACCESS_KEY_IP_NOT_ALLOWED` outside the key's addresses.
+ * @throws GenericError `EXPIRED_ACCESS_TOKEN`, or `ACCESS_KEY_IP_NOT_ALLOWED`
+ * outside the key's addresses.
  */
-export const getOAuth2AccessTokenContext = async (
-  token: Token,
+export const getOAuth2AccessTokenContext = (
+  token: AuthenticatedOAuth2Token,
   clientIp: string
-): Promise<OAuth2AccessContext> => {
-  const { userId, clientId } = token;
+): OAuth2AccessContext => {
+  const { user, project, organization, oAuth2Access, projectDocument } = token;
 
-  const user = await getUserById(String(userId));
-
-  const result = await getClientAndProjectByClientId(clientId);
-
-  if (!result) {
-    throw new GenericError('INVALID_ACCESS_TOKEN');
+  if (new Date() > new Date(token.expiresIn)) {
+    throw new GenericError('EXPIRED_ACCESS_TOKEN');
   }
-
-  const { project, grants, oAuth2Access } = result;
 
   assertAccessKeyIpAllowed(oAuth2Access, clientIp);
 
-  const organization = await getOrganizationById(project.organizationId);
-
-  const userAPI = user ? mapUserToAPI(user) : undefined;
-  const projectAPI = project ? mapProjectToAPI(project) : undefined;
-  const organizationAPI = organization
-    ? mapOrganizationToAPI(organization)
-    : undefined;
-
   return {
     accessToken: token.accessToken,
-    user: userAPI,
-    project: projectAPI,
-    organization: organizationAPI,
-    grants,
+    user,
+    project,
+    organization,
+    grants: oAuth2Access.grants,
     permissions: getAccessKeyEnforcedPermissions(oAuth2Access),
-    allowedEnvironmentIds:
-      (oAuth2Access as OAuth2Access).allowedEnvironmentIds ?? null,
+    allowedEnvironmentIds: oAuth2Access.allowedEnvironmentIds ?? null,
     allowedLocales: getAccessKeyLocales(
-      (oAuth2Access as OAuth2Access).allowedLocales,
-      getMemberAccessConstraints(project, String(userId)).allowedLocales,
-      getSessionRoles({
-        user: userAPI,
-        project: projectAPI,
-        organization: organizationAPI,
-      })
+      oAuth2Access.allowedLocales,
+      getMemberAccessConstraints(projectDocument, String(user.id))
+        .allowedLocales,
+      getSessionRoles({ user, project, organization })
     ),
-    accessKeyId: String(clientId),
+    accessKeyId: String(oAuth2Access.clientId),
   };
 };

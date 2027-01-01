@@ -78,15 +78,21 @@ export const getAuthSingleton = (): Auth => {
   return _authSingleton;
 };
 
+/** Kept once found: the session of a super admin reads it on every request. */
+let demoAdminId: string | null = null;
+
 /** Id of the user owning the demo organization, `null` without a demo. */
 const getDemoAdminId = async (): Promise<string | null> => {
   const demoAdminEmail = process.env.DEMO_ADMIN_EMAIL;
 
   if (!demoAdminEmail) return null;
+  if (demoAdminId) return demoAdminId;
 
   const demoAdmin = await getUserByEmail(demoAdminEmail);
 
-  return demoAdmin ? String(demoAdmin.id) : null;
+  demoAdminId = demoAdmin ? String(demoAdmin.id) : null;
+
+  return demoAdminId;
 };
 
 export const formatSession = (session: SessionContext): Session => {
@@ -310,9 +316,14 @@ export const getAuth = (dbClient: MongoClient): Auth => {
           typedSession.activeEnvironmentId
         );
 
-        const userData = typedSession.userId
-          ? await getUserById(typedSession.userId)
-          : null;
+        const [userData, storedOrganizationData, storedProjectData] =
+          await Promise.all([
+            typedSession.userId ? getUserById(typedSession.userId) : null,
+            storedOrganizationId
+              ? getOrganizationById(storedOrganizationId)
+              : null,
+            storedProjectId ? getProjectById(storedProjectId) : null,
+          ]);
 
         // Restore org/project context from user document when the session lacks it
         const { organizationId, projectId } = await restoreSessionContext({
@@ -326,9 +337,11 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         typedSession.activeOrganizationId = organizationId ?? undefined;
         typedSession.activeProjectId = projectId ?? undefined;
 
+        // Only a context restored from the user document is still to be read
         const [organizationData, projectData] = await Promise.all([
-          organizationId ? getOrganizationById(organizationId) : null,
-          projectId ? getProjectById(projectId) : null,
+          storedOrganizationData ??
+            (organizationId ? getOrganizationById(organizationId) : null),
+          storedProjectData ?? (projectId ? getProjectById(projectId) : null),
         ]);
 
         const userAPI: UserAPI | null = userData

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
+import type { AuthenticatedOAuth2Token } from '@/types/oAuth2.types';
 import {
   assertAccessKeyIpAllowed,
   getAccessKeyEnforcedPermissions,
+  getOAuth2AccessTokenContext,
   isAccessKeyExpired,
 } from './oAuth2.service';
 
@@ -79,5 +81,44 @@ describe('getAccessKeyEnforcedPermissions', () => {
         grantsEnforced: true,
       })
     ).toEqual(['databaseRecord:read', 'databaseRecord:write']);
+  });
+});
+
+describe('getOAuth2AccessTokenContext', () => {
+  const token = {
+    accessToken: 'token',
+    user: { id: 'user' },
+    project: { id: 'project' },
+    organization: { id: 'organization' },
+    projectDocument: { id: 'project' },
+    oAuth2Access: {
+      clientId: 'client',
+      grants: ['dictionary:read'],
+      grantsEnforced: true,
+      allowedIpAddresses: ['203.0.113.0/24'],
+    },
+  } as unknown as AuthenticatedOAuth2Token;
+
+  it('limits the session to the grants of the access key', () => {
+    expect(getOAuth2AccessTokenContext(token, '203.0.113.7')).toMatchObject({
+      accessKeyId: 'client',
+      permissions: ['dictionary:read'],
+      allowedEnvironmentIds: null,
+    });
+  });
+
+  it('refuses an address outside the ones of the key', () => {
+    expect(() => getOAuth2AccessTokenContext(token, '198.51.100.1')).toThrow(
+      'cannot be used from your IP address'
+    );
+  });
+
+  it('refuses an expired token', () => {
+    expect(() =>
+      getOAuth2AccessTokenContext(
+        { ...token, expiresIn: new Date(0) },
+        '203.0.113.7'
+      )
+    ).toThrow();
   });
 });
