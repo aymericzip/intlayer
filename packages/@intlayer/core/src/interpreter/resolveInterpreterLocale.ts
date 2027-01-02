@@ -121,6 +121,24 @@ export const resolveInterpreterLocale = (
   internationalization.defaultLocale;
 
 /**
+ * Locale an asynchronous read resolves to when it is already known, without
+ * awaiting anything. `undefined` when an asynchronous resolver has to be asked.
+ *
+ * @param locale - Locale passed by the call site, if any.
+ */
+export const resolveSettledInterpreterLocale = (
+  locale?: LocalesValues
+): LocalesValues | undefined => {
+  const knownLocale = locale ?? getAmbientLocale();
+
+  if (knownLocale || getAsyncAmbientLocaleResolvers().size > 0) {
+    return knownLocale;
+  }
+
+  return resolveInterpreterLocale();
+};
+
+/**
  * Asynchronous twin of {@link resolveInterpreterLocale}: the asynchronous
  * resolvers are awaited after the synchronous ones, before browser storage.
  *

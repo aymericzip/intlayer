@@ -68,6 +68,24 @@ describe('getDictionaryAsync', () => {
     expect(loadEnglish).toHaveBeenCalledTimes(1);
   });
 
+  it('returns the same promise for the same read', () => {
+    const loaders = { en: async () => chunk('stable', 'Hello') };
+    const bundledDictionary = chunk('stable-static', 'Hello');
+    const asLoaderMap = bundledDictionary as unknown as Parameters<
+      typeof getDictionaryAsync
+    >[0];
+
+    expect(getDictionaryAsync(loaders, 'stable', 'en')).toBe(
+      getDictionaryAsync(loaders, 'stable', 'en')
+    );
+    expect(getDictionaryAsync(loaders, 'stable')).toBe(
+      getDictionaryAsync(loaders, 'stable')
+    );
+    expect(getDictionaryAsync(asLoaderMap, 'stable-static', 'en')).toBe(
+      getDictionaryAsync(asLoaderMap, 'stable-static', 'en')
+    );
+  });
+
   it('resolves a bundled dictionary (static import mode) without loading', async () => {
     const bundledDictionary = {
       key: 'static-greeting',

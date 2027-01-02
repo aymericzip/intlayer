@@ -17,7 +17,7 @@ use crate::{
     config::ExtraCallerConfig,
     dictionary_imports::ImportKind,
     extra_caller::resolve_extra_namespace,
-    packages::{NATIVE_CALLER_NAMES, PACKAGE_LIST},
+    packages::{NATIVE_CALLER_NAMES, PACKAGE_LIST, REACT_USE, REACT_USE_PACKAGE_LIST},
 };
 use std::collections::{BTreeMap, HashSet};
 use swc_core::ecma::{
@@ -44,6 +44,15 @@ pub struct CallerMeta {
 /// Maps a local identifier name to the caller it was imported as.
 pub type CallerMap = BTreeMap<String, CallerMeta>;
 
+/// Local names giving access to React's `use`.
+#[derive(Default)]
+pub struct ReactUseNames {
+    /// `import { use } from 'react'`, under any alias.
+    pub functions: HashSet<String>,
+    /// `import React from 'react'` / `import * as React`, read as `React.use`.
+    pub namespaces: HashSet<String>,
+}
+
 /// Outcome of the pre-pass.
 pub struct PrePassResult {
     /// Local identifier name → caller metadata, with the extra callers that
@@ -57,6 +66,8 @@ pub struct PrePassResult {
     pub packages_with_fetch_call: HashSet<String>,
     /// An extra (compat) caller resolves to a dynamic/fetch dictionary.
     pub extra_has_dynamic_call: bool,
+    /// Local names giving access to React's `use`.
+    pub react_use_names: ReactUseNames,
 }
 
 struct PrePassVisitor<'a> {
@@ -202,6 +213,45 @@ fn collect_caller_map(program: &Program, extra_callers: &[ExtraCallerConfig]) ->
     caller_map
 }
 
+/// Collects the local names giving access to React's `use`.
+fn collect_react_use_names(program: &Program) -> ReactUseNames {
+    let mut names = ReactUseNames::default();
+
+    let Program::Module(module) = program else {
+        return names;
+    };
+
+    for item in &module.body {
+        let ModuleItem::ModuleDecl(ModuleDecl::Import(import)) = item else {
+            continue;
+        };
+
+        if !REACT_USE_PACKAGE_LIST.contains(&&*import.src.value.to_string_lossy()) {
+            continue;
+        }
+
+        for specifier in &import.specifiers {
+            match specifier {
+                ImportSpecifier::Named(named) => {
+                    if imported_specifier_name(named) == REACT_USE {
+                        names.functions.insert(named.local.sym.to_string());
+                    }
+                }
+                ImportSpecifier::Default(default) => {
+                    names.namespaces.insert(default.local.sym.to_string());
+                }
+                ImportSpecifier::Namespace(namespace) => {
+                    names.namespaces.insert(namespace.local.sym.to_string());
+                }
+                #[cfg(swc_ast_unknown)]
+                _ => {}
+            }
+        }
+    }
+
+    names
+}
+
 impl Visit for PrePassVisitor<'_> {
     fn visit_call_expr(&mut self, call: &CallExpr) {
         call.visit_children_with(self);
@@ -261,5 +311,6 @@ pub fn run_pre_pass(
         packages_with_dynamic_call: visitor.packages_with_dynamic_call,
         packages_with_fetch_call: visitor.packages_with_fetch_call,
         extra_has_dynamic_call: visitor.extra_has_dynamic_call,
+        react_use_names: collect_react_use_names(program),
     }
 }

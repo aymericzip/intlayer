@@ -28,7 +28,10 @@ import type {
   Plugins,
 } from './getContent';
 import { getDictionary } from './getDictionary';
-import { resolveInterpreterLocaleAsync } from './resolveInterpreterLocale';
+import {
+  resolveInterpreterLocaleAsync,
+  resolveSettledInterpreterLocale,
+} from './resolveInterpreterLocale';
 
 /**
  * Content already resolved for a `key + locale + selector` triple, or the
@@ -47,51 +50,47 @@ const contentPromiseCache = createPluginScopedStore<Promise<unknown>>();
 const isBundledDictionary = (value: unknown): value is Dictionary =>
   typeof value === 'object' && value !== null && 'content' in value;
 
+/** Promises of content read from a bundled dictionary, per content object. */
+const bundledContentPromises = new WeakMap<object, Promise<unknown>>();
+
+/** Returns the same resolved promise for the same content object. */
+const toContentPromise = (content: unknown): Promise<unknown> => {
+  if (typeof content !== 'object' || content === null) {
+    return Promise.resolve(content);
+  }
+
+  const cachedPromise = bundledContentPromises.get(content);
+  if (cachedPromise) return cachedPromise;
+
+  const contentPromise = Promise.resolve(content);
+  bundledContentPromises.set(content, contentPromise);
+
+  return contentPromise;
+};
+
 /**
- * Implementation behind every `getDictionaryAsync`: loads the chunk of the
- * resolved locale and transforms it with the plugins built for that locale.
- *
- * The locale is only known once the asynchronous resolvers ran, so framework
- * bindings pass their `getPlugins` instead of a plugin array.
- *
- * @param dictionaryLoaders - Plain or qualified per-locale loader map, or the
- *                            bundled dictionary in static import mode.
- * @param key - Dictionary key, used to namespace the chunk cache.
- * @param localeOrSelector - The locale, or a selector object.
- * @param getPluginsForLocale - Builds the plugins for the resolved locale.
+ * Reads the content of one locale: from the bundled dictionary, or from the
+ * chunk its loader map points to, loaded once.
  */
-export const getDictionaryAsyncWithPlugins = async (
+const readContentAsync = (
   dictionaryLoaders:
     | PlainDynamicLoaderMap<Dictionary>
     | QualifiedDynamicLoaderMap
     | Dictionary,
   key: string,
-  localeOrSelector: LocalesValues | DictionarySelector | undefined,
-  getPluginsForLocale: PluginsForLocale
+  localeTarget: LocalesValues,
+  selector: DictionarySelector | undefined,
+  plugins: Plugins[] | undefined
 ): Promise<unknown> => {
-  let locale: LocalesValues | undefined;
-  let selector: DictionarySelector | undefined;
-
-  if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-    const parsed = parseDictionarySelector<LocalesValues>(localeOrSelector);
-    locale = parsed.locale;
-    selector = parsed.selector;
-  } else {
-    // Selectors are unused in this project (build-time flag): the argument can
-    // only be a locale, so the selector parsing is dead code.
-    locale = localeOrSelector as LocalesValues | undefined;
-  }
-
-  const localeTarget = locale ?? (await resolveInterpreterLocaleAsync());
-  const plugins = getPluginsForLocale(localeTarget);
-
   if (isBundledDictionary(dictionaryLoaders)) {
-    return getDictionary(
-      dictionaryLoaders,
-      process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' && selector
-        ? { ...selector, locale: localeTarget }
-        : localeTarget,
-      plugins
+    return toContentPromise(
+      getDictionary(
+        dictionaryLoaders,
+        process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' && selector
+          ? { ...selector, locale: localeTarget }
+          : localeTarget,
+        plugins
+      )
     );
   }
 
@@ -125,6 +124,63 @@ export const getDictionaryAsyncWithPlugins = async (
   contentPromise.catch(() => cachedContents.delete(cacheKey));
 
   return contentPromise;
+};
+
+/**
+ * Implementation behind every `getDictionaryAsync`: loads the chunk of the
+ * resolved locale and transforms it with the plugins built for that locale.
+ *
+ * The locale may only be known once the asynchronous resolvers ran, so
+ * framework bindings pass their `getPlugins` instead of a plugin array. When it
+ * is already known, repeated reads return the same promise, as React `use()`
+ * requires.
+ *
+ * @param dictionaryLoaders - Plain or qualified per-locale loader map, or the
+ *                            bundled dictionary in static import mode.
+ * @param key - Dictionary key, used to namespace the chunk cache.
+ * @param localeOrSelector - The locale, or a selector object.
+ * @param getPluginsForLocale - Builds the plugins for the resolved locale.
+ */
+export const getDictionaryAsyncWithPlugins = (
+  dictionaryLoaders:
+    | PlainDynamicLoaderMap<Dictionary>
+    | QualifiedDynamicLoaderMap
+    | Dictionary,
+  key: string,
+  localeOrSelector: LocalesValues | DictionarySelector | undefined,
+  getPluginsForLocale: PluginsForLocale
+): Promise<unknown> => {
+  let locale: LocalesValues | undefined;
+  let selector: DictionarySelector | undefined;
+
+  if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+    const parsed = parseDictionarySelector<LocalesValues>(localeOrSelector);
+    locale = parsed.locale;
+    selector = parsed.selector;
+  } else {
+    // Selectors are unused in this project (build-time flag): the argument can
+    // only be a locale, so the selector parsing is dead code.
+    locale = localeOrSelector as LocalesValues | undefined;
+  }
+
+  const readContent = (localeTarget: LocalesValues): Promise<unknown> =>
+    readContentAsync(
+      dictionaryLoaders,
+      key,
+      localeTarget,
+      selector,
+      getPluginsForLocale(localeTarget)
+    );
+
+  const settledLocale = resolveSettledInterpreterLocale(locale);
+
+  if (!settledLocale) return resolveInterpreterLocaleAsync().then(readContent);
+
+  try {
+    return readContent(settledLocale);
+  } catch (error) {
+    return Promise.reject(error);
+  }
 };
 
 /**

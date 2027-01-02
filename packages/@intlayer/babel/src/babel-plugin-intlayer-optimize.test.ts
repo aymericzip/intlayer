@@ -626,6 +626,55 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
     });
 
+    it('should treat reads nested in promise consumers as awaited', () => {
+      const code = `
+        import React, { use as usePromise } from "react";
+        import { getIntlayer } from "react-intlayer";
+        const Named = () => usePromise(getIntlayer("app"));
+        const Namespace = () => React.use((getIntlayer("app")));
+        const load = async () => getIntlayer("app");
+        async function loadBlock(locale) { if (locale) { return getIntlayer("app", locale); } }
+        ready.then(() => { return getIntlayer("app"); }).catch(() => getIntlayer("app"));
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      ) as string;
+      const asyncRead = '_getDictionaryAsync(_dicHash2_dyn, "app"';
+
+      expect(output).toContain(`usePromise(${asyncRead}))`);
+      expect(output).toContain(`React.use(${asyncRead})`);
+      expect(output).toContain(`async () => ${asyncRead})`);
+      expect(output).toContain(`return ${asyncRead}, locale)`);
+      expect(output).toContain(`return ${asyncRead});`);
+      expect(output).toContain(`.catch(() => ${asyncRead}))`);
+      expect(output).not.toContain('getIntlayer(');
+    });
+
+    it('should keep a synchronous read in any other function', () => {
+      const code = `
+        import { use } from "./use";
+        import { getIntlayer, useIntlayer } from "react-intlayer";
+        format(getIntlayer("app"));
+        use(getIntlayer("app"));
+        const read = () => getIntlayer("app");
+        items.map(() => { return getIntlayer("app"); });
+        const load = async () => items.map(() => getIntlayer("app").title);
+        const Component = () => format(useIntlayer("app"));
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static' },
+        '/app/src/page.tsx'
+      ) as string;
+
+      expect(output).not.toContain('getDictionaryAsync');
+      expect(output).not.toContain('Intlayer("app")');
+      expect(output).toContain('format(getIntlayer(_dicHash2))');
+      expect(output).toContain('format(useIntlayer(_dicHash2))');
+    });
+
     it('should import one async helper per package', () => {
       const code = `
         import { getIntlayer } from "intlayer";

@@ -4,7 +4,7 @@
 //!
 //! Only the native `useIntlayer` / `getIntlayer` rewrite lives here. A
 //! `getIntlayer` call consumed as a promise (`await`, `.then`,
-//! `Promise.all([…])`) loads one locale chunk through the package's
+//! `Promise.all([…])`, React `use(…)`, returned by an async function) loads one locale chunk through the package's
 //! `getDictionaryAsync`, and a `useIntlayer` call of an async Server Component
 //! awaits its package's `awaitDictionary`. Compat adapters plug in through [`ExtraCallerContext`], held as
 //! an `Option`: with no `extraCallers` configured it is `None`, every branch
@@ -22,9 +22,9 @@ use crate::{
     extra_caller::ExtraCallerContext,
     packages::{
         ASYNC_COMPONENT_PACKAGE_LIST, GET_INTLAYER, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC,
-        PROMISE_COMBINATOR_NAMES,
+        PROMISE_CALLBACK_METHOD_NAMES, PROMISE_COMBINATOR_NAMES, REACT_USE,
     },
-    pre_pass::CallerMap,
+    pre_pass::{CallerMap, ReactUseNames},
 };
 use std::collections::{BTreeMap, HashSet};
 use swc_core::common::{util::take::Take, DUMMY_SP};
@@ -43,6 +43,8 @@ pub struct TransformVisitor<'a> {
     /// Packages with at least one native call resolving a dictionary overridden
     /// to the `fetch` import mode.
     packages_with_fetch_call: &'a HashSet<String>,
+    /// Local names giving access to React's `use`.
+    react_use_names: &'a ReactUseNames,
     /// Compat adapters, when any were configured for this build.
     extra: Option<ExtraCallerContext<'a>>,
     /// Whether the visited node sits directly in the body of an async function,
@@ -59,6 +61,7 @@ impl<'a> TransformVisitor<'a> {
         caller_map: &'a CallerMap,
         packages_with_dynamic_call: &'a HashSet<String>,
         packages_with_fetch_call: &'a HashSet<String>,
+        react_use_names: &'a ReactUseNames,
         extra: Option<ExtraCallerContext<'a>>,
     ) -> Self {
         Self {
@@ -67,6 +70,7 @@ impl<'a> TransformVisitor<'a> {
             caller_map,
             packages_with_dynamic_call,
             packages_with_fetch_call,
+            react_use_names,
             extra,
             is_in_async_body: false,
             injected_imports: InjectedImports::default(),
@@ -272,6 +276,8 @@ impl<'a> TransformVisitor<'a> {
     /// - `getIntlayer('key').then(…)`, `getIntlayer('key')?.then(…)`
     /// - `Promise.all([getIntlayer('a'), …])`, and `allSettled` / `any` /
     ///   `race`
+    /// - `use(getIntlayer('key'))`, with the `use` of React
+    /// - returned by the callback of a `.then(…)` or `.catch(…)`
     ///
     /// Parentheses and TypeScript casts around the call are looked through.
     fn rewrite_promise_consumed_calls(&mut self, expr: &mut Expr) {
@@ -283,6 +289,9 @@ impl<'a> TransformVisitor<'a> {
             }
             Expr::OptChain(opt_chain) => {
                 if let OptChainBase::Call(call) = &mut *opt_chain.base {
+                    if is_promise_callback_method(&call.callee) {
+                        self.rewrite_promise_callbacks(&mut call.args);
+                    }
                     self.rewrite_then_target(&mut call.callee);
                 }
             }
@@ -310,10 +319,73 @@ impl<'a> TransformVisitor<'a> {
                 }
 
                 if let Callee::Expr(callee) = &mut call.callee {
+                    if self.is_react_use(callee) {
+                        if let Some(argument) = call.args.first_mut() {
+                            if argument.spread.is_none() {
+                                self.rewrite_promise_consumed_value(&mut argument.expr);
+                            }
+                        }
+                        return;
+                    }
+
+                    if is_promise_callback_method(callee) {
+                        self.rewrite_promise_callbacks(&mut call.args);
+                    }
                     self.rewrite_then_target(callee);
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Returns `true` for React's `use` or `React.use`.
+    fn is_react_use(&self, callee: &Expr) -> bool {
+        match callee {
+            Expr::Ident(ident) => self.react_use_names.functions.contains(ident.sym.as_ref()),
+            Expr::Member(member) => {
+                matches!(&*member.obj, Expr::Ident(object) if self.react_use_names.namespaces.contains(object.sym.as_ref()))
+                    && matches!(&member.prop, MemberProp::Ident(property) if property.sym.as_ref() == REACT_USE)
+            }
+            _ => false,
+        }
+    }
+
+    /// Rewrites `value` when it is a call, its consumer resolving it as a
+    /// promise.
+    fn rewrite_promise_consumed_value(&mut self, value: &mut Expr) {
+        if let Expr::Call(call) = unwrap_expr_mut(value) {
+            self.rewrite_promise_consumed_call(call);
+        }
+    }
+
+    /// Rewrites the calls returned by the inline callbacks of a promise method.
+    fn rewrite_promise_callbacks(&mut self, arguments: &mut [ExprOrSpread]) {
+        for argument in arguments {
+            match unwrap_expr_mut(&mut argument.expr) {
+                Expr::Arrow(arrow) if !arrow.is_async => {
+                    self.rewrite_arrow_returned_calls(arrow);
+                }
+                Expr::Fn(function)
+                    if !function.function.is_async && !function.function.is_generator =>
+                {
+                    if let Some(body) = &mut function.function.body {
+                        body.visit_mut_with(&mut ReturnedCallVisitor { transform: self });
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Rewrites the calls returned by an arrow function whose result is
+    /// resolved as a promise.
+    fn rewrite_arrow_returned_calls(&mut self, arrow: &mut ArrowExpr) {
+        if let Some(value) = arrow.body.as_mut_expr() {
+            self.rewrite_promise_consumed_value(value);
+        } else {
+            arrow
+                .body
+                .visit_mut_with(&mut ReturnedCallVisitor { transform: self });
         }
     }
 
@@ -354,6 +426,38 @@ impl<'a> TransformVisitor<'a> {
 
         named.imported = Some(ModuleExportName::Ident(make_ident(replacement)));
     }
+}
+
+/// Rewrites the calls returned by one function body. Nested functions sit in
+/// expressions or declarations, which are not entered: their `return` is theirs.
+struct ReturnedCallVisitor<'visitor, 'a> {
+    transform: &'visitor mut TransformVisitor<'a>,
+}
+
+impl VisitMut for ReturnedCallVisitor<'_, '_> {
+    fn visit_mut_return_stmt(&mut self, statement: &mut ReturnStmt) {
+        if let Some(value) = &mut statement.arg {
+            self.transform.rewrite_promise_consumed_value(value);
+        }
+    }
+
+    fn visit_mut_expr(&mut self, _: &mut Expr) {}
+
+    fn visit_mut_decl(&mut self, _: &mut Decl) {}
+}
+
+/// Returns `true` for a `.then` / `.catch` callee, optional or not.
+fn is_promise_callback_method(callee: &Expr) -> bool {
+    let member = match callee {
+        Expr::Member(member) => member,
+        Expr::OptChain(opt_chain) => match &*opt_chain.base {
+            OptChainBase::Member(member) => member,
+            _ => return false,
+        },
+        _ => return false,
+    };
+
+    matches!(&member.prop, MemberProp::Ident(property) if PROMISE_CALLBACK_METHOD_NAMES.contains(&property.sym.as_ref()))
 }
 
 /// Returns `true` for a `Promise.all` / `allSettled` / `any` / `race` callee.
@@ -422,12 +526,22 @@ impl VisitMut for TransformVisitor<'_> {
     }
 
     fn visit_mut_function(&mut self, function: &mut Function) {
+        if function.is_async {
+            if let Some(body) = &mut function.body {
+                body.visit_mut_with(&mut ReturnedCallVisitor { transform: self });
+            }
+        }
+
         self.visit_in_body(&mut function.params, false);
         self.visit_in_body(&mut function.decorators, false);
         self.visit_in_body(&mut function.body, function.is_async);
     }
 
     fn visit_mut_arrow_expr(&mut self, arrow: &mut ArrowExpr) {
+        if arrow.is_async {
+            self.rewrite_arrow_returned_calls(arrow);
+        }
+
         self.visit_in_body(&mut arrow.params, false);
         self.visit_in_body(&mut arrow.body, arrow.is_async);
     }

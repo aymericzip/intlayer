@@ -22,7 +22,10 @@ import type {
   Plugins,
 } from './getContent';
 import { getDictionary } from './getDictionary';
-import { resolveInterpreterLocaleAsync } from './resolveInterpreterLocale';
+import {
+  resolveInterpreterLocaleAsync,
+  resolveSettledInterpreterLocale,
+} from './resolveInterpreterLocale';
 
 /**
  * Object.prototype methods libraries call on arbitrary values while inspecting
@@ -141,9 +144,9 @@ export const readIntlayer = <
  * Implementation behind every `getIntlayer`: reads the dictionary
  * synchronously and makes the result awaitable (see {@link AwaitableContent}).
  *
- * Awaiting a read without a locale resolves the locale again, the asynchronous
- * resolvers included, and transforms the dictionary with the plugins built for
- * that locale. A read with a locale resolves to its own content.
+ * Awaiting a read resolves to its own content when the locale is already known.
+ * Otherwise the asynchronous resolvers are awaited, and the dictionary is
+ * transformed with the plugins built for the locale they return.
  *
  * Framework bindings call it with their `getPlugins`; core `getIntlayer` with
  * the plugins its caller passed.
@@ -171,7 +174,9 @@ export const getIntlayerWithPlugins = (
     getPluginsForLocale(requestedLocale)
   );
 
-  if (requestedLocale) return toAwaitableContent(content);
+  if (resolveSettledInterpreterLocale(requestedLocale)) {
+    return toAwaitableContent(content);
+  }
 
   return toAwaitableContent(content, async () => {
     // Only an awaited read can wait for request-bound locale sources

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-05
+updatedAt: 2027-01-01
 priority: 5
 title: getIntlayer Function Documentation | intlayer
 description: "Use getIntlayer to read a dictionary's content for a locale anywhere, synchronously or awaited to load a single locale on demand."
@@ -145,7 +145,7 @@ const content = getIntlayer("my-key", "fr"); // Retrieve the content in French i
 const content = await getIntlayer("my-key", "fr"); // Retrieve the content in French using dynamic import to load only the needed locale in the chunk
 ```
 
-- **Only the requested locale is loaded.** For dictionaries in `dynamic` or `fetch` [import mode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md#import-mode), the [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) rewrite `await getIntlayer(...)`, `getIntlayer(...).then(...)` and `Promise.all([getIntlayer(...), ...])` to load the per-locale chunk of the dictionary instead of bundling every locale. Other calls, and `static` dictionaries, keep reading the bundled dictionary.
+- **Only the requested locale is loaded.** For dictionaries in `dynamic` or `fetch` [import mode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md#import-mode), the [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) rewrite the awaited calls to load the per-locale chunk of the dictionary instead of bundling every locale: `await getIntlayer(...)`, `getIntlayer(...).then(...)`, `Promise.all([getIntlayer(...), ...])`, React's `use(getIntlayer(...))`, and a `getIntlayer(...)` returned by an async function or a `.then()` callback. Other calls, such as `format(getIntlayer(...))`, and `static` dictionaries, keep reading the bundled dictionary.
 
 - [import mode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md#import-mode)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
@@ -175,6 +175,27 @@ const [metadata, navigation] = await Promise.all([
 > Awaiting resolves to a plain content object. The value returned without `await` stays readable synchronously, so existing code is unchanged.
 >
 > To cast the result, cast the awaited value (`(await getIntlayer('doc-data', locale)) as Section`), or cast to `PromiseLike<Section>` inside `Promise.all`.
+
+### Inside a React component
+
+Prefer [`useIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useIntlayer.md). In `dynamic` and `fetch` modes it already suspends while the locale loads, and it follows locale switches. In an async Server Component, `await getIntlayer(...)` works too.
+
+React's `use` also reads `getIntlayer`. It helps where a hook is not allowed, in a condition or a loop:
+
+```tsx
+import { use } from "react";
+import { getIntlayer } from "react-intlayer";
+
+const Banner = ({ isVisible, locale }) => {
+  if (!isVisible) return null;
+
+  const { title } = use(getIntlayer("banner", locale));
+
+  return <p>{title}</p>;
+};
+```
+
+> Render it under a `<Suspense>` boundary, and pass the locale: `getIntlayer` does not read the provider. `use` cannot read a dictionary whose root declares a `status`, `value` or `reason` field, because React stores its own state under these names. Use `useIntlayer` for those.
 
 ### Inside a server handler
 

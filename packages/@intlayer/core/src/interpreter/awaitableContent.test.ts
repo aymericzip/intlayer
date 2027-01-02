@@ -50,9 +50,43 @@ describe('toAwaitableContent', () => {
     const content = { title: 'Hello' };
 
     expect(toAwaitableContent(content)).toBe(toAwaitableContent(content));
-    expect(toAwaitableContent(content, async () => content)).toBe(
+  });
+
+  it('never shares a deferred wrapper between reads', () => {
+    const content = { title: 'Hello' };
+
+    expect(toAwaitableContent(content, async () => content)).not.toBe(
       toAwaitableContent(content, async () => content)
     );
+  });
+
+  it('keeps the fields React adds away from the content', () => {
+    const content = { title: 'Hello' };
+    const thenable = toAwaitableContent(content) as typeof content & {
+      status?: string;
+    };
+
+    thenable.status = 'pending';
+
+    expect(thenable.status).toBe('pending');
+    expect(content).toEqual({ title: 'Hello' });
+  });
+
+  it('rejects React tracking on content declaring a state field', () => {
+    const withValue = toAwaitableContent({ value: 'Ten' });
+    const withStatus = toAwaitableContent({ status: 'Active' });
+    const noop = () => {};
+
+    expect(() => Object.assign(withValue, { status: 'pending' })).toThrow(
+      'useIntlayer'
+    );
+    expect(() => withStatus.then(noop, noop)).toThrow('useIntlayer');
+  });
+
+  it('still awaits content declaring a state field', async () => {
+    const content = { status: 'Active', value: 'Ten' };
+
+    expect(await toAwaitableContent(content)).toBe(content);
   });
 
   it('keeps settled and deferred reads of the same content apart', async () => {

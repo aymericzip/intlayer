@@ -76,5 +76,14 @@ pub const ASYNC_COMPONENT_HELPER: &str = "awaitDictionary";
 /// renamed to `useDictionaryDynamic` for the file's dynamic or fetch calls.
 pub const STATIC_READ_HELPER: &str = "useDictionary";
 
+/// Packages exporting the `use` that reads a promise during render.
+pub const REACT_USE_PACKAGE_LIST: &[&str] = &["react", "preact/compat"];
+
+/// Hook of [`REACT_USE_PACKAGE_LIST`] reading a promise during render.
+pub const REACT_USE: &str = "use";
+
+/// Promise methods resolving with what their callback returns.
+pub const PROMISE_CALLBACK_METHOD_NAMES: &[&str] = &["then", "catch"];
+
 /// `Promise` combinators awaiting each element of their array argument.
 pub const PROMISE_COMBINATOR_NAMES: &[&str] = &["all", "allSettled", "any", "race"];

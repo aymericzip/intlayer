@@ -561,6 +561,65 @@ fn get_intlayer_consumed_by_then_or_promise_all_is_an_async_read() {
 }
 
 #[test]
+fn get_intlayer_nested_in_a_promise_consumer_is_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import React, { use as usePromise } from "react";
+        import { getIntlayer } from "react-intlayer";
+        const Named = () => usePromise(getIntlayer("about"));
+        const Namespace = () => React.use(getIntlayer("about"));
+        const load = async () => getIntlayer("about");
+        async function loadBlock(locale) { if (locale) { return getIntlayer("about", locale); } }
+        ready.then(() => { return getIntlayer("about"); }).catch(function () { return getIntlayer("about"); });
+        ready?.then(() => getIntlayer("about"));
+        "#,
+        r#"
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "react-intlayer";
+        import React, { use as usePromise } from "react";
+        import { getDictionary as getIntlayer } from "react-intlayer";
+        const Named = () => usePromise(_getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"));
+        const Namespace = () => React.use(_getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"));
+        const load = async () => _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about");
+        async function loadBlock(locale) { if (locale) { return _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about", locale); } }
+        ready.then(() => { return _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"); }).catch(function () { return _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"); });
+        ready?.then(() => _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"));
+        "#,
+    );
+}
+
+#[test]
+fn get_intlayer_nested_in_any_other_function_is_a_synchronous_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { use } from "./use";
+        import { getIntlayer, useIntlayer } from "react-intlayer";
+        format(getIntlayer("about"));
+        use(getIntlayer("about"));
+        const load = async () => items.map(() => { return getIntlayer("about"); });
+        const Component = () => format(useIntlayer("about"));
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { use } from "./use";
+        import { getDictionary as getIntlayer, useDictionary as useIntlayer } from "react-intlayer";
+        format(getIntlayer(_5sczV2UpZbQ));
+        use(getIntlayer(_5sczV2UpZbQ));
+        const load = async () => items.map(() => { return getIntlayer(_5sczV2UpZbQ); });
+        const Component = () => format(useIntlayer(_5sczV2UpZbQ));
+        "#,
+    );
+}
+
+#[test]
 fn awaited_use_intlayer_is_not_an_async_read() {
     assert_transform(
         |_| TestFolder {

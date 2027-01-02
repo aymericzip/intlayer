@@ -401,6 +401,102 @@ const isPromiseCombinatorArgument = (
   babelTypes.isIdentifier(node.callee.property) &&
   PROMISE_COMBINATOR_NAMES.has(node.callee.property.name);
 
+/** Packages exporting the `use` that reads a promise during render. */
+const REACT_USE_PACKAGE_NAMES: ReadonlySet<string> = new Set([
+  'react',
+  'preact/compat',
+]);
+
+/** Promise methods resolving with what their callback returns. */
+const PROMISE_CALLBACK_METHOD_NAMES: ReadonlySet<string> = new Set([
+  PROMISE_THEN_PROPERTY_NAME,
+  'catch',
+]);
+
+/**
+ * Returns `true` when `calleePath` is React's `use`, imported by name (under
+ * any alias) or read from the React namespace: `use`, `React.use`.
+ */
+const isReactUse = (
+  babelTypes: typeof BabelTypes,
+  calleePath: NodePath<BabelTypes.Node>
+): boolean => {
+  const { node, scope } = calleePath;
+  const isNamespaceRead =
+    babelTypes.isMemberExpression(node) &&
+    !node.computed &&
+    babelTypes.isIdentifier(node.property, { name: 'use' });
+  const importedNode = isNamespaceRead ? node.object : node;
+
+  if (!babelTypes.isIdentifier(importedNode)) return false;
+
+  const specifierPath = scope.getBinding(importedNode.name)?.path;
+  const declarationNode = specifierPath?.parent;
+
+  if (
+    !specifierPath ||
+    !babelTypes.isImportDeclaration(declarationNode) ||
+    !REACT_USE_PACKAGE_NAMES.has(declarationNode.source.value)
+  ) {
+    return false;
+  }
+
+  if (isNamespaceRead) return !specifierPath.isImportSpecifier();
+
+  return (
+    specifierPath.isImportSpecifier() &&
+    babelTypes.isIdentifier(specifierPath.node.imported, { name: 'use' })
+  );
+};
+
+/**
+ * Returns `true` when what `functionPath` returns is resolved as a promise: an
+ * async function, or the inline callback of a `.then(…)` / `.catch(…)`.
+ */
+const isReturnValueAwaited = (
+  babelTypes: typeof BabelTypes,
+  functionPath: NodePath<BabelTypes.Function>
+): boolean => {
+  if (functionPath.node.async) return true;
+  if (functionPath.node.generator) return false;
+
+  const callbackPath = skipTransparentWrappers(babelTypes, functionPath);
+  const consumerPath = callbackPath.parentPath;
+
+  if (
+    callbackPath.listKey !== 'arguments' ||
+    (!consumerPath?.isCallExpression() &&
+      !consumerPath?.isOptionalCallExpression())
+  ) {
+    return false;
+  }
+
+  const { callee } = consumerPath.node;
+
+  return (
+    (babelTypes.isMemberExpression(callee) ||
+      babelTypes.isOptionalMemberExpression(callee)) &&
+    !callee.computed &&
+    babelTypes.isIdentifier(callee.property) &&
+    PROMISE_CALLBACK_METHOD_NAMES.has(callee.property.name)
+  );
+};
+
+/** Function returning the value at `valuePath`, `undefined` when none does. */
+const getReturningFunctionPath = (
+  valuePath: NodePath<BabelTypes.Node>
+): NodePath<BabelTypes.Function> | undefined => {
+  const { parentPath } = valuePath;
+
+  if (parentPath?.isReturnStatement()) {
+    return parentPath.getFunctionParent() ?? undefined;
+  }
+
+  return parentPath?.isArrowFunctionExpression() && valuePath.key === 'body'
+    ? parentPath
+    : undefined;
+};
+
 /**
  * Returns `true` when the value of `callPath` is consumed as a promise rather
  * than read synchronously:
@@ -409,10 +505,13 @@ const isPromiseCombinatorArgument = (
  * - `getIntlayer('key').then(…)`
  * - `Promise.all([getIntlayer('a'), getIntlayer('b')])`, and the other
  *   combinators (`allSettled`, `any`, `race`)
+ * - `use(getIntlayer('key'))`, with the `use` of React
+ * - returned by an async function, or by the callback of a `.then(…)` or
+ *   `.catch(…)`
  *
  * TypeScript casts and parentheses around the call are looked through. Any
- * other position (an argument, a `return`, a variable awaited later) counts as
- * a synchronous read.
+ * other position (an argument of an unknown function, a variable awaited
+ * later) counts as a synchronous read: the consumer may read a field directly.
  */
 export const isPromiseConsumedCall = (
   babelTypes: typeof BabelTypes,
@@ -425,6 +524,18 @@ export const isPromiseConsumedCall = (
   const parentNode = parentPath.node;
 
   if (babelTypes.isAwaitExpression(parentNode)) return true;
+
+  const returningFunctionPath = getReturningFunctionPath(valuePath);
+  if (returningFunctionPath) {
+    return isReturnValueAwaited(babelTypes, returningFunctionPath);
+  }
+
+  if (parentPath.isCallExpression()) {
+    return (
+      parentPath.node.arguments[0] === valuePath.node &&
+      isReactUse(babelTypes, parentPath.get('callee'))
+    );
+  }
 
   const memberRead = getMemberRead(babelTypes, valuePath);
   if (memberRead) {

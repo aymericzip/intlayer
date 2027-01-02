@@ -291,6 +291,7 @@ pub fn process_transform(
         &pre_pass.caller_map,
         &pre_pass.packages_with_dynamic_call,
         &pre_pass.packages_with_fetch_call,
+        &pre_pass.react_use_names,
         extra_caller_context,
     );
     program.visit_mut_with(&mut visitor);
