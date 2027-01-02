@@ -54,12 +54,33 @@ export const getRewriteRules = <
   };
 };
 
+/** A pattern ready to be matched. */
+type CompiledPattern = {
+  regex: RegExp;
+  /**
+   * Literal text every matching path starts with. Comparing it first spares the
+   * regex of the many rules a path has nothing in common with.
+   */
+  literalPrefix: string;
+};
+
 /**
- * Compiled regexes by pattern. Patterns come from the finite set of rewrite
+ * Returns the literal text in front of the first parameter, without its slash:
+ * `/docs/:path*` also matches `/docs`. Empty for a pattern holding other regex
+ * characters, whose literal part cannot be told.
+ */
+const getLiteralPrefix = (pattern: string): string => {
+  const [literal = ''] = pattern.split(':', 1);
+
+  return /[.*+?^${}()|[\]\\]/.test(literal) ? '' : literal.replace(/\/$/, '');
+};
+
+/**
+ * Compiled patterns. Patterns come from the finite set of rewrite
  * rules, while URL localization runs per link, so compiling once pays off.
  * The regexes have no `g` flag, so sharing them is stateless.
  */
-const patternRegexCache = new Map<string, RegExp>();
+const compiledPatternCache = new Map<string, CompiledPattern>();
 
 /**
  * Converts normalized pattern to Regex.
@@ -69,10 +90,10 @@ const patternRegexCache = new Map<string, RegExp>();
  * - :param+ -> (.+) (one or more segments)
  * - :param? -> ([^/]*) (zero or one segment)
  */
-const patternToRegex = (pattern: string): RegExp => {
-  const cachedRegex = patternRegexCache.get(pattern);
+const compilePattern = (pattern: string): CompiledPattern => {
+  const cachedPattern = compiledPatternCache.get(pattern);
 
-  if (cachedRegex) return cachedRegex;
+  if (cachedPattern) return cachedPattern;
 
   const regexString = pattern
     .replace(/\//g, '\\/') // Escape slashes
@@ -83,10 +104,13 @@ const patternToRegex = (pattern: string): RegExp => {
     .replace(/:([^/\\*+?]+)\+/g, '(.+)') // :param+
     .replace(/:([^/\\*+?]+)/g, '([^\\/]+)'); // :param
 
-  const regex = new RegExp(`^${regexString}$`);
-  patternRegexCache.set(pattern, regex);
+  const compiledPattern: CompiledPattern = {
+    regex: new RegExp(`^${regexString}$`),
+    literalPrefix: getLiteralPrefix(pattern),
+  };
+  compiledPatternCache.set(pattern, compiledPattern);
 
-  return regex;
+  return compiledPattern;
 };
 
 /**
@@ -109,7 +133,10 @@ export const extractParams = (
   url: string,
   pattern: string
 ): string[] | null => {
-  const regex = patternToRegex(pattern);
+  const { regex, literalPrefix } = compilePattern(pattern);
+
+  if (!url.startsWith(literalPrefix)) return null;
+
   const match = url.match(regex);
   return match ? match.slice(1) : null;
 };

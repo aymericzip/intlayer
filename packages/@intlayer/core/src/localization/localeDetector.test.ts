@@ -170,3 +170,19 @@ describe('localeDetector', () => {
     ).toBe(Locales.FRENCH);
   });
 });
+
+describe('regional variants', () => {
+  it('should match another region of the same language', () => {
+    expect(getPreferredLanguages('fr-CA,en;q=0.5', ['en', 'fr-FR'])).toEqual([
+      'fr-FR',
+      'en',
+    ]);
+  });
+
+  it('should prefer the closest variant', () => {
+    expect(getPreferredLanguages('en-US', ['en-GB', 'en'])).toEqual([
+      'en',
+      'en-GB',
+    ]);
+  });
+});

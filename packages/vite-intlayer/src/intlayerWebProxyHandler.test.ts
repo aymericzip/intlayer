@@ -1,7 +1,11 @@
 // @vitest-environment node
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { NodeMiddleware } from './intlayerProxyHandler';
-import { runProxyOnWebRequest } from './intlayerWebProxyHandler';
+import {
+  createIntlayerWebProxyHandler,
+  runProxyOnWebRequest,
+} from './intlayerWebProxyHandler';
 
 const request = (url: string, headers: Record<string, string> = {}) => ({
   url: new URL(url),
@@ -117,5 +121,55 @@ describe('runProxyOnWebRequest', () => {
 
     expect(outcome.rewrittenPath).toBeUndefined();
     expect([...outcome.headers]).toEqual([]);
+  });
+});
+
+describe('redirect-loop detection through the Web bridge', () => {
+  const createProxy = () =>
+    createIntlayerWebProxyHandler({
+      configuration: {
+        internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+        routing: { mode: 'prefix-no-default', storage: {} },
+      } as unknown as IntlayerConfig,
+    });
+
+  /** Redirects `/` to `/fr` for 20 requests, and returns the last status. */
+  const getLastStatus = (
+    getClientHeaders: (index: number) => Record<string, string>
+  ): number | undefined => {
+    const proxy = createProxy();
+    let status: number | undefined;
+
+    for (let index = 0; index < 20; index++) {
+      const outcome = proxy({
+        url: new URL('http://localhost/'),
+        headers: new Headers({
+          'accept-language': 'fr',
+          ...getClientHeaders(index),
+        }),
+      });
+      status =
+        outcome.kind === 'response' ? outcome.response.status : undefined;
+    }
+
+    return status;
+  };
+
+  it('does not mix up visitors following the same redirect', () => {
+    // Regression: the bridge dropped `X-Forwarded-For`, so the 11th visitor
+    // within two seconds got a 500
+    expect(
+      getLastStatus((index) => ({ 'x-forwarded-for': `10.0.0.${index}` }))
+    ).toBe(302);
+  });
+
+  it('does not count redirects of unidentified visitors', () => {
+    expect(getLastStatus(() => ({}))).toBe(302);
+  });
+
+  it('still stops a client caught in a loop', () => {
+    spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(getLastStatus(() => ({ 'x-forwarded-for': '10.0.0.1' }))).toBe(500);
   });
 });

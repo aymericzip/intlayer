@@ -27,6 +27,10 @@ describe('getDomainHostname', () => {
     );
   });
 
+  it('should strip the port of a domain without protocol', () => {
+    expect(getDomainHostname('localhost:3001')).toBe('localhost');
+  });
+
   it('should return the input when URL parsing fails', () => {
     expect(getDomainHostname('https://')).toBe('https://');
   });
@@ -39,6 +43,10 @@ describe('getDomainOrigin', () => {
 
   it('should keep an explicit https protocol', () => {
     expect(getDomainOrigin('https://intlayer.cn')).toBe('https://intlayer.cn');
+  });
+
+  it('should drop a trailing slash', () => {
+    expect(getDomainOrigin('https://intlayer.cn/')).toBe('https://intlayer.cn');
   });
 
   it('should keep an explicit http protocol', () => {

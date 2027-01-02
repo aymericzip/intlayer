@@ -185,7 +185,12 @@ const calculateMatchSpecificity = (
     specificityScore |= SpecificityWeight.Prefix;
   } else if (preference.fullLocaleLower === parsedProvided.languageCodeLower) {
     specificityScore |= SpecificityWeight.Broad;
-  } else if (preference.fullLocale !== '*') {
+  } else if (
+    preference.fullLocale !== '*' &&
+    // Another region of the same language (`fr-CA` for `fr-FR`) still matches,
+    // behind every closer one
+    preference.languageCodeLower !== parsedProvided.languageCodeLower
+  ) {
     return null;
   }
 

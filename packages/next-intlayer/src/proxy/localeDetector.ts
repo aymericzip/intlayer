@@ -7,14 +7,7 @@ import type { NextRequest } from 'next/server.js';
  *
  * Headers are provided by the browser and can be used to determine the user's preferred language
  */
-export const localeDetector = (request: NextRequest): LocalesValues => {
-  const negotiatorHeaders: Record<string, string> = {};
-
-  request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+export const localeDetector = (request: NextRequest): LocalesValues =>
+  localeDetectorCore({
+    'accept-language': request.headers.get('accept-language') ?? undefined,
   });
-
-  const locale = localeDetectorCore(negotiatorHeaders);
-
-  return locale;
-};

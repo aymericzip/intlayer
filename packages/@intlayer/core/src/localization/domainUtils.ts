@@ -11,21 +11,26 @@ import type {
 export type LocaleDomainMap = RoutingConfig['domains'];
 
 /**
- * Strips the protocol from a domain string and returns only the hostname.
+ * Strips the protocol, port and path from a domain string and returns only the
+ * hostname.
  *
  * Example:
  *
  * ```ts
  * getDomainHostname('https://intlayer.cn') // 'intlayer.cn'
  * getDomainHostname('intlayer.cn')         // 'intlayer.cn'
+ * getDomainHostname('localhost:3001')      // 'localhost'
  * ```
  *
  * @param domain - A domain value from `routing.domains`, with or without protocol.
  * @returns The bare hostname.
  */
 export const getDomainHostname = (domain: string): string => {
+  // A bare hostname needs no parsing
+  if (!/[:/]/.test(domain)) return domain;
+
   try {
-    return /^https?:\/\//.test(domain) ? new URL(domain).hostname : domain;
+    return new URL(getDomainOrigin(domain)).hostname;
   } catch {
     return domain;
   }
@@ -33,7 +38,7 @@ export const getDomainHostname = (domain: string): string => {
 
 /**
  * Returns the absolute origin for a domain value, prepending `https://`
- * when no protocol is present.
+ * when no protocol is present and dropping a trailing slash.
  *
  * Example:
  *
@@ -46,7 +51,10 @@ export const getDomainHostname = (domain: string): string => {
  * @returns The origin usable as a URL base.
  */
 export const getDomainOrigin = (domain: string): string =>
-  /^https?:\/\//.test(domain) ? domain : `https://${domain}`;
+  (/^https?:\/\//.test(domain) ? domain : `https://${domain}`).replace(
+    /\/+$/,
+    ''
+  );
 
 /**
  * Returns the locale exclusively mapped to a given hostname via `routing.domains`,

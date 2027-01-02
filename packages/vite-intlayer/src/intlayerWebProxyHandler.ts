@@ -48,6 +48,8 @@ const FORWARDED_REQUEST_HEADERS = [
   'cookie',
   'host',
   'accept-language',
+  // Identifies the client, so visitors do not share one redirect-loop counter
+  'x-forwarded-for',
   'x-forwarded-host',
   'x-forwarded-proto',
   'x-nitro-prerender',

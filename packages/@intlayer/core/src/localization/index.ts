@@ -74,12 +74,22 @@ export {
   localizeNavigation,
 } from './localizeNavigation';
 export { getNativeTarget, setNativeTarget } from './nativeTarget';
+export { decodePathname, encodePathname } from './pathEncoding';
 export type { ProxyMode, ProxyStorageSuppressionPurpose } from './proxyMode';
 export {
   formatProxyEnabledMessage,
   isProxyStorageLocaleEnabled,
   resolveProxyMode,
 } from './proxyMode';
+export type {
+  ProxyPrefixStatus,
+  ProxyRedirectAction,
+  ProxyRoutingAction,
+  ProxyRoutingConfiguration,
+  ProxyRoutingRequest,
+  ProxyServeAction,
+} from './proxyRouting';
+export { createProxyRouting } from './proxyRouting';
 export { getPreloadLocale, resolveBrowserLocale } from './resolveBrowserLocale';
 export { getRewriteRules } from './rewriteMatch';
 export type { RoutePatternOptions } from './routePattern';

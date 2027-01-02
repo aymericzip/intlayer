@@ -94,6 +94,23 @@ describe('proxy under a base path', () => {
     );
   });
 
+  it('keeps reserved escapes as the browser sent them', () => {
+    expect(send('/app/fr/a%2Fb')).toBe('/app/fr/a%2Fb');
+    expect(send('/app/en/100%25')).toBe('redirect /app/100%25');
+    expect(send('/app/fr/a%2Fb/logo.png')).toBe('/app/a%2Fb/logo.png');
+  });
+
+  it('hides the prefix of a default-locale pretty URL', () => {
+    const rewrite = { '/about': { en: '/about-us', fr: '/a-propos' } };
+
+    expect(send('/app/en/about-us', { rewrite })).toBe(
+      'redirect /app/about-us'
+    );
+    expect(send('/app/about-us', { rewrite })).toBe('/app/about');
+    // Single-page applications declare the localized path as a route
+    expect(send('/app/fr/a-propos', { rewrite })).toBe('/app/fr/a-propos');
+  });
+
   it('changes nothing when no base path is set', () => {
     expect(send('/detect', { basePath: undefined })).toBe(
       'redirect /fr/detect'

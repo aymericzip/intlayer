@@ -7,6 +7,7 @@ import {
   it,
   vi,
 } from 'bun:test';
+import type { RoutingConfig } from '@intlayer/types/config';
 import type { NextFetchEvent, NextRequest, NextResponse } from 'next/server';
 
 // ── Hoisted mock state ────────────────────────────────────────────────────────
@@ -19,7 +20,7 @@ const mockConfig = vi.hoisted(() => ({
   routing: {
     basePath: '',
     mode: 'prefix-no-default' as string,
-    rewrite: undefined as undefined,
+    rewrite: undefined as RoutingConfig['rewrite'],
     domains: undefined as Record<string, string> | undefined,
   },
 }));
@@ -28,28 +29,6 @@ const mockGetLocaleFromStorage = vi.hoisted(() =>
   vi.fn((_opts: unknown): string | undefined => undefined)
 );
 const mockSetLocaleInStorage = vi.hoisted(() => vi.fn());
-const mockLocaleDetectorFn = vi.hoisted(() =>
-  vi.fn((_req: unknown): string | undefined => undefined)
-);
-const mockGetCanonicalPath = vi.hoisted(() =>
-  vi.fn((path: string, _locale: string, _rules: unknown): string => path)
-);
-const mockResolveLocalizedPath = vi.hoisted(() =>
-  vi.fn(
-    (
-      path: string,
-      _locale: string,
-      _rules: unknown
-    ): { path: string; isRewritten: boolean } => ({
-      path,
-      isRewritten: false,
-    })
-  )
-);
-const mockGetRewriteRules = vi.hoisted(() =>
-  vi.fn((_rewrite: unknown, _type: string): undefined => undefined)
-);
-
 /** Captures the module-scope "proxy enabled" announcement. */
 const mockAppLogger = vi.hoisted(() => vi.fn());
 
@@ -78,16 +57,6 @@ const mockNextResponseActions = vi.hoisted(() => ({
 // that each describe block gets fresh module constants (noPrefix, prefixDefault
 // etc.) computed from the current mockConfig state.
 
-// Spread the actual module so pure helpers (getInternalPath, domain helpers…)
-// keep their real implementations; only the path/rewrite helpers are stubbed.
-vi.mock('@intlayer/core/localization', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  getCanonicalPath: mockGetCanonicalPath,
-  resolveLocalizedPath: mockResolveLocalizedPath,
-  getRewriteRules: mockGetRewriteRules,
-  localeDetector: vi.fn(),
-}));
-
 vi.mock('@intlayer/core/utils', () => ({
   getLocaleFromStorageServer: mockGetLocaleFromStorage,
   setLocaleInStorageServer: mockSetLocaleInStorage,
@@ -98,10 +67,6 @@ vi.mock('@intlayer/core/utils', () => ({
 vi.mock('@intlayer/config/logger', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getAppLogger: () => mockAppLogger,
-}));
-
-vi.mock('./localeDetector', () => ({
-  localeDetector: mockLocaleDetectorFn,
 }));
 
 vi.mock('next/server', () => ({
@@ -189,15 +154,8 @@ const getResponsePathname = (response: MockResponse): string =>
 const getResponseSearch = (response: MockResponse): string =>
   new URL(response.url).search;
 
-/** Clears mock state and restores identity implementations for path helpers. */
-const restorePathMocks = (): void => {
-  mockGetCanonicalPath.mockImplementation((path: string) => path);
-  mockResolveLocalizedPath.mockImplementation((path: string) => ({
-    path,
-    isRewritten: false,
-  }));
-  mockGetRewriteRules.mockReturnValue(undefined);
-  mockLocaleDetectorFn.mockReturnValue(undefined);
+/** Clears the stored locale set by a previous test. */
+const restoreStoredLocale = (): void => {
   mockGetLocaleFromStorage.mockReturnValue(undefined);
 };
 
@@ -248,7 +206,7 @@ describe('intlayerProxy', () => {
       await reimportProxy();
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('rewrites /about to /en/about internally when no stored locale', () => {
       const result = intlayerProxy(makeRequest('/about'));
@@ -336,8 +294,9 @@ describe('intlayerProxy', () => {
       // detector and redirects to /fr/. This must NOT write the cookie, or the
       // first detected locale would become permanently sticky.
       mockSetLocaleInStorage.mockClear();
-      mockLocaleDetectorFn.mockReturnValue('fr');
-      const result = intlayerProxy(makeRequest('/'));
+      const result = intlayerProxy(
+        makeRequest('/', { headers: { 'accept-language': 'fr' } })
+      );
       expect(result.__type).toBe('redirect');
       expect(getResponsePathname(result)).toBe('/fr');
       expect(mockSetLocaleInStorage).not.toHaveBeenCalled();
@@ -358,8 +317,9 @@ describe('intlayerProxy', () => {
     });
 
     it('falls back to defaultLocale when detected locale is not configured', () => {
-      mockLocaleDetectorFn.mockReturnValue('de'); // 'de' not in ['en','fr','es']
-      const result = intlayerProxy(makeRequest('/about'));
+      const result = intlayerProxy(
+        makeRequest('/about', { headers: { 'accept-language': 'de' } })
+      );
       expect(result.__type).toBe('rewrite');
       expect(getResponsePathname(result)).toBe('/en/about');
     });
@@ -414,12 +374,10 @@ describe('intlayerProxy', () => {
       expect(getResponsePathname(result)).toBe('/es/essays');
     });
 
-    it('keeps the locale prefix when a rewritten localized path starts with the locale letters', () => {
+    it('keeps the locale prefix when a rewritten localized path starts with the locale letters', async () => {
       // `'/fresh'.startsWith('/fr')` must not be mistaken for an existing /fr prefix.
-      mockResolveLocalizedPath.mockReturnValue({
-        path: '/fresh',
-        isRewritten: true,
-      });
+      mockConfig.routing.rewrite = { '/tests': { fr: '/fresh' } };
+      await reimportProxy();
       const result = intlayerProxy(makeRequest('/fr/tests'));
       expect(result.__type).toBe('redirect');
       expect(getResponsePathname(result)).toBe('/fr/fresh');
@@ -445,7 +403,7 @@ describe('intlayerProxy', () => {
       await reimportProxy();
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('redirects /about to /en/about (adds default locale prefix)', () => {
       const result = intlayerProxy(makeRequest('/about'));
@@ -535,7 +493,7 @@ describe('intlayerProxy', () => {
       await reimportProxy();
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('passes /about through unchanged (same URL → next())', () => {
       const result = intlayerProxy(makeRequest('/about'));
@@ -630,7 +588,7 @@ describe('intlayerProxy', () => {
       await reimportProxy();
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('redirects /about to /about?locale=en when no locale param present', () => {
       const result = intlayerProxy(makeRequest('/about'));
@@ -655,6 +613,14 @@ describe('intlayerProxy', () => {
 
     it('passes /about?locale=fr through when stored locale matches (next())', () => {
       mockGetLocaleFromStorage.mockReturnValue('fr');
+      const result = intlayerProxy(
+        makeRequest('/about', { search: '?locale=fr' })
+      );
+      expect(result.__type).toBe('next');
+    });
+
+    it('lets ?locale=fr win over another stored locale', () => {
+      mockGetLocaleFromStorage.mockReturnValue('es');
       const result = intlayerProxy(
         makeRequest('/about', { search: '?locale=fr' })
       );
@@ -729,7 +695,7 @@ describe('intlayerProxy', () => {
       };
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('redirects intlayer.org/zh/about → https://intlayer.zh/about', () => {
       const result = intlayerProxy(
@@ -784,6 +750,20 @@ describe('intlayerProxy', () => {
       expect(getResponseSearch(result)).toBe('?ref=home');
     });
 
+    it('reads the domain from the headers when self-hosted', () => {
+      // Regression: `nextUrl.hostname` is `localhost` under `next start`, so
+      // intlayer.zh/about was served in the default locale
+      const headers = { host: 'intlayer.zh' };
+
+      const unprefixed = intlayerProxy(makeRequest('/about', { headers }));
+      expect(unprefixed.__type).toBe('rewrite');
+      expect(getResponsePathname(unprefixed)).toBe('/zh/about');
+
+      expect(intlayerProxy(makeRequest('/zh/about', { headers })).__type).toBe(
+        'next'
+      );
+    });
+
     it('rewrites intlayer.zh/ (root) → /zh internally without a trailing slash', () => {
       const result = intlayerProxy(
         makeRequest('/', { hostname: 'intlayer.zh' })
@@ -825,7 +805,7 @@ describe('intlayerProxy', () => {
       };
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     // ── Redirect tests (constructPath already included basePath) ────────────
 
@@ -940,7 +920,7 @@ describe('intlayerProxy', () => {
       await reimportProxy();
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('uses defaultLocale for prefetch with purpose:prefetch header (ignores stored fr)', () => {
       mockGetLocaleFromStorage.mockReturnValue('fr');
@@ -1007,29 +987,14 @@ describe('intlayerProxy', () => {
       mockConfig.routing = {
         basePath: '',
         mode: 'prefix-no-default',
-        rewrite: undefined,
+        // /a-propos ↔ /about for locale 'fr'
+        rewrite: { '/about': { fr: '/a-propos' } },
         domains: undefined,
       };
       await reimportProxy();
     });
 
-    beforeEach(() => {
-      restorePathMocks();
-      // /a-propos ↔ /about for locale 'fr'
-      mockGetCanonicalPath.mockImplementation(
-        (path: string, locale: string) => {
-          if (locale === 'fr' && path === '/a-propos') return '/about';
-          return path;
-        }
-      );
-      mockResolveLocalizedPath.mockImplementation(
-        (path: string, locale: string) => {
-          if (locale === 'fr' && path === '/about')
-            return { path: '/a-propos', isRewritten: true };
-          return { path, isRewritten: false };
-        }
-      );
-    });
+    beforeEach(restoreStoredLocale);
 
     it('rewrites /fr/a-propos → /fr/about internally (canonical path)', () => {
       const result = intlayerProxy(makeRequest('/fr/a-propos'));
@@ -1045,6 +1010,19 @@ describe('intlayerProxy', () => {
       // isRewritten && '/a-propos' !== '/about' → redirect
       expect(result.__type).toBe('redirect');
       expect(getResponsePathname(result)).toBe('/fr/a-propos');
+    });
+
+    it('serves a percent-encoded localized path', async () => {
+      // Regression: /fr/%C3%A0-propos was redirected to itself
+      const { rewrite } = mockConfig.routing;
+      mockConfig.routing.rewrite = { '/about': { fr: '/à-propos' } };
+      await reimportProxy();
+      const result = intlayerProxy(makeRequest('/fr/%C3%A0-propos'));
+      mockConfig.routing.rewrite = rewrite;
+      await reimportProxy();
+
+      expect(result.__type).toBe('rewrite');
+      expect(getResponsePathname(result)).toBe('/fr/about');
     });
 
     it('redirects /about (stored locale fr) to /fr/a-propos (localized missing-prefix)', () => {
@@ -1100,7 +1078,7 @@ describe('intlayerProxy', () => {
       delete process.env.INTLAYER_ROUTING_MODE;
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('redirects /en/about to /about when env var is prefix-no-default (even though config is prefix-all)', () => {
       // Bug: prefixDefault stayed true → /en/about would pass through (next()).
@@ -1143,7 +1121,7 @@ describe('intlayerProxy', () => {
       };
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('does not crash on getPathLocale when locales is undefined', () => {
       // Previously (locales as Locale[]).find() threw TypeError.
@@ -1185,7 +1163,7 @@ describe('intlayerProxy', () => {
       };
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('does not crash when stripping default locale prefix (/en/about → /about)', () => {
       // Previously (basePath as string).endsWith('/') threw TypeError when basePath
@@ -1245,7 +1223,7 @@ describe('intlayerProxy', () => {
       };
     });
 
-    beforeEach(restorePathMocks);
+    beforeEach(restoreStoredLocale);
 
     it('auto mode under next dev ignores the stored locale on /about', async () => {
       // The point of auto mode: a lingering INTLAYER_LOCALE=fr cookie must not
@@ -1262,9 +1240,10 @@ describe('intlayerProxy', () => {
       // Only the storage read is suppressed — header detection stays active.
       await reimportFor({ enableProxy: undefined, nodeEnv: 'development' });
       mockGetLocaleFromStorage.mockReturnValue('fr');
-      mockLocaleDetectorFn.mockReturnValue('es');
 
-      const result = intlayerProxy(makeRequest('/about'));
+      const result = intlayerProxy(
+        makeRequest('/about', { headers: { 'accept-language': 'es' } })
+      );
       expect(result.__type).toBe('redirect');
       expect(getResponsePathname(result)).toBe('/es/about');
     });

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { RewriteRules, RoutingConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
 import type { NodeMiddleware } from './intlayerProxyHandler';
 
@@ -13,7 +14,7 @@ const mockConfig = vi.hoisted(() => ({
   routing: {
     basePath: '',
     mode: 'prefix-no-default' as string,
-    rewrite: undefined as undefined,
+    rewrite: undefined as RoutingConfig['rewrite'] | RewriteRules,
     domains: undefined as Record<string, string> | undefined,
     // Unset by default, which resolves to the proxy's auto mode.
     enableProxy: undefined as boolean | undefined,
@@ -44,26 +45,11 @@ const mockSetLocaleInStorage = vi.hoisted(() =>
     }
   )
 );
-const mockLocaleDetector = vi.hoisted(() =>
-  vi.fn((_headers: unknown, _locales: unknown, def: string): string => def)
-);
-const mockGetCanonicalPath = vi.hoisted(() =>
-  vi.fn((path: string): string => path)
-);
-const mockResolveLocalizedPath = vi.hoisted(() =>
-  vi.fn((path: string) => ({ path, isRewritten: false }))
-);
-const mockGetRewriteRules = vi.hoisted(() => vi.fn((): unknown => undefined));
-
 // ── Module mocks ──────────────────────────────────────────────────────────────
 
 vi.mock('@intlayer/config/node', () => ({
   getConfiguration: () => mockConfig,
 }));
-vi.mock('@intlayer/config/defaultValues', () => ({
-  ROUTING_MODE: 'prefix-no-default',
-}));
-vi.mock('@intlayer/config/colors', () => ({}));
 const mockLogger = vi.hoisted(() => vi.fn());
 
 vi.mock('@intlayer/config/logger', () => ({
@@ -77,84 +63,6 @@ vi.mock('./dedupePlugin', () => ({
     isPrimary: true,
   }),
 }));
-// The pure helpers below mirror the real implementations in
-// @intlayer/core/src/localization (rewriteUtils.ts / domainUtils.ts).
-// Loading the actual module via importOriginal is not possible here: its
-// import chain pulls in the full @intlayer/config loader (esbuild), which
-// breaks in the jsdom test environment.
-vi.mock('@intlayer/core/localization', () => {
-  const getDomainHostname = (domain: string): string => {
-    try {
-      return /^https?:\/\//.test(domain) ? new URL(domain).hostname : domain;
-    } catch {
-      return domain;
-    }
-  };
-
-  const normalizeBasePath = (basePath?: string): string => {
-    const trimmedBasePath = basePath?.replace(/^\/+|\/+$/g, '');
-
-    return trimmedBasePath ? `/${trimmedBasePath}` : '';
-  };
-
-  return {
-    normalizeBasePath,
-    joinBasePath: (basePath: string, path: string): string =>
-      basePath && path === '/' ? basePath : `${basePath}${path}`,
-    // No test of this file sends a request under a base path: see
-    // intlayerProxyHandler.basePath.test.ts, which runs the real helpers
-    splitBasePath: (pathname: string) => ({ basePath: '', pathname }),
-    getCanonicalPath: mockGetCanonicalPath,
-    resolveLocalizedPath: mockResolveLocalizedPath,
-    getRewriteRules: mockGetRewriteRules,
-    localeDetector: mockLocaleDetector,
-    getInternalPath: (canonicalPath: string, locale: string): string => {
-      const pathWithLeadingSlash = canonicalPath.startsWith('/')
-        ? canonicalPath
-        : `/${canonicalPath}`;
-      if (
-        pathWithLeadingSlash.startsWith(`/${locale}/`) ||
-        pathWithLeadingSlash === `/${locale}`
-      ) {
-        return pathWithLeadingSlash;
-      }
-      return `/${locale}${pathWithLeadingSlash === '/' ? '' : pathWithLeadingSlash}`;
-    },
-    getDomainHostname,
-    getDomainOrigin: (domain: string): string =>
-      /^https?:\/\//.test(domain) ? domain : `https://${domain}`,
-    getLocaleFromDomain: (
-      hostname: string,
-      domains?: Record<string, string>
-    ): string | undefined => {
-      if (!domains) return undefined;
-      const matchingLocales = Object.entries(domains).filter(
-        ([, domain]) =>
-          typeof domain === 'string' && getDomainHostname(domain) === hostname
-      );
-      return matchingLocales.length === 1 ? matchingLocales[0]?.[0] : undefined;
-    },
-    resolveProxyMode: (enableProxy?: boolean): string => {
-      const environmentValue = process.env.INTLAYER_ROUTING_ENABLE_PROXY;
-      if (environmentValue === 'false') return 'disabled';
-      if (environmentValue === 'true') return 'forced';
-      if (enableProxy === false) return 'disabled';
-      if (enableProxy === true) return 'forced';
-      return 'auto';
-    },
-    isProxyStorageLocaleEnabled: (
-      proxyMode: string,
-      isDevServer: boolean
-    ): boolean => !(proxyMode === 'auto' && isDevServer),
-    formatProxyEnabledMessage: (
-      isStorageLocaleSuppressed: boolean,
-      purpose: 'dev' | 'build' = 'dev'
-    ): string =>
-      isStorageLocaleSuppressed
-        ? `Intlayer proxy enabled - storage redirection disabled for ${purpose} purpose`
-        : 'Intlayer proxy enabled',
-  };
-});
 vi.mock('@intlayer/core/utils', () => ({
   getCookie: vi.fn(() => undefined),
   getLocaleFromStorageServer: mockGetLocaleFromStorage,
@@ -211,7 +119,6 @@ describe('createIntlayerProxyHandler (prefix-no-default)', () => {
   beforeEach(async () => {
     vi.resetModules();
     mockGetLocaleFromStorage.mockReturnValue(undefined);
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     handler = mod.createIntlayerProxyHandler();
   });
@@ -279,7 +186,6 @@ describe('createIntlayerProxyHandler (prefix-no-default)', () => {
     // to /fr (never /fr/ — a trailing slash would loop with the framework's
     // trailing-slash normalisation). This must NOT write a cookie, or the
     // first detected locale would become permanently sticky.
-    mockLocaleDetector.mockReturnValue('fr');
     const req = makeReq('/', { 'accept-language': 'fr-FR,fr;q=0.9' });
     const res = makeRes();
     handler(req, res, vi.fn());
@@ -293,7 +199,6 @@ describe('createIntlayerProxyHandler (prefix-no-default)', () => {
     // Regression: `'/friends'.startsWith('/fr')` made constructPath treat the
     // path as already prefixed, redirecting /friends → /friends and returning
     // a 500 through the loop detector.
-    mockLocaleDetector.mockReturnValue('fr');
     const req = makeReq('/friends', { 'accept-language': 'fr-FR,fr;q=0.9' });
     const res = makeRes();
     handler(req, res, vi.fn());
@@ -307,13 +212,14 @@ describe('createIntlayerProxyHandler (prefix-no-default)', () => {
     // Regression: the loop counter was keyed only by URL pair, so 11 different
     // visitors hitting the same legitimate redirect within the TTL received 500s.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    mockLocaleDetector.mockReturnValue('fr');
-
     // 11 redirects for the same URL pair from DIFFERENT clients: all succeed.
     for (let clientIndex = 0; clientIndex <= 10; clientIndex++) {
       const res = makeRes();
       handler(
-        makeReq('/', { 'x-forwarded-for': `10.0.0.${clientIndex}` }),
+        makeReq('/', {
+          'accept-language': 'fr',
+          'x-forwarded-for': `10.0.0.${clientIndex}`,
+        }),
         res,
         vi.fn()
       );
@@ -325,7 +231,10 @@ describe('createIntlayerProxyHandler (prefix-no-default)', () => {
     for (let attempt = 0; attempt <= 10; attempt++) {
       lastRes = makeRes();
       handler(
-        makeReq('/', { 'x-forwarded-for': '10.0.0.99' }),
+        makeReq('/', {
+          'accept-language': 'fr',
+          'x-forwarded-for': '10.0.0.99',
+        }),
         lastRes,
         vi.fn()
       );
@@ -358,7 +267,6 @@ describe('createIntlayerProxyHandler (routing.enableProxy modes)', () => {
     vi.resetModules();
     mockConfig.routing.enableProxy = enableProxy;
     mockGetLocaleFromStorage.mockReturnValue('fr');
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     return mod.createIntlayerProxyHandler({ isDevServer });
   };
@@ -392,9 +300,6 @@ describe('createIntlayerProxyHandler (routing.enableProxy modes)', () => {
       enableProxy: undefined,
       isDevServer: true,
     });
-    // Set after createHandler: the helper resets the detector to its
-    // default-locale implementation.
-    mockLocaleDetector.mockReturnValue('fr');
     const req = makeReq('/', { 'accept-language': 'fr-FR,fr;q=0.9' });
     const res = makeRes();
     handler(req, res, vi.fn());
@@ -472,7 +377,6 @@ describe('createIntlayerProxyHandler (prerendering)', () => {
   const createProductionHandler = async (): Promise<ProxyHandler> => {
     vi.resetModules();
     mockGetLocaleFromStorage.mockReturnValue('fr');
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     return mod.createIntlayerProxyHandler();
   };
@@ -562,7 +466,6 @@ describe('intlayerProxy (preview server registration)', () => {
   const mountNitroPreviewHandler = async () => {
     vi.resetModules();
     mockGetLocaleFromStorage.mockReturnValue('fr');
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     const plugin = mod.intlayerProxy();
     resolveConfig(plugin, {
@@ -651,7 +554,6 @@ describe('intlayerProxy (preview server registration)', () => {
   ) => {
     vi.resetModules();
     mockGetLocaleFromStorage.mockReturnValue('fr');
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     const plugin = mod.intlayerProxy();
     resolveConfig(plugin, { plugins: [{ name: plugin.name }] });
@@ -803,7 +705,6 @@ describe('createIntlayerProxyHandler (search-params)', () => {
     vi.resetModules();
     mockConfig.routing.mode = 'search-params';
     mockGetLocaleFromStorage.mockReturnValue(undefined);
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     handler = mod.createIntlayerProxyHandler();
   });
@@ -820,7 +721,7 @@ describe('createIntlayerProxyHandler (search-params)', () => {
     handler(req, res, vi.fn());
 
     expect(res.writeHead).toHaveBeenCalledWith(302, {
-      Location: '/x?locale=en',
+      Location: '/evil.com/x?locale=en',
     });
   });
 
@@ -846,7 +747,6 @@ describe('createIntlayerProxyHandler (no-prefix)', () => {
     vi.resetModules();
     mockConfig.routing.mode = 'no-prefix';
     mockGetLocaleFromStorage.mockReturnValue(undefined);
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
     const mod = await import('./intlayerProxyPlugin');
     handler = mod.createIntlayerProxyHandler();
   });
@@ -875,26 +775,13 @@ describe('createIntlayerProxyHandler (no-prefix)', () => {
 describe('createIntlayerProxyHandler (rewrite rules)', () => {
   // Mirrors `routing.rewrite: { '/contact': { en: '/contact', fr: '/contactez-nous' } }`
   // as normalised by `getRewriteRules(..., 'url')`.
-  const rules = {
+  const rules: RewriteRules = {
     rules: [
       {
         canonical: '/contact',
         localized: { en: '/contact', fr: '/contactez-nous', es: '/contacto' },
       },
     ],
-  };
-
-  /** Localized path → canonical, restricted to the given locale like the real helper. */
-  const canonicalPath = (path: string, locale?: string): string => {
-    for (const rule of rules.rules) {
-      const locales = locale ? [locale] : Object.keys(rule.localized);
-      for (const candidate of locales) {
-        const localized =
-          rule.localized[candidate as keyof typeof rule.localized];
-        if (localized === path) return rule.canonical;
-      }
-    }
-    return path;
   };
 
   let handler: (
@@ -913,30 +800,12 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
     mockConfig.internationalization.locales = ['en', 'fr', 'es'];
     mockConfig.internationalization.defaultLocale = 'en';
     mockGetLocaleFromStorage.mockReturnValue(undefined);
-    mockGetRewriteRules.mockReturnValue(rules);
-    mockGetCanonicalPath.mockImplementation(canonicalPath as never);
-    mockResolveLocalizedPath.mockImplementation(((
-      path: string,
-      locale: string
-    ) => {
-      const rule = rules.rules.find((entry) => entry.canonical === path);
-      const localized = rule?.localized[locale as keyof typeof rule.localized];
-      return {
-        path: localized ?? path,
-        isRewritten: Boolean(localized) && localized !== path,
-      };
-    }) as never);
+    mockConfig.routing.rewrite = rules;
     await loadHandler();
   });
 
   afterEach(() => {
-    mockGetRewriteRules.mockReturnValue(undefined);
-    mockGetCanonicalPath.mockImplementation((path: string) => path);
-    mockResolveLocalizedPath.mockImplementation((path: string) => ({
-      path,
-      isRewritten: false,
-    }));
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
+    mockConfig.routing.rewrite = undefined;
     mockConfig.routing.mode = 'prefix-no-default';
   });
 
@@ -946,8 +815,6 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
     // a Spanish-preferring visitor hitting the default locale's own pretty URL.
     mockConfig.internationalization.defaultLocale = 'fr';
     await loadHandler();
-    mockLocaleDetector.mockReturnValue('en');
-
     const next = vi.fn();
     const req = makeReq('/contactez-nous', { 'accept-language': 'en-US,en' });
     const res = makeRes();
@@ -962,8 +829,6 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
     // Regression: with Accept-Language: en, /contactez-nous matched no English
     // rule, so the proxy treated it as unlocalized and redirected to
     // /en/contactez-nous — a URL no locale owns, hence a 404.
-    mockLocaleDetector.mockReturnValue('en');
-
     const req = makeReq('/contactez-nous', { 'accept-language': 'en-US,en' });
     const res = makeRes();
     handler(req, res, vi.fn());
@@ -988,8 +853,6 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
   it('leaves the default locale unprefixed canonical path alone', () => {
     // /contact is both the canonical path and the English localized path, so
     // it carries no locale signal and must not hijack locale resolution.
-    mockLocaleDetector.mockReturnValue('en');
-
     const next = vi.fn();
     const req = makeReq('/contact');
     const res = makeRes();
@@ -1063,8 +926,6 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
   it('resolves the locale from the pretty path in no-prefix mode', async () => {
     mockConfig.routing.mode = 'no-prefix';
     await loadHandler();
-    mockLocaleDetector.mockReturnValue('en');
-
     const next = vi.fn();
     const req = makeReq('/contactez-nous', { 'accept-language': 'en-US,en' });
     const res = makeRes();
@@ -1078,25 +939,13 @@ describe('createIntlayerProxyHandler (rewrite rules)', () => {
 describe('createIntlayerProxyHandler (percent-encoded rewrite rules)', () => {
   // A rule is written with the characters the locale uses, while the browser
   // sends them percent-encoded — the proxy has to decode before matching.
-  const rules = {
+  const rules: RewriteRules = {
     rules: [
       {
         canonical: '/releases/v8',
         localized: { en: '/releases/v8', ru: '/релизы/v8' },
       },
     ],
-  };
-
-  const canonicalPath = (path: string, locale?: string): string => {
-    for (const rule of rules.rules) {
-      const locales = locale ? [locale] : Object.keys(rule.localized);
-      for (const candidate of locales) {
-        const localized =
-          rule.localized[candidate as keyof typeof rule.localized];
-        if (localized === path) return rule.canonical;
-      }
-    }
-    return path;
   };
 
   let handler: (
@@ -1110,32 +959,14 @@ describe('createIntlayerProxyHandler (percent-encoded rewrite rules)', () => {
     mockConfig.internationalization.locales = ['en', 'ru'];
     mockConfig.internationalization.defaultLocale = 'en';
     mockGetLocaleFromStorage.mockReturnValue(undefined);
-    mockGetRewriteRules.mockReturnValue(rules);
-    mockGetCanonicalPath.mockImplementation(canonicalPath as never);
-    mockResolveLocalizedPath.mockImplementation(((
-      path: string,
-      locale: string
-    ) => {
-      const rule = rules.rules.find((entry) => entry.canonical === path);
-      const localized = rule?.localized[locale as keyof typeof rule.localized];
-      return {
-        path: localized ?? path,
-        isRewritten: Boolean(localized) && localized !== path,
-      };
-    }) as never);
+    mockConfig.routing.rewrite = rules;
     const mod = await import('./intlayerProxyPlugin');
     handler = mod.createIntlayerProxyHandler();
   });
 
   afterEach(() => {
     mockConfig.internationalization.locales = ['en', 'fr', 'es'];
-    mockGetRewriteRules.mockReturnValue(undefined);
-    mockGetCanonicalPath.mockImplementation((path: string) => path);
-    mockResolveLocalizedPath.mockImplementation((path: string) => ({
-      path,
-      isRewritten: false,
-    }));
-    mockLocaleDetector.mockImplementation((_h, _l, def: string) => def);
+    mockConfig.routing.rewrite = undefined;
   });
 
   it('serves a percent-encoded pretty URL instead of redirecting it away', () => {
@@ -1154,8 +985,6 @@ describe('createIntlayerProxyHandler (percent-encoded rewrite rules)', () => {
   it('resolves the locale a percent-encoded pretty URL declares', () => {
     // The path names its locale, so an unprefixed request must be redirected
     // to that locale rather than to the negotiated one.
-    mockLocaleDetector.mockReturnValue('en');
-
     const req = makeReq('/%D1%80%D0%B5%D0%BB%D0%B8%D0%B7%D1%8B/v8', {
       'accept-language': 'en-US,en',
     });
