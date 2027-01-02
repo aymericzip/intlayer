@@ -1,7 +1,7 @@
 ---
 import { useLocale } from 'astro-intlayer';
-import { defaultLocale, getPathWithoutLocale } from 'intlayer';
-import { getPageUrl, toOpenGraphLocale } from '../../utils/seo';
+import { defaultLocale, getOgLocale, getPathWithoutLocale } from 'intlayer';
+import { getPageUrl } from '../../utils/seo';
 
 type Props = {
   title: string;
@@ -36,14 +36,14 @@ const pageUrl = getPageUrl(locale, pathname);
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={pageUrl} />
-<meta property="og:locale" content={toOpenGraphLocale(locale)} />
+<meta property="og:locale" content={getOgLocale(locale)} />
 {
   availableLocales
     .filter((alternateLocale) => alternateLocale !== locale)
     .map((alternateLocale) => (
       <meta
         property="og:locale:alternate"
-        content={toOpenGraphLocale(alternateLocale)}
+        content={getOgLocale(alternateLocale)}
       />
     ))
 }

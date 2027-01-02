@@ -2,6 +2,7 @@ import {
   defaultLocale,
   getIntlayer,
   getMultilingualUrls,
+  getOgLocale,
   localeMap,
 } from 'intlayer';
 import type { Metadata } from 'next';
@@ -18,7 +19,7 @@ import type { SourceFile } from '../../components/ui/CodeViewer';
 import { FeatureCard } from '../../components/ui/FeatureCard';
 import { featureCards } from '../../features/featureCards';
 import { readSources } from '../../features/readSources';
-import { getPageUrl, SITE_URL, toOpenGraphLocale } from '../../utils/siteUrl';
+import { getPageUrl, SITE_URL } from '../../utils/siteUrl';
 
 /**
  * Localized `<head>` of the page: title, description, canonical and
@@ -48,12 +49,12 @@ export const generateMetadata = async ({
       title: metadata.title,
       description: hero.description,
       url: canonicalUrl,
-      locale: toOpenGraphLocale(locale),
+      locale: getOgLocale(locale),
       alternateLocale: localeMap(
         ({ locale: alternateLocale }) => alternateLocale
       )
         .filter((alternateLocale) => alternateLocale !== locale)
-        .map(toOpenGraphLocale),
+        .map(getOgLocale),
     },
     twitter: {
       card: 'summary',

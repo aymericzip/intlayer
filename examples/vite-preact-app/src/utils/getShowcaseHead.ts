@@ -2,6 +2,7 @@ import {
   defaultLocale,
   getIntlayer,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -11,10 +12,6 @@ import { SITE_URL } from './siteUrl';
 /** Absolute URL of the page in a locale. */
 const getPageUrl = (locale: LocalesValues): string =>
   getLocalizedUrl(`${SITE_URL}/`, locale);
-
-/** Open Graph locale form: `en-GB` becomes `en_GB`. */
-const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /**
  * Localized `<head>` of the showcase, shared by the pre-render and the client:
@@ -64,7 +61,7 @@ export const getShowcaseHead = (locale: LocalesValues): HeadTag[] => {
     { tag: 'meta', attributes: { property: 'og:url', content: pageUrl } },
     {
       tag: 'meta',
-      attributes: { property: 'og:locale', content: toOpenGraphLocale(locale) },
+      attributes: { property: 'og:locale', content: getOgLocale(locale) },
     },
     ...localeMap(({ locale: alternateLocale }) => alternateLocale)
       .filter((alternateLocale) => alternateLocale !== locale)
@@ -72,7 +69,7 @@ export const getShowcaseHead = (locale: LocalesValues): HeadTag[] => {
         tag: 'meta',
         attributes: {
           property: 'og:locale:alternate',
-          content: toOpenGraphLocale(alternateLocale),
+          content: getOgLocale(alternateLocale),
         },
       })),
     { tag: 'meta', attributes: { name: 'twitter:card', content: 'summary' } },

@@ -1,7 +1,6 @@
-import { localeMap } from 'intlayer';
+import { getOgLocale, localeMap } from 'intlayer';
 import type { FC } from 'react';
 import { useLocale } from 'react-intlayer';
-import { getOpenGraphLocale } from '../../utils/getShowcaseHead';
 
 /**
  * One `og:locale:alternate` tag per other locale. React moves them to
@@ -16,7 +15,7 @@ export const OpenGraphAlternateLocales: FC = () => {
       <meta
         key={locale}
         property="og:locale:alternate"
-        content={getOpenGraphLocale(locale)}
+        content={getOgLocale(locale)}
       />
     ));
 };

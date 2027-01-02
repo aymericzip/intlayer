@@ -4,6 +4,7 @@ import {
   getIntlayer,
   getLocaleLang,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -31,10 +32,6 @@ export type ShowcaseHead = {
 const getPageUrl = (locale: LocalesValues): string =>
   getLocalizedUrl(`${SITE_URL}/`, locale);
 
-/** `en-GB` → `en_GB`, the form Open Graph expects. */
-const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
-
 /**
  * Title, description, canonical URL, `hreflang` alternates and Open Graph
  * locales of the showcase page in the given locale.
@@ -57,11 +54,11 @@ export const getShowcaseHead = (
       })),
       { hreflang: 'x-default', href: getPageUrl(defaultLocale) },
     ],
-    openGraphLocale: toOpenGraphLocale(locale),
+    openGraphLocale: getOgLocale(locale),
     openGraphAlternateLocales: localeMap(
       ({ locale: alternateLocale }) => alternateLocale
     )
       .filter((alternateLocale) => alternateLocale !== locale)
-      .map(toOpenGraphLocale),
+      .map(getOgLocale),
   };
 };

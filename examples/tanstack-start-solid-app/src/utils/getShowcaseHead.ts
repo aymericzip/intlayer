@@ -2,14 +2,11 @@ import {
   defaultLocale,
   getIntlayer,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
 import { SITE_URL } from './siteUrl';
-
-/** Locale as Open Graph writes it: `en-GB` → `en_GB`. */
-export const getOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /**
  * Localized `<head>` of the showcase: title, description, canonical URL, one
@@ -31,7 +28,7 @@ export const getShowcaseHead = (locale: LocalesValues = defaultLocale) => {
       { property: 'og:title', content: metadata.title },
       { property: 'og:description', content: hero.description },
       { property: 'og:url', content: getUrl(locale) },
-      { property: 'og:locale', content: getOpenGraphLocale(locale) },
+      { property: 'og:locale', content: getOgLocale(locale) },
       { name: 'twitter:card', content: 'summary' },
     ],
     links: [

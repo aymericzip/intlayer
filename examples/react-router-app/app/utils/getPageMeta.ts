@@ -1,6 +1,7 @@
 import {
   defaultLocale,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -14,10 +15,6 @@ type PageMetaOptions = {
   /** Path of the page without its locale, such as `/`. */
   path: string;
 };
-
-/** Open Graph form of a locale: `en-GB` → `en_GB`. */
-const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /**
  * Localized `<head>` of a page, for the `meta` export of its route: title,
@@ -57,12 +54,12 @@ export const getPageMeta = ({
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
     { property: 'og:url', content: canonicalUrl },
-    { property: 'og:locale', content: toOpenGraphLocale(locale) },
+    { property: 'og:locale', content: getOgLocale(locale) },
     ...localeMap(({ locale: alternateLocale }) => alternateLocale)
       .filter((alternateLocale) => alternateLocale !== locale)
       .map((alternateLocale) => ({
         property: 'og:locale:alternate',
-        content: toOpenGraphLocale(alternateLocale),
+        content: getOgLocale(alternateLocale),
       })),
     { name: 'twitter:card', content: 'summary' },
   ];

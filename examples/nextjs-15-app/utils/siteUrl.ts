@@ -8,7 +8,3 @@ export const SITE_URL = (
 /** Absolute URL of a page in the given locale. */
 export const getPageUrl = (locale: LocalesValues, path = '/'): string =>
   getLocalizedUrl(`${SITE_URL}${path}`, locale);
-
-/** `en-GB` → `en_GB`, the form Open Graph expects. */
-export const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');

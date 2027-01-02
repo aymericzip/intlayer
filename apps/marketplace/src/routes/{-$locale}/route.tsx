@@ -1,6 +1,12 @@
 import { Marketplace_Origin } from '@intlayer/design-system/routes';
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
-import { getIntlayer, getLocalizedUrl, validatePrefix } from 'intlayer';
+import {
+  defaultLocale,
+  getIntlayer,
+  getLocalizedUrl,
+  getOgLocale,
+  validatePrefix,
+} from 'intlayer';
 import type { FC } from 'react';
 import { Footer } from '#components/Footer';
 import { Navbar } from '#components/Navbar';
@@ -54,6 +60,10 @@ export const Route = createFileRoute('/{-$locale}')({
           content: Array.isArray(keywords)
             ? keywords.join(', ')
             : String(keywords),
+        },
+        {
+          property: 'og:locale',
+          content: getOgLocale(params.locale ?? defaultLocale),
         },
         { property: 'og:title', content: openGraph?.title ?? title },
         { property: 'og:description', content: description },

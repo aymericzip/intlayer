@@ -1,6 +1,7 @@
 import {
   defaultLocale,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -11,10 +12,6 @@ import { SITE_URL } from '../utils/siteUrl';
 /** Absolute URL of the page in a locale. */
 const getPageUrl = (locale: LocalesValues): string =>
   getLocalizedUrl(`${SITE_URL}/`, locale);
-
-/** Open Graph locale form: `en-GB` becomes `en_GB`. */
-const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /**
  * Localized `<head>` tags of the showcase, rendered on the server for the
@@ -49,14 +46,14 @@ export const ShowcaseHead = (_handle: Handle) => () => {
       <meta property="og:title" content={metadata.title} />
       <meta property="og:description" content={hero.description} />
       <meta property="og:url" content={pageUrl} />
-      <meta property="og:locale" content={toOpenGraphLocale(locale)} />
+      <meta property="og:locale" content={getOgLocale(locale)} />
       {localeMap(({ locale: alternateLocale }) => alternateLocale)
         .filter((alternateLocale) => alternateLocale !== locale)
         .map((alternateLocale) => (
           <meta
             key={alternateLocale}
             property="og:locale:alternate"
-            content={toOpenGraphLocale(alternateLocale)}
+            content={getOgLocale(alternateLocale)}
           />
         ))}
       <meta name="twitter:card" content="summary" />

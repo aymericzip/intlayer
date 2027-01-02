@@ -4,6 +4,7 @@ import {
   getIntlayer,
   getLocaleLang,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -11,10 +12,6 @@ import { computed } from 'vue';
 import { useLocale } from 'vue-intlayer';
 import { useHead, useRuntimeConfig, useSeoMeta } from '#imports';
 import { toSiteUrl } from '#shared/utils/siteUrl';
-
-/** Open Graph locale form: `en-GB` becomes `en_GB`. */
-const toOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /**
  * Localized `<head>` of the showcase: `<html lang dir>`, title, description,
@@ -66,12 +63,12 @@ export const useShowcaseHead = () => {
     ogTitle: () => pageText.value.title,
     ogDescription: () => pageText.value.description,
     ogUrl: () => pageUrl.value,
-    ogLocale: () => toOpenGraphLocale(locale.value),
+    ogLocale: () => getOgLocale(locale.value),
     // Unhead keeps every `og:locale:alternate`: it is an arrayable property
     ogLocaleAlternate: () =>
       localeMap(({ locale: alternateLocale }) => alternateLocale)
         .filter((alternateLocale) => alternateLocale !== locale.value)
-        .map(toOpenGraphLocale),
+        .map(getOgLocale),
     twitterCard: 'summary',
   });
 };

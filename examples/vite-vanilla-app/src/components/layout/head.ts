@@ -3,6 +3,7 @@ import {
   getHTMLTextDir,
   getLocaleLang,
   getLocalizedUrl,
+  getOgLocale,
   type LocalesValues,
   localeMap,
 } from 'intlayer';
@@ -23,10 +24,6 @@ export type ShowcaseHead = {
   dir: 'ltr' | 'rtl' | 'auto';
   tags: HeadTag[];
 };
-
-/** Locale as Open Graph writes it: `en-GB` → `en_GB`. */
-export const getOpenGraphLocale = (locale: LocalesValues): string =>
-  locale.replace('-', '_');
 
 /** Absolute URL of the page in a locale: `https://…/fr`. */
 const getPageUrl = (locale: LocalesValues): string =>
@@ -76,13 +73,13 @@ export const getShowcaseHead = (locale: LocalesValues): ShowcaseHead => {
       meta({ property: 'og:title', content: title }),
       meta({ property: 'og:description', content: description }),
       meta({ property: 'og:url', content: getPageUrl(locale) }),
-      meta({ property: 'og:locale', content: getOpenGraphLocale(locale) }),
+      meta({ property: 'og:locale', content: getOgLocale(locale) }),
       ...localeMap(({ locale: alternateLocale }) => alternateLocale)
         .filter((alternateLocale) => alternateLocale !== locale)
         .map((alternateLocale) =>
           meta({
             property: 'og:locale:alternate',
-            content: getOpenGraphLocale(alternateLocale),
+            content: getOgLocale(alternateLocale),
           })
         ),
       meta({ name: 'twitter:card', content: 'summary' }),

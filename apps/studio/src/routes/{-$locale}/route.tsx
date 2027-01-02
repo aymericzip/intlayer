@@ -1,5 +1,11 @@
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
-import { getIntlayer, getLocalizedUrl, validatePrefix } from 'intlayer';
+import {
+  defaultLocale,
+  getIntlayer,
+  getLocalizedUrl,
+  getOgLocale,
+  validatePrefix,
+} from 'intlayer';
 import type { FC } from 'react';
 import { useHotDataLoading } from '#hooks/useHotDataLoading.tsx';
 import { useSessionRouterListener } from '#hooks/useSessionRouterListener.ts';
@@ -43,6 +49,10 @@ export const Route = createFileRoute('/{-$locale}')({
         {
           name: 'keywords',
           content: keywords.join(', '),
+        },
+        {
+          property: 'og:locale',
+          content: getOgLocale(params.locale ?? defaultLocale),
         },
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },

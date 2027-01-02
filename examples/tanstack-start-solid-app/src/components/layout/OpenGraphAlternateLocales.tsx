@@ -1,7 +1,6 @@
 import { useHead } from '@solidjs/web';
-import { localeMap } from 'intlayer';
+import { getOgLocale, localeMap } from 'intlayer';
 import { useLocale } from 'solid-intlayer';
-import { getOpenGraphLocale } from '../../utils/getShowcaseHead';
 
 /**
  * One `og:locale:alternate` tag per other locale, given to Solid's head
@@ -19,7 +18,7 @@ export const OpenGraphAlternateLocales = () => {
         key: `og:locale:alternate:${locale}`,
         props: {
           property: 'og:locale:alternate',
-          content: getOpenGraphLocale(locale),
+          content: getOgLocale(locale),
         },
       }))
   );
