@@ -11,7 +11,8 @@ import type {
 } from '@intlayer/core/markdown';
 import {
   type CompileOptions,
-  compile,
+  compileWithOptions,
+  createHTMLRuntime,
   parseMarkdown as coreParseMarkdown,
   renderMarkdownAst as coreRenderMarkdownAst,
 } from '@intlayer/core/markdown';
@@ -45,73 +46,8 @@ export type IntlayerMarkdownProvider = {
   renderMarkdown: RenderMarkdownFunction;
 };
 
-// Minimal runtime to generate HTML strings
-/**
- * Writes a style object, as the compiler parses `style="…"` into
- * (`{ fontSize: '2em' }`), back to CSS text (`font-size:2em`).
- */
-const toStyleText = (style: Record<string, unknown>): string =>
-  Object.entries(style)
-    .filter(([, value]) => value !== undefined && value !== null)
-    .map(
-      ([property, value]) =>
-        `${property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}:${String(value)}`
-    )
-    .join(';');
-
-export const htmlRuntime: MarkdownRuntime = {
-  createElement: (tag: string | any, props: any, ...children: any[]) => {
-    if (typeof tag !== 'string') {
-      // Handle non-string tags if necessary (e.g. components), or fallback to div
-      if (tag === htmlRuntime.Fragment) {
-        return children.join('');
-      }
-      return '';
-    }
-
-    const attrs = props
-      ? Object.entries(props)
-          .map(([k, v]) => {
-            if (k === 'key' || v === undefined || v === null) return '';
-            const key = k === 'className' ? 'class' : k;
-            const attributeValue =
-              key === 'style' && typeof v === 'object'
-                ? toStyleText(v as Record<string, unknown>)
-                : String(v);
-
-            return `${key}="${attributeValue.replace(/"/g, '&quot;')}"`;
-          })
-          .filter(Boolean)
-          .join(' ')
-      : '';
-
-    const childrenStr = children.join('');
-    const voidTags = [
-      'area',
-      'base',
-      'br',
-      'col',
-      'embed',
-      'hr',
-      'img',
-      'input',
-      'link',
-      'meta',
-      'param',
-      'source',
-      'track',
-      'wbr',
-    ];
-
-    if (voidTags.includes(tag)) {
-      return `<${tag} ${attrs} />`;
-    }
-
-    return `<${tag}${attrs ? ` ${attrs}` : ''}>${childrenStr}</${tag}>`;
-  },
-  cloneElement: (element: any, _props: any) => element, // Not really supported for strings
-  Fragment: Symbol('Fragment'),
-};
+/** Renders markdown to HTML strings. Angular components render nothing. */
+export const htmlRuntime: MarkdownRuntime = createHTMLRuntime(() => '');
 
 /**
  * Intermediate AST produced by `parseMarkdown`.
@@ -181,7 +117,7 @@ export const compileMarkdown = (
   options: any = {}
 ): string => {
   if (typeof input === 'string') {
-    return compile(input, { ...options, runtime: htmlRuntime }) as string;
+    return compileWithOptions(input, htmlRuntime, options) as string;
   }
 
   const {

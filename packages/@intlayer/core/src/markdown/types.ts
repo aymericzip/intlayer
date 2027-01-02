@@ -1,5 +1,3 @@
-import type { RuleScopeValue } from './constants';
-
 // ============================================================================
 // RUNTIME TYPES - Framework adapters provide these
 // ============================================================================
@@ -51,6 +49,13 @@ export type MarkdownRuntime = {
     tag: HTMLTag,
     props: Record<string, any>
   ) => Record<string, any>;
+
+  /**
+   * Escape a text, for the runtimes concatenating HTML strings. Left out, the
+   * text is passed as is to `createElement`, which must not read it as HTML.
+   * @param isLiteral - Whether an entity (`&lt;`) must be displayed as written
+   */
+  escapeText?: (text: string, isLiteral: boolean) => string;
 
   /**
    * Adapter-specific helpers can be exposed without coupling core.
@@ -364,43 +369,27 @@ export type RuleOutput = (
  * Rule definition for parsing and rendering markdown.
  */
 export type Rule<ParserOutput = ParserResult> = {
-  /** Match function - returns regex match or null */
-  _match: (
-    source: string,
-    state: ParseState,
-    prevCapturedString?: string
-  ) => RegExpMatchArray | null;
+  /** Type of the nodes the rule renders. */
+  _type: string;
 
-  /** Priority order for rule application */
-  _order: number;
-
-  /** Parse function - converts regex capture to AST node */
-  _parse: Parser<Omit<ParserOutput, 'type'>>;
+  /** Scopes the rule applies in, one of the `SCOPE_*` bitmasks. */
+  _scope: number;
 
   /**
-   * Optional fast check that can quickly determine if this rule
-   * should even be attempted.
+   * ASCII characters a source must start with for the rule to be tried. Left
+   * out, the rule is tried on every source.
    */
-  _qualify?: string[] | ((source: string, state: ParseState) => boolean);
+  _firstChars?: string;
 
-  /**
-   * Optional ASCII charCodes that can trigger this rule.
-   * If provided, the rule is only evaluated when source starts with one of these characters.
-   */
-  _firstChars?: number[];
+  /** Matches the start of the source. */
+  _match:
+    | RegExp
+    | ((source: string, state: ParseState) => RegExpMatchArray | null);
 
-  /**
-   * Optional parsing scope for this rule.
-   * SCOPE_BLOCK (1) / 'block': evaluated only when !state.inline && !state.simple
-   * SCOPE_INLINE (2) / 'inline': evaluated only when state.inline || state.simple
-   * SCOPE_BOTH (3) / 'both': evaluated in both scopes (default)
-   */
-  _scope?: RuleScopeValue;
+  /** Converts the capture to an AST node. */
+  _parse: Parser<ParserOutput>;
 
-  /**
-   * Render function - converts AST node to output.
-   * Uses context's runtime.createElement for element creation.
-   */
+  /** Converts the AST node to an output. Left out, it renders nothing. */
   _render?: (
     node: ParserOutput,
     render: RuleOutput,
@@ -408,11 +397,34 @@ export type Rule<ParserOutput = ParserResult> = {
   ) => unknown;
 };
 
-/**
- * Map of all rules keyed by rule type.
- */
-export type Rules = {
-  [key: string]: Rule<any>;
+// ============================================================================
+// PARSED DOCUMENT
+// ============================================================================
+
+/** Link and image definitions (`[id]: target "title"`), by identifier. */
+export type MarkdownReferences = Record<
+  string,
+  { target: string; title?: string }
+>;
+
+/** Footnote definition (`[^id]: text`). */
+export type ParsedFootnote = {
+  identifier: string;
+  footnote: string;
+  /** Nodes of the footnote text. */
+  parsedAst?: ParserResult[];
+};
+
+export type ParsedMarkdown = {
+  ast: any[];
+  footnotes: ParsedFootnote[];
+  /**
+   * Reference definitions gathered during parsing. They must be carried over to
+   * the render stage, since `refLink` / `refImage` nodes only store the
+   * reference id and resolve their target at render time.
+   */
+  references: MarkdownReferences;
+  inline: boolean;
 };
 
 // ============================================================================

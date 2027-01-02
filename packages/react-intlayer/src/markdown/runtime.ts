@@ -41,27 +41,37 @@ export const reactRuntime: MarkdownRuntime = {
   ): ReactNode => {
     // `key` must not survive as an own property: React warns when a props
     // object that owns `key` is later spread into JSX by a custom renderer.
-    const { key: rawKey, ...finalProps } = (props ?? {}) as Record<string, any>;
-    const key: string | null = rawKey != null ? String(rawKey) : null;
+    // Copied in a loop, several times faster than with a rest pattern.
+    const finalProps: Record<string, any> = {};
 
-    const childCount = children.length;
-    if (childCount === 1) {
-      finalProps.children = children[0];
-    } else if (childCount > 1) {
-      finalProps.children = children;
+    for (const name in props) {
+      if (name !== 'key') finalProps[name] = props[name];
     }
 
-    return {
+    const rawKey = props?.key;
+    const key: string | null = rawKey != null ? String(rawKey) : null;
+
+    if (children.length) {
+      finalProps.children = children.length === 1 ? children[0] : children;
+    }
+
+    const element = {
       $$typeof: REACT_ELEMENT_TYPE,
       type,
       key,
       ref: null,
       props: finalProps,
       _owner: null,
-      _store: {},
-      _debugStack: null,
-      _debugTask: null,
-    } as unknown as ReactNode;
+    };
+
+    return (process.env.NODE_ENV === 'production'
+      ? element
+      : {
+          ...element,
+          _store: {},
+          _debugStack: null,
+          _debugTask: null,
+        }) as unknown as ReactNode;
   },
 
   /**

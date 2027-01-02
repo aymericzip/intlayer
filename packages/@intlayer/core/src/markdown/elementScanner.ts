@@ -1,3 +1,6 @@
+import { VOID_TAG_R } from './constants';
+import { canScanAhead, failScan } from './limits';
+
 /**
  * Lean, non-backtracking element scanner for HTML blocks, custom components, and self-closing tags.
  */
@@ -109,6 +112,9 @@ const skipLeadingSpaces = (source: string): number => {
   return source.charCodeAt(i) === 60 ? i : -1;
 };
 
+/** Names a renderer accepts: React throws on any other. */
+const TAG_NAME_R = /^[\w:.-]+$/;
+
 export const matchElement = (
   source: string,
   customComponent: boolean
@@ -136,8 +142,17 @@ export const matchElement = (
   }
 
   const tagName = source.slice(nameStart, nameEnd);
+
+  if (
+    !customComponent &&
+    (VOID_TAG_R.test(tagName) || !TAG_NAME_R.test(tagName))
+  )
+    return null;
+
+  if (!canScanAhead()) return null;
+
   const openTagEnd = findTagEnd(source, nameEnd);
-  if (openTagEnd === -1) return null;
+  if (openTagEnd === -1) return failScan(source);
   if (!customComponent && source.charCodeAt(openTagEnd - 1) === 47) return null;
 
   let contentStart = openTagEnd + 1;
@@ -151,11 +166,15 @@ export const matchElement = (
   const len = source.length;
   let contentEnd = -1;
   let end = -1;
+  let closeIdx = -1;
 
   while (cursor < len) {
-    const closeIdx = findTag(source, closeTag, cursor, !customComponent, len);
+    // Searched again only once passed: nested opening tags share it
+    if (closeIdx < cursor) {
+      closeIdx = findTag(source, closeTag, cursor, !customComponent, len);
 
-    if (closeIdx === -1) return null;
+      if (closeIdx === -1) return failScan(source);
+    }
 
     const openIdx = findTag(
       source,
@@ -176,7 +195,7 @@ export const matchElement = (
         next === 47
       ) {
         const nestedEnd = findTagEnd(source, openIdx + openTag.length);
-        if (nestedEnd === -1) return null;
+        if (nestedEnd === -1) return failScan(source);
         depth++;
         cursor = nestedEnd + 1;
       } else {
@@ -200,8 +219,13 @@ export const matchElement = (
 
     // (?!</\1>)
     if (
-      findTag(source, closeTag, closeTagEnd, !customComponent, len) ===
-        closeTagEnd &&
+      findTag(
+        source,
+        closeTag,
+        closeTagEnd,
+        !customComponent,
+        closeTagEnd + 1
+      ) === closeTagEnd &&
       source.charCodeAt(closeTagEnd + closeTag.length) === 62
     ) {
       depth = 1;
@@ -214,7 +238,7 @@ export const matchElement = (
     break;
   }
 
-  if (end === -1) return null;
+  if (end === -1) return failScan(source);
   while (source.charCodeAt(end) === 10) end++;
 
   return makeMatch(
@@ -250,24 +274,29 @@ export const matchSelfClosingElement = (
   let tagEnd: number;
 
   if (hasAttrs) {
+    if (!canScanAhead()) return null;
+
     tagEnd = findTagEnd(source, nameEnd);
-    if (tagEnd === -1) return null;
+    if (tagEnd === -1) return failScan(source);
   } else {
     tagEnd = source.charCodeAt(nameEnd) === 47 ? nameEnd + 1 : nameEnd;
     if (source.charCodeAt(tagEnd) !== 62) return null;
   }
 
   const tagName = source.slice(nameStart, nameEnd);
-  const tailStart = tagEnd + 1;
+  let tailStart = tagEnd + 1;
 
-  // `<tag/></tag>` is a paired element written oddly, not a self-closing one.
+  // `<tag/></tag>` is a paired element written oddly, not a self-closing one,
+  // unless it cannot have any content.
   if (
     source.charCodeAt(tailStart) === 60 /* < */ &&
     source.charCodeAt(tailStart + 1) === 47 /* / */ &&
     matchesFolded(source, tagName, tailStart + 2) &&
     source.charCodeAt(tailStart + 2 + tagName.length) === 62 /* > */
   ) {
-    return null;
+    if (!VOID_TAG_R.test(tagName)) return null;
+
+    tailStart += tagName.length + 3;
   }
 
   let end = tailStart;

@@ -52,6 +52,8 @@ export const solidRuntime: MarkdownRuntime = {
     _tag: HTMLTag,
     props: Record<string, any>
   ): Record<string, any> => {
+    if (!('className' in props)) return props;
+
     const normalized: Record<string, any> = {};
 
     for (const [key, value] of Object.entries(props)) {

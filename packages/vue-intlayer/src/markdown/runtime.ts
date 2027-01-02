@@ -128,6 +128,14 @@ export const vueRuntime: MarkdownRuntime = {
     _tag: HTMLTag,
     props: Record<string, any>
   ): Record<string, any> => {
+    // Most elements have nothing to rename
+    if (
+      !('className' in props) &&
+      !('htmlFor' in props) &&
+      !('dangerouslySetInnerHTML' in props)
+    )
+      return props;
+
     const normalized: Record<string, any> = {};
 
     for (const [key, value] of Object.entries(props)) {

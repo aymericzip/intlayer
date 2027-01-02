@@ -1,129 +1,70 @@
 /**
  * Vanilla JS adapter for the framework-agnostic markdown processor.
  *
- * Builds HTML strings which can be inserted into the DOM via `innerHTML`
- * or the `renderMarkdown` utility.
+ * Builds HTML strings, inserted into the DOM via `innerHTML` or
+ * the `renderMarkdown` utility.
  */
 
-import type { HTMLTag, MarkdownRuntime } from '@intlayer/core/markdown';
-import { escapeHTMLAttribute } from '../utils/escapeHTML';
-
-const SELF_CLOSING_TAGS = new Set([
-  'area',
-  'base',
-  'br',
-  'col',
-  'embed',
-  'hr',
-  'img',
-  'input',
-  'link',
-  'meta',
-  'param',
-  'source',
-  'track',
-  'wbr',
-]);
+import {
+  createHTMLRuntime,
+  type HTMLTag,
+  type MarkdownRuntime,
+  toHTML,
+} from '@intlayer/core/markdown';
 
 /**
- * Props that are not HTML attributes: `key` identifies an element for the
- * React-shaped compiler, `children` and `_innerHTML` are its content.
+ * Renames the props to their HTML attribute, the form component overrides
+ * receive. Most elements have nothing to rename and keep their props as is.
  */
-const NON_ATTRIBUTE_PROPS = new Set(['key', 'children', '_innerHTML']);
+const normalizeProps = (
+  _tag: HTMLTag,
+  props: Record<string, any>
+): Record<string, any> => {
+  if (
+    !('className' in props) &&
+    !('htmlFor' in props) &&
+    !('dangerouslySetInnerHTML' in props)
+  )
+    return props;
 
-const buildPropsString = (props: Record<string, any> | null): string => {
-  if (!props) return '';
+  const normalized: Record<string, any> = {};
 
-  return Object.entries(props)
-    .filter(
-      ([name, value]) =>
-        value !== undefined && value !== null && !NON_ATTRIBUTE_PROPS.has(name)
-    )
-    .map(([name, value]) => {
-      if (typeof value === 'boolean') return value ? name : '';
-      return `${name}="${escapeHTMLAttribute(String(value))}"`;
-    })
-    .filter(Boolean)
-    .join(' ');
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'className') {
+      normalized.class = value;
+    } else if (key === 'htmlFor') {
+      normalized.for = value;
+    } else if (key === 'dangerouslySetInnerHTML' && value?.__html) {
+      normalized._innerHTML = value.__html;
+    } else {
+      normalized[key] = value;
+    }
+  }
+
+  return normalized;
 };
 
-const VANILLA_FRAGMENT = '__vanilla_fragment__';
-
 /**
- * Vanilla-specific MarkdownRuntime that produces HTML strings.
+ * Vanilla JS-specific MarkdownRuntime that produces HTML strings.
+ *
+ * A component is a function returning a string: its children are rendered alone
+ * when it returns anything else, or throws.
  */
 export const vanillaRuntime: MarkdownRuntime = {
-  createElement: (
-    type: any,
-    props: Record<string, any> | null,
-    ...children: any[]
-  ): string => {
-    const childStr = children.flat(Infinity).join('');
+  ...createHTMLRuntime((component, props, children) => {
+    const content = toHTML(children);
 
-    if (type === VANILLA_FRAGMENT) return childStr;
+    if (typeof component !== 'function') return content;
 
-    if (typeof type === 'string') {
-      const propsStr = buildPropsString(props);
-      const propsWithSpace = propsStr ? ` ${propsStr}` : '';
-      const innerHTML = props?._innerHTML;
+    try {
+      const result = component({ ...props, children: content });
 
-      if (SELF_CLOSING_TAGS.has(type)) {
-        return `<${type}${propsWithSpace}>`;
-      }
-
-      if (innerHTML !== undefined) {
-        return `<${type}${propsWithSpace}>${innerHTML}</${type}>`;
-      }
-
-      return `<${type}${propsWithSpace}>${childStr}</${type}>`;
+      return typeof result === 'string' ? result : content;
+    } catch {
+      return content;
     }
-
-    // Function component override — returns a string
-    if (typeof type === 'function') {
-      try {
-        const result = type({ ...props, children: childStr });
-        return typeof result === 'string' ? result : childStr;
-      } catch {
-        return childStr;
-      }
-    }
-
-    return childStr;
-  },
-
-  cloneElement: (
-    element: unknown,
-    _props: Record<string, any>,
-    ..._children: any[]
-  ): string => {
-    return typeof element === 'string' ? element : String(element ?? '');
-  },
-
-  Fragment: VANILLA_FRAGMENT as any,
-
-  /**
-   * Normalize props to standard HTML attribute names.
-   */
-  normalizeProps: (
-    _tag: HTMLTag,
-    props: Record<string, any>
-  ): Record<string, any> => {
-    const normalized: Record<string, any> = {};
-
-    for (const [key, value] of Object.entries(props)) {
-      if (key === 'className') {
-        normalized.class = value;
-      } else if (key === 'htmlFor') {
-        normalized.for = value;
-      } else if (key === 'dangerouslySetInnerHTML' && value?.__html) {
-        normalized._innerHTML = value.__html;
-      } else {
-        normalized[key] = value;
-      }
-    }
-
-    return normalized;
-  },
+  }),
+  normalizeProps,
 };
 
 /**

@@ -1,89 +1,68 @@
-import type {
-  ParserResult,
-  ParseState,
-  RenderRuleHook,
-  Rule,
-  RuleOutput,
-  Rules,
-} from './types';
+import { getDocument, runInDocument } from './document';
+import type { ParserResult, ParseState, Rule, RuleOutput } from './types';
 
-/**
- * Creates a renderer for AST nodes.
- * Renamed from `reactFor` to be framework-agnostic.
- *
- * @param render - The render function to call for each node
- * @returns A function that renders AST to output
- */
+/** Renders nodes, and counts the blocks that render something. */
+export type NodeRenderer = (
+  nodes: ParserResult[],
+  state: ParseState,
+  counter?: { blockCount: number }
+) => unknown[];
 
-export const renderFor = (
-  render: (ast: ParserResult, render: RuleOutput, state: ParseState) => unknown
-) => {
-  const emit = (
-    ast: ParserResult | ParserResult[],
-    state: ParseState = {}
-  ): any => {
-    if (!Array.isArray(ast)) {
-      return render(ast, emit as RuleOutput, state);
-    }
+/** Creates the renderer of a list of rules, each one rendering its nodes. */
+export const rendererFor = (rules: Rule<any>[]): NodeRenderer => {
+  const renderers = new Map(
+    rules.map(({ _type, _render }) => [_type, _render])
+  );
 
-    const oldKey = state.key;
-    const result: any[] = [];
+  const renderNode = (node: ParserResult, state: ParseState): unknown => {
+    const document = getDocument();
+    const { renderRule } = document.options;
+    const render = renderers.get(node.type);
 
-    let lastWasString = false;
-    let renderedIndex = 0;
+    if (!renderRule) return render?.(node, output, state);
 
-    for (let i = 0; i < ast.length; i++) {
-      state.key = renderedIndex;
-      const node = ast[i]!;
-      const nodeOut = Array.isArray(node)
-        ? emit(node, state)
-        : render(node, emit as RuleOutput, state);
-      const isString = typeof nodeOut === 'string';
+    // The hook may keep these functions and call them once the document is
+    // rendered, from a component for instance
+    return renderRule(
+      () => runInDocument(document, () => render?.(node, output, state)),
+      node,
+      (nodes, childState) =>
+        runInDocument(document, () => output(nodes, childState)),
+      state
+    );
+  };
 
-      if (isString && lastWasString) {
-        result[result.length - 1] =
-          (result[result.length - 1] as string) + nodeOut;
-      } else if (nodeOut !== null) {
-        result.push(nodeOut);
-        renderedIndex++;
+  const renderNodes: NodeRenderer = (nodes, state, counter) => {
+    const previousKey = state.key;
+    const outputs: unknown[] = [];
+    let isLastString = false;
+
+    for (const node of nodes) {
+      state.key = outputs.length;
+
+      const nodeOutput = output(node, state);
+      const isString = typeof nodeOutput === 'string';
+
+      if (counter && nodeOutput !== null && (!isString || nodeOutput.trim())) {
+        counter.blockCount++;
       }
 
-      lastWasString = isString;
+      if (isString && isLastString) {
+        outputs[outputs.length - 1] += nodeOutput;
+      } else if (nodeOutput !== null) {
+        outputs.push(nodeOutput);
+      }
+
+      isLastString = isString;
     }
 
-    state.key = oldKey;
+    state.key = previousKey;
 
-    return result;
+    return outputs;
   };
 
-  return emit;
-};
+  const output: RuleOutput = (nodes, state) =>
+    Array.isArray(nodes) ? renderNodes(nodes, state) : renderNode(nodes, state);
 
-/**
- * Creates a renderer from rules with optional custom render hook.
- */
-export const createRenderer = (rules: Rules, userRender?: RenderRuleHook) => {
-  const renderers: Record<string, Rule<any>['_render']> = {};
-  for (const type in rules) renderers[type] = rules[type]?._render;
-
-  if (!userRender) {
-    return (
-      ast: ParserResult,
-      render: RuleOutput,
-      state: ParseState
-    ): unknown => {
-      const r = renderers[ast.type];
-      return r ? r(ast, render, state) : undefined;
-    };
-  }
-
-  return (
-    ast: ParserResult,
-    render: RuleOutput,
-    state: ParseState
-  ): unknown => {
-    const renderer = renderers[ast.type];
-
-    return userRender(() => renderer?.(ast, render, state), ast, render, state);
-  };
+  return renderNodes;
 };

@@ -7,13 +7,11 @@ import {
   HTML_CUSTOM_ATTR_R,
   INTERPOLATION_R,
   TAB_R,
-  TABLE_CENTER_ALIGN,
-  TABLE_LEFT_ALIGN,
-  TABLE_RIGHT_ALIGN,
+  TABLE_ALIGN_R,
   TABLE_TRIM_PIPES,
   UNESCAPE_R,
 } from './constants';
-import type { NestedParser, ParserResult, ParseState, Rule } from './types';
+import type { NestedParser, ParserResult, ParseState } from './types';
 
 // ============================================================================
 // STRING UTILITIES
@@ -30,11 +28,34 @@ export const trimEnd = (str: string): string => {
   return end === str.length ? str : str.slice(0, end);
 };
 
-/**
- * Check if string starts with prefix.
- */
-export const startsWith = (str: string, prefix: string): boolean => {
-  return str.startsWith(prefix);
+/** Ends the source with a single blank line, which closes its last block. */
+export const endWithBlankLine = (source: string): string =>
+  source.charCodeAt(source.length - 1) === 10 &&
+  source.charCodeAt(source.length - 2) === 10 &&
+  source.charCodeAt(source.length - 3) > 32
+    ? source
+    : `${trimEnd(source)}\n\n`;
+
+/** Leaves one newline of those ending the source, if any. */
+export const endWithNewline = (source: string): string => {
+  let end = source.length;
+
+  while (end > 1 && source.charCodeAt(end - 2) === 10) end--;
+
+  return end < source.length && source.charCodeAt(source.length - 1) === 10
+    ? source.slice(0, end)
+    : source;
+};
+
+/** Whether the source holds anything but spaces, tabs and line breaks. */
+export const hasContent = (source: string): boolean => {
+  for (let index = 0; index < source.length; index++) {
+    const code = source.charCodeAt(index);
+
+    if (code !== 32 && code !== 9 && code !== 10 && code !== 13) return true;
+  }
+
+  return false;
 };
 
 /**
@@ -67,25 +88,25 @@ export const unescapeString = <T extends string | undefined>(rawString: T): T =>
  */
 export const cx = (...args: any[]): string => args.filter(Boolean).join(' ');
 
+/** Whether the object itself has the property, rather than its prototype. */
+export const hasOwn = (source: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(source, key);
+
+/** Reads a property of the object itself: a path may name `constructor`. */
+const getOwn = (source: any, key: string): any =>
+  source !== undefined && source !== null && hasOwn(source, key)
+    ? source[key]
+    : undefined;
+
 /**
  * Get a nested property from an object using dot notation.
  */
 export const get = (src: any, path: string, fb?: any): any => {
   // The overwhelming majority of paths are a single segment (a tag name), and
   // splitting those allocated two arrays per lookup.
-  if (path.indexOf('.') === -1) return src?.[path] ?? fb;
+  if (path.indexOf('.') === -1) return getOwn(src, path) ?? fb;
 
-  let ptr = src;
-  const frags = path.split('.');
-
-  while (frags.length) {
-    ptr = ptr[frags[0]!];
-
-    if (ptr === undefined) break;
-    else frags.shift();
-  }
-
-  return ptr ?? fb;
+  return path.split('.').reduce(getOwn, src) ?? fb;
 };
 
 // ============================================================================
@@ -107,8 +128,6 @@ const SLUGIFY_REPLACEMENTS: [pattern: RegExp, replacement: string][] = [
   [/[ÜüÛûÚúÙù]/g, 'u'],
   [/[ŸÿÝý]/g, 'y'],
 ];
-const NON_ASCII_R = /[\u0080-\uffff]/;
-const SLUGIFY_SPACE_R = / /g;
 
 let slugifyStripPattern: RegExp | undefined;
 
@@ -129,23 +148,57 @@ const getSlugifyStripPattern = (): RegExp => {
   return slugifyStripPattern;
 };
 
-export const slugify = (str: string): string => {
-  let result = str;
+/** Slugs of the non-ASCII characters already met. */
+const characterSlugs = new Map<string, string>();
+const MAX_CHARACTER_SLUGS = 1000;
 
-  // Every transliteration matches non-ASCII only, so an ASCII heading — the
-  // overwhelmingly common case — skips nine full passes over the string.
-  if (NON_ASCII_R.test(result)) {
-    for (let i = 0; i < SLUGIFY_REPLACEMENTS.length; i++) {
-      const [pattern, replacement] = SLUGIFY_REPLACEMENTS[i]!;
-      result = result.replace(pattern, replacement);
+const slugifyCharacter = (character: string): string => {
+  let slug = characterSlugs.get(character);
+
+  if (slug === undefined) {
+    slug = SLUGIFY_REPLACEMENTS.reduce(
+      (text, [pattern, replacement]) => text.replace(pattern, replacement),
+      character
+    ).replace(getSlugifyStripPattern(), '');
+
+    if (characterSlugs.size < MAX_CHARACTER_SLUGS) {
+      characterSlugs.set(character, slug);
     }
   }
 
-  result = result
-    .replace(getSlugifyStripPattern(), '')
-    .replace(SLUGIFY_SPACE_R, '-');
+  return slug;
+};
 
-  return result.toLowerCase();
+/** Turns a heading into an identifier: `Hello, World` gives `hello-world`. */
+export const slugify = (text: string): string => {
+  let slug = '';
+  let wordStart = 0;
+
+  for (let position = 0; position < text.length; position++) {
+    const code = text.charCodeAt(position);
+    const letter = code | 32;
+
+    if (
+      (letter > 96 && letter < 123) ||
+      (code > 47 && code < 58) ||
+      code === 45 /* - */
+    )
+      continue;
+
+    slug += text.slice(wordStart, position);
+
+    if (code === 32) slug += '-';
+    else if (code > 127) {
+      const character = String.fromCodePoint(text.codePointAt(position)!);
+
+      slug += slugifyCharacter(character);
+      position += character.length - 1;
+    }
+
+    wordStart = position + 1;
+  }
+
+  return (slug + text.slice(wordStart)).toLowerCase();
 };
 
 // ============================================================================
@@ -153,6 +206,12 @@ export const slugify = (str: string): string => {
 // ============================================================================
 
 const SANITIZE_R = /(javascript|vbscript|data(?!:image)):/i;
+/**
+ * URLs safe without decoding them, which is most of the work: `SANITIZE_R` only
+ * matches before a colon, so one is needed besides the one of a safe scheme, or
+ * a percent escape that decodes to it.
+ */
+const SAFE_URL_R = /^(?:(?:https?|mailto|tel):)?[^:%]*$/i;
 const SANITIZE_STRIP_R = /[^A-Za-z0-9/:]/g;
 
 /**
@@ -160,10 +219,7 @@ const SANITIZE_STRIP_R = /[^A-Za-z0-9/:]/g;
  * Returns null if the URL is unsafe.
  */
 export const sanitizer = (input: string): string | null => {
-  // `SANITIZE_R` only ever matches on a colon, and decoding can introduce one
-  // solely through a percent escape — so a value with neither is safe as-is,
-  // and skipping the decode avoids the bulk of the work on ordinary links.
-  if (input.indexOf(':') === -1 && input.indexOf('%') === -1) return input;
+  if (SAFE_URL_R.test(input)) return input;
 
   try {
     const decoded = decodeURIComponent(input).replace(SANITIZE_STRIP_R, '');
@@ -176,7 +232,7 @@ export const sanitizer = (input: string): string | null => {
 
       return null;
     }
-  } catch (_e) {
+  } catch {
     console.warn(
       'Input could not be decoded due to malformed syntax or characters, it will not be rendered.',
       input
@@ -275,9 +331,9 @@ export const normalizeAttributeKey = (key: string): string => {
   const hyphenIndex = key.indexOf('-');
 
   if (hyphenIndex !== -1 && key.match(HTML_CUSTOM_ATTR_R) === null) {
-    key = key.replace(CAPTURE_LETTER_AFTER_HYPHEN, (_, letter) => {
-      return letter.toUpperCase();
-    });
+    key = key.replace(CAPTURE_LETTER_AFTER_HYPHEN, (_, letter = '') =>
+      letter.toUpperCase()
+    );
   }
 
   return key;
@@ -286,63 +342,23 @@ export const normalizeAttributeKey = (key: string): string => {
 type StyleTuple = [key: string, value: string];
 
 /**
+ * One CSS declaration: everything up to a `;` that is neither quoted nor inside
+ * `url(…)`. An unclosed quote or `url(` runs to the end.
+ */
+const STYLE_DECLARATION_R =
+  /(?:url\((?:[^)]*\)|[^)]*$)|"(?:[^"]*"|[^"]*$)|'(?:[^']*'|[^']*$)|[^;])+/g;
+
+/**
  * Parse a CSS style string into an array of [key, value] tuples.
  */
 export const parseStyleAttribute = (styleString: string): StyleTuple[] => {
   const styles: StyleTuple[] = [];
-  let buffer = '';
-  let inUrl = false;
-  let inQuotes = false;
-  let quoteChar: '"' | "'" | '' = '';
 
-  if (!styleString) return styles;
-
-  for (let i = 0; i < styleString.length; i++) {
-    const char = styleString[i];
-
-    if ((char === '"' || char === "'") && !inUrl) {
-      if (!inQuotes) {
-        inQuotes = true;
-        quoteChar = char;
-      } else if (char === quoteChar) {
-        inQuotes = false;
-        quoteChar = '';
-      }
-    }
-
-    if (char === '(' && buffer.endsWith('url')) {
-      inUrl = true;
-    } else if (char === ')' && inUrl) {
-      inUrl = false;
-    }
-
-    if (char === ';' && !inQuotes && !inUrl) {
-      const declaration = buffer.trim();
-
-      if (declaration) {
-        const colonIndex = declaration.indexOf(':');
-
-        if (colonIndex > 0) {
-          const key = declaration.slice(0, colonIndex).trim();
-          const value = declaration.slice(colonIndex + 1).trim();
-          styles.push([key, value]);
-        }
-      }
-      buffer = '';
-    } else {
-      buffer += char;
-    }
-  }
-
-  const declaration = buffer.trim();
-
-  if (declaration) {
+  for (const declaration of styleString.match(STYLE_DECLARATION_R) ?? []) {
     const colonIndex = declaration.indexOf(':');
-    if (colonIndex > 0) {
-      const key = declaration.slice(0, colonIndex).trim();
-      const value = declaration.slice(colonIndex + 1).trim();
-      styles.push([key, value]);
-    }
+    const key = declaration.slice(0, Math.max(colonIndex, 0)).trim();
+
+    if (key) styles.push([key, declaration.slice(colonIndex + 1).trim()]);
   }
 
   return styles;
@@ -368,19 +384,22 @@ export const attributeValueToNodePropValue = (
           substr[1]!.toUpperCase()
         );
 
-        (styles as Record<string, any>)[camelCasedKey] = sanitizeUrlFn(
-          styleValue,
-          tag,
-          styleKey
-        );
+        // A percentage is no URL escape, and CSS decodes none
+        (styles as Record<string, any>)[camelCasedKey] =
+          styleValue.indexOf('%') !== -1 && styleValue.indexOf(':') === -1
+            ? styleValue
+            : sanitizeUrlFn(styleValue, tag, styleKey);
 
         return styles;
       },
       {} as Record<string, any>
     );
-  } else if (ATTRIBUTES_TO_SANITIZE.indexOf(key) !== -1) {
+  } else if (ATTRIBUTES_TO_SANITIZE.includes(key.toLowerCase())) {
     return sanitizeUrlFn(unescapeString(value), tag, key);
-  } else if (value.match(INTERPOLATION_R)) {
+  } else if (
+    value.charCodeAt(0) === 123 /* { */ &&
+    INTERPOLATION_R.test(value)
+  ) {
     value = unescapeString(value.slice(1, value.length - 1));
   }
 
@@ -403,19 +422,14 @@ export const attributeValueToNodePropValue = (
 export const parseTableAlignCapture = (
   alignCapture: string
 ): 'left' | 'right' | 'center' => {
-  // All three patterns need a colon, and the right-align one backtracks across
-  // the whole cell before failing — so reject colon-free cells up front.
-  if (alignCapture.indexOf(':') === -1) return 'left';
+  // Both alignments need a colon, and the pattern backtracks across the whole
+  // padding of an aligned table before failing
+  const match =
+    alignCapture.indexOf(':') === -1 ? null : TABLE_ALIGN_R.exec(alignCapture);
 
-  if (TABLE_RIGHT_ALIGN.test(alignCapture)) {
-    return 'right';
-  } else if (TABLE_CENTER_ALIGN.test(alignCapture)) {
-    return 'center';
-  } else if (TABLE_LEFT_ALIGN.test(alignCapture)) {
-    return 'left';
-  }
+  if (!match) return 'left';
 
-  return 'left';
+  return match[1] ? 'center' : 'right';
 };
 
 /**
@@ -424,8 +438,25 @@ export const parseTableAlignCapture = (
 export const parseTableAlign = (
   source: string
 ): ('left' | 'right' | 'center')[] => {
-  const alignText = source.replace(TABLE_TRIM_PIPES, '').split('|');
-  return alignText.map(parseTableAlignCapture);
+  if (source.indexOf(':') !== -1) {
+    return source
+      .replace(TABLE_TRIM_PIPES, '')
+      .split('|')
+      .map(parseTableAlignCapture);
+  }
+
+  // Without a colon, only the number of columns matters
+  const row = source.trim();
+  const alignments: 'left'[] = ['left'];
+
+  for (
+    let pipe = row.indexOf('|', 1);
+    pipe !== -1 && pipe < row.length - 1;
+    pipe = row.indexOf('|', pipe + 1)
+  )
+    alignments.push('left');
+
+  return alignments;
 };
 
 /**
@@ -530,18 +561,23 @@ export const parseTableRow = (
         backticks++;
         i++;
       }
-      let found = false;
-      while (i < rEnd && !found) {
-        let closeBackticks = 0;
-        while (i < rEnd && source.charCodeAt(i) === 96) {
-          closeBackticks++;
-          i++;
+
+      // Closed by a run of the same length, or else by the end of the row
+      let closing = source.indexOf('`', i);
+      i = rEnd;
+
+      while (closing !== -1 && closing < rEnd) {
+        let closingEnd = closing + 1;
+
+        while (closingEnd < rEnd && source.charCodeAt(closingEnd) === 96)
+          closingEnd++;
+
+        if (closingEnd - closing === backticks) {
+          i = closingEnd;
+          break;
         }
-        if (closeBackticks === backticks) {
-          found = true;
-        } else if (closeBackticks === 0) {
-          i++;
-        }
+
+        closing = source.indexOf('`', closingEnd);
       }
       continue;
     }
@@ -577,18 +613,9 @@ export const parseTableCells = (
     const rowText = source.slice(start, nextNewline);
     start = nextNewline + 1;
 
-    // Check if row has non-whitespace content
-    let hasContent = false;
-    for (let j = 0; j < rowText.length; j++) {
-      const c = rowText.charCodeAt(j);
-      if (c !== 32 && c !== 9 && c !== 13) {
-        hasContent = true;
-        break;
-      }
+    if (hasContent(rowText)) {
+      result.push(parseTableRow(rowText, parse, state, true));
     }
-    if (!hasContent) continue;
-
-    result.push(parseTableRow(rowText, parse, state, true));
   }
 
   return result;
@@ -597,88 +624,6 @@ export const parseTableCells = (
 // ============================================================================
 // PARSING HELPERS
 // ============================================================================
-
-/**
- * Check if a rule qualifies for the current source and state.
- */
-export const qualifies = (
-  source: string,
-  state: ParseState,
-  qualify: NonNullable<Rule<any>['_qualify']>
-): boolean => {
-  if (Array.isArray(qualify)) {
-    for (let i = 0; i < qualify.length; i++) {
-      if (startsWith(source, qualify[i]!)) return true;
-    }
-
-    return false;
-  }
-
-  return (qualify as (source: string, state: ParseState) => boolean)(
-    source,
-    state
-  );
-};
-
-/**
- * Marks a matcher function as eligible for being run inside an inline context.
- */
-export const allowInline = <T extends (...args: any[]) => any>(
-  fn: T
-): T & { inline: 1 } => {
-  (fn as any).inline = 1;
-  return fn as T & { inline: 1 };
-};
-
-/**
- * Creates a match function for an inline scoped element from a regex.
- */
-export const inlineRegex = (regex: RegExp) =>
-  allowInline((source: string, state: ParseState): RegExpMatchArray | null => {
-    if (state.inline) {
-      return regex.exec(source);
-    } else {
-      return null;
-    }
-  });
-
-/**
- * Creates a match function for inline elements except links.
- */
-export const simpleInlineRegex = (regex: RegExp) =>
-  allowInline((source: string, state: ParseState): RegExpMatchArray | null => {
-    if (state.inline || state.simple) {
-      return regex.exec(source);
-    } else {
-      return null;
-    }
-  });
-
-/**
- * Creates a match function for a block scoped element from a regex.
- */
-export const blockRegex =
-  (regex: RegExp) =>
-  (source: string, state: ParseState): RegExpMatchArray | null => {
-    if (state.inline || state.simple) {
-      return null;
-    } else {
-      return regex.exec(source);
-    }
-  };
-
-/**
- * Creates a match function from a regex, ignoring block/inline scope.
- */
-export const anyScopeRegex = (
-  fn: RegExp | ((source: string, state: ParseState) => RegExpMatchArray | null)
-) =>
-  allowInline((source: string, state: ParseState): RegExpMatchArray | null => {
-    if (typeof fn === 'function') {
-      return fn(source, state);
-    }
-    return fn.exec(source);
-  });
 
 /**
  * Parse inline content (including links).
@@ -729,58 +674,20 @@ export const parseBlock = (
 ): ParserResult[] => {
   const isCurrentlyInline = state.inline || false;
   state.inline = false;
-  const normalizedChildren = trimEnd(children);
-  const needsTerminator = normalizedChildren.endsWith('\n\n') === false;
-  const blockInput = needsTerminator
-    ? normalizedChildren.endsWith('\n')
-      ? `${normalizedChildren}\n`
-      : `${normalizedChildren}\n\n`
-    : normalizedChildren;
-
-  const result = parse(blockInput, state);
+  const result = parse(endWithBlankLine(children), state);
   state.inline = isCurrentlyInline;
 
   return result;
 };
 
 /**
- * Helper to parse capture group 2 as inline content.
- */
-export const parseCaptureInline = (
-  capture: RegExpMatchArray,
-  parse: NestedParser,
-  state: ParseState
-): { children: ParserResult[] } => {
-  return {
-    children: parseInline(parse, capture[2] ?? '', state),
-  };
-};
-
-/**
- * Helper that captures nothing (empty object).
- */
-export const captureNothing = (): Record<string, never> => ({});
-
-/**
- * Helper that renders nothing (null).
- */
-export const renderNothing = (): null => null;
-
-/**
- * Check if any regex in a list matches the input.
- */
-/**
  * A block-syntax probe: either a regex to test, or a predicate for the rules
  * whose regex was replaced by a linear scanner.
  */
 export type BlockSyntaxProbe = RegExp | ((input: string) => boolean);
 
-export const some = (probes: BlockSyntaxProbe[], input: string): boolean => {
-  for (let i = 0; i < probes.length; i++) {
-    const probe = probes[i]!;
-    if (typeof probe === 'function' ? probe(input) : probe.test(input)) {
-      return true;
-    }
-  }
-  return false;
-};
+/** Whether any probe of the list recognizes the start of the input. */
+export const some = (probes: BlockSyntaxProbe[], input: string): boolean =>
+  probes.some((probe) =>
+    typeof probe === 'function' ? probe(input) : probe.test(input)
+  );

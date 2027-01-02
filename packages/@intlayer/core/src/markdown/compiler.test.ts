@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { loadingContentPlaceholder } from '../dictionaryManipulator';
 import { parseMarkdown, renderMarkdownAst } from './compiler';
-import {
-  ATTR_EXTRACTOR_R,
-  CODE_BLOCK_R,
-  CODE_INLINE_R,
-  TEXT_BOLD_R,
-} from './constants';
+import { CODE_BLOCK_R } from './constants';
 import { compile, type MarkdownContext, type MarkdownRuntime } from './index';
+import {
+  matchInlineCode,
+  matchInlineFormat,
+  splitAttributes,
+} from './scanners';
 
 // Simple mock runtime that returns objects for elements
 const mockRuntime: MarkdownRuntime = {
@@ -508,17 +508,15 @@ describe('regular expression denial of service', () => {
   });
 
   it('keeps matching escaped and nested delimiters', () => {
-    const matchAttributes = (source: string) => source.match(ATTR_EXTRACTOR_R);
-
-    expect(matchAttributes(String.raw`a="x\"y" b='z'`)).toEqual([
+    expect(splitAttributes(String.raw`a="x\"y" b='z'`)).toEqual([
       String.raw`a="x\"y"`,
       "b='z'",
     ]);
-    expect(matchAttributes(String.raw`a="C:\"`)).toEqual([String.raw`a="C:\"`]);
-    expect(matchAttributes('a={{ b: 1 }} c')).toEqual(['a={{ b: 1 }}', 'c']);
-    expect(CODE_INLINE_R.exec('``a \\` b``')?.[2]).toBe('a \\` b');
-    expect(CODE_INLINE_R.exec('`a\\`')?.[2]).toBe('a\\');
-    expect(TEXT_BOLD_R.exec('**a [**](b) c** d')?.[2]).toBe('a [**](b) c');
-    expect(TEXT_BOLD_R.exec('**a `b** c')?.[2]).toBe('a `b');
+    expect(splitAttributes(String.raw`a="C:\"`)).toEqual([String.raw`a="C:\"`]);
+    expect(splitAttributes('a={{ b: 1 }} c')).toEqual(['a={{ b: 1 }}', 'c']);
+    expect(matchInlineCode('``a \\` b``')?.[2]).toBe('a \\` b');
+    expect(matchInlineCode('`a\\`')?.[2]).toBe('a\\');
+    expect(matchInlineFormat('**a [**](b) c** d', 2)?.[2]).toBe('a [**](b) c');
+    expect(matchInlineFormat('**a `b** c', 2)?.[2]).toBe('a `b');
   });
 });

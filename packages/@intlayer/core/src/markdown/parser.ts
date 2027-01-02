@@ -1,12 +1,32 @@
-import { RuleType, SCOPE_BLOCK, SCOPE_INLINE } from './constants';
-import type {
-  NestedParser,
-  ParserResult,
-  ParseState,
-  Rule,
-  Rules,
-} from './types';
-import { normalizeWhitespace, qualifies } from './utils';
+import {
+  RuleType,
+  SCOPE_BLOCK,
+  SCOPE_INLINE_WITH_LINKS,
+  SCOPE_INLINE_WITHOUT_LINKS,
+} from './constants';
+import { limits, MAX_NESTING_DEPTH } from './limits';
+import { skipBlankLines } from './scanners';
+import type { NestedParser, ParserResult, ParseState, Rule } from './types';
+import { hasContent, normalizeWhitespace } from './utils';
+
+/** Slot of the candidates shared by every non-ASCII character. */
+const NON_ASCII = 128;
+
+/**
+ * A state holding every field from the start: added one by one while parsing,
+ * they would change the shape of the object and slow down each access.
+ */
+export const createState = (inline: boolean | undefined): ParseState => ({
+  inline,
+  simple: undefined,
+  list: undefined,
+  inTable: undefined,
+  inHTML: undefined,
+  inAnchor: undefined,
+  prevCaptureIndent: undefined,
+  prevCaptureHasBlankLine: undefined,
+  key: undefined,
+});
 
 /**
  * Advance the incremental lookbehind carried on the parse state.
@@ -20,6 +40,13 @@ import { normalizeWhitespace, qualifies } from './utils';
 const advanceLookbehind = (state: ParseState, capture: string): void => {
   const lastCode = capture.charCodeAt(capture.length - 1);
 
+  // Without a newline, nothing but a space at the start of a line matters
+  if (lastCode !== 10 && lastCode !== 32 && capture.indexOf('\n') === -1) {
+    state.prevCaptureHasBlankLine ??= false;
+    state.prevCaptureIndent = undefined;
+    return;
+  }
+
   if (state.prevCaptureHasBlankLine !== true) {
     state.prevCaptureHasBlankLine =
       capture.indexOf('\n\n') !== -1 ||
@@ -28,194 +55,201 @@ const advanceLookbehind = (state: ParseState, capture: string): void => {
         state.prevCaptureIndent === '');
   }
 
-  // A capture whose last character is neither a space nor a newline cannot
-  // leave an all-space tail behind it, whatever it contains — so the common
-  // case never pays for the backwards `lastIndexOf` scan.
-  if (lastCode !== 32 /* space */ && lastCode !== 10 /* \n */) {
-    state.prevCaptureIndent = undefined;
+  if (lastCode === 10) {
+    state.prevCaptureIndent = '';
     return;
   }
 
   const newlineIndex = capture.lastIndexOf('\n');
+  const isMidLine =
+    newlineIndex === -1 && state.prevCaptureIndent === undefined;
 
-  const tail =
-    newlineIndex === -1
-      ? state.prevCaptureIndent === undefined
-        ? undefined
-        : state.prevCaptureIndent === ''
-          ? capture
-          : state.prevCaptureIndent + capture
-      : capture.slice(newlineIndex + 1);
-
-  if (tail === undefined || tail === '') {
-    state.prevCaptureIndent = tail;
-    return;
-  }
-
-  for (let i = 0; i < tail.length; i++) {
-    if (tail.charCodeAt(i) !== 32) {
+  for (let index = newlineIndex + 1; index < capture.length; index++) {
+    if (isMidLine || capture.charCodeAt(index) !== 32) {
       state.prevCaptureIndent = undefined;
       return;
     }
   }
 
-  state.prevCaptureIndent = tail;
+  state.prevCaptureIndent =
+    newlineIndex === -1
+      ? state.prevCaptureIndent + capture
+      : capture.slice(newlineIndex + 1);
 };
 
 /**
- * Creates a parser for a given set of rules, with the precedence
- * specified as a list of rules.
+ * Same as `advanceLookbehind` for a text, which neither holds a blank line nor
+ * starts one.
+ */
+const advanceText = (state: ParseState, text: string): void => {
+  state.prevCaptureHasBlankLine ??= false;
+  state.prevCaptureIndent =
+    text.charCodeAt(text.length - 1) === 10 ? '' : undefined;
+};
+
+/** What parsing needs of a rule. */
+type RuleMatcher = {
+  match: Extract<Rule<any>['_match'], (...parameters: any[]) => unknown>;
+  parse: Rule<any>['_parse'];
+};
+
+/**
+ * One shape for every rule, whichever fields it declares: the engine then reads
+ * them from a fixed offset in the parsing loop.
+ */
+const toMatcher = ({ _match, _parse }: Rule<any>): RuleMatcher => ({
+  match:
+    typeof _match === 'function' ? _match : (source) => _match.exec(source),
+  parse: _parse,
+});
+
+/**
+ * Creates a parser from a list of rules, the first ones taking precedence.
  */
 export const parserFor = (
-  rules: Rules
+  rules: Rule<any>[],
+  readText: (source: string, isMidLine: boolean) => number
 ): ((source: string, state: ParseState) => ParserResult[]) => {
-  const order = Object.keys(rules).sort(
-    (a, b) => rules[a]!._order - rules[b]!._order || +a - +b
-  );
-  const ruleCount = order.length;
+  /**
+   * Rules worth trying for a scope and a first character, in order. Filled on
+   * demand: a document starts its tokens with a handful of characters, and
+   * preparing all of them was a large part of the first compilation.
+   */
+  const candidatesByStart = Array.from<RuleMatcher[] | undefined>({
+    length: (NON_ASCII + 1) * 8,
+  });
 
-  const qualifiers: (Rule<any>['_qualify'] | undefined)[] = new Array(
-    ruleCount
-  );
-  const matchers: Rule<any>['_match'][] = new Array(ruleCount);
-  const parsers: Rule<any>['_parse'][] = new Array(ruleCount);
-  const ruleFirstChars: (number[] | null)[] = new Array(ruleCount);
-  const ruleIsBlock: boolean[] = new Array(ruleCount);
-  const ruleIsInline: boolean[] = new Array(ruleCount);
-  const blockDefaultCandidates: number[] = [];
-  const inlineDefaultCandidates: number[] = [];
+  const getCandidates = (scope: number, code: number): RuleMatcher[] => {
+    const slot = Math.min(code, NON_ASCII) * 8 + scope;
+    let candidates = candidatesByStart[slot];
 
-  for (let i = 0; i < ruleCount; i++) {
-    const rule = rules[order[i]!]!;
-    let q = rule._qualify;
-    matchers[i] = rule._match;
-    parsers[i] = rule._parse;
-
-    const rawScope = rule._scope;
-    const isBlock = rawScope !== SCOPE_INLINE;
-    const isInline = rawScope !== SCOPE_BLOCK;
-
-    ruleIsBlock[i] = isBlock;
-    ruleIsInline[i] = isInline;
-
-    if (rule._firstChars && rule._firstChars.length > 0) {
-      ruleFirstChars[i] = rule._firstChars;
-    } else if (
-      Array.isArray(q) &&
-      q.length > 0 &&
-      q.every((p) => p.length > 0)
-    ) {
-      ruleFirstChars[i] = q.map((p) => p.charCodeAt(0));
-      if (q.every((p) => p.length === 1)) q = undefined;
-    } else {
-      ruleFirstChars[i] = null;
-      if (isBlock) blockDefaultCandidates.push(i);
-      if (isInline) inlineDefaultCandidates.push(i);
+    if (!candidates) {
+      candidates = rules
+        .filter(
+          ({ _scope, _firstChars }) =>
+            _scope & scope &&
+            (!_firstChars ||
+              (code < NON_ASCII &&
+                _firstChars.includes(String.fromCharCode(code))))
+        )
+        .map(toMatcher);
+      candidatesByStart[slot] = candidates;
     }
-    qualifiers[i] = q;
-  }
 
-  const blockAsciiCandidates: number[][] = new Array(128);
-  const inlineAsciiCandidates: number[][] = new Array(128);
-  for (let code = 0; code < 128; code++) {
-    const bList: number[] = [];
-    const iList: number[] = [];
-    for (let i = 0; i < ruleCount; i++) {
-      const isBlock = ruleIsBlock[i]!;
-      const isInline = ruleIsInline[i]!;
-      const chars = ruleFirstChars[i];
+    return candidates;
+  };
 
-      if (isBlock && (!chars || chars.includes(code))) {
-        bList.push(i);
-      }
-      if (isInline && (!chars || chars.includes(code))) {
-        iList.push(i);
-      }
-    }
-    blockAsciiCandidates[code] = bList;
-    inlineAsciiCandidates[code] = iList;
-  }
-
-  const nestedParse: NestedParser = (
-    source: string,
-    state: ParseState = {}
-  ): ParserResult[] => {
-    const result: ParserResult[] = [];
-    const isInline = Boolean(state.inline || state.simple);
-
+  const nestedParse: NestedParser = (source, state) => {
     if (state.prevCaptureHasBlankLine === undefined) {
       state.prevCaptureIndent = '';
     }
 
-    // Quick non-allocating whitespace check
-    let hasContent = false;
-    for (let j = 0; j < source.length; j++) {
-      const c = source.charCodeAt(j);
-      if (c !== 32 && c !== 9 && c !== 10 && c !== 13) {
-        hasContent = true;
-        break;
-      }
+    const isBlock = !state.inline && !state.simple;
+
+    const isMidLine = state.prevCaptureIndent === undefined;
+    let textEnd = !isBlock && source ? readText(source, isMidLine) : 0;
+
+    // Most sources are a text and nothing else
+    if (textEnd && textEnd === source.length && source.charCodeAt(0) !== 32) {
+      advanceText(state, source);
+
+      return [{ type: RuleType.text, text: source } as ParserResult];
     }
 
-    if (hasContent) {
-      const asciiCandidates = isInline
-        ? inlineAsciiCandidates
-        : blockAsciiCandidates;
-      const defaultCandidates = isInline
-        ? inlineDefaultCandidates
-        : blockDefaultCandidates;
+    const result: ParserResult[] = [];
 
-      while (source) {
-        const code = source.charCodeAt(0);
-        const candidates =
-          code < 128 ? asciiCandidates[code]! : defaultCandidates;
-        const candidateCount = candidates.length;
-        let matched = false;
+    if (!hasContent(source)) return result;
 
-        for (let c = 0; c < candidateCount; c++) {
-          const i = candidates[c]!;
-          const qualify = qualifiers[i];
+    if (limits.depth >= MAX_NESTING_DEPTH) {
+      return [{ type: RuleType.text, text: source } as ParserResult];
+    }
 
-          if (qualify && !qualifies(source, state, qualify)) continue;
+    limits.depth++;
 
-          const capture = matchers[i]!(source, state);
+    const scope = state.inline
+      ? SCOPE_INLINE_WITH_LINKS
+      : state.simple
+        ? SCOPE_INLINE_WITHOUT_LINKS
+        : SCOPE_BLOCK;
 
-          if (capture?.[0]) {
-            source = source.slice(capture[0].length);
+    let isMatched = true;
 
-            const parsed: any = parsers[i]!(capture, nestedParse, state);
+    while (source && isMatched) {
+      // Text makes up most tokens, and no other rule starts with a letter
+      if (textEnd) {
+        const isWhole = textEnd === source.length;
+        const text = isWhole ? source : source.slice(0, textEnd);
+        const previousNode: any = result[result.length - 1];
 
-            advanceLookbehind(state, capture[0]);
+        source = isWhole ? '' : source.slice(textEnd);
+        advanceText(state, text);
 
-            const nodeType = parsed.type || order[i];
-            parsed.type = nodeType;
+        if (previousNode?.type === RuleType.text) previousNode.text += text;
+        else result.push({ type: RuleType.text, text } as ParserResult);
 
-            const len = result.length;
-            if (nodeType === RuleType.text) {
-              if (!parsed.text) {
-                matched = true;
-                break;
-              }
-              if (len > 0 && result[len - 1]!.type === RuleType.text) {
-                (result[len - 1] as any).text += parsed.text;
-                matched = true;
-                break;
-              }
-            }
+        if (!source) break;
+      }
 
-            result.push(parsed as ParserResult);
-            matched = true;
+      const code = source.charCodeAt(0);
+
+      if (isBlock && code === 10) {
+        const blankEnd = skipBlankLines(source);
+
+        if (blankEnd === 1) {
+          // Same as `advanceLookbehind` for a single newline
+          state.prevCaptureHasBlankLine ||=
+            state.prevCaptureHasBlankLine !== undefined &&
+            state.prevCaptureIndent === '';
+          state.prevCaptureIndent = '';
+        } else {
+          advanceLookbehind(state, source.slice(0, blankEnd));
+        }
+
+        source = blankEnd === source.length ? '' : source.slice(blankEnd);
+        result.push({ type: RuleType.newlineCoalescer } as ParserResult);
+        continue;
+      }
+
+      const candidates = getCandidates(scope, code);
+      isMatched = false;
+
+      for (let index = 0; index < candidates.length; index++) {
+        const candidate = candidates[index]!;
+        const capture = candidate.match(source, state);
+
+        if (!capture?.[0]) continue;
+
+        isMatched = true;
+        source = source.slice(capture[0].length);
+
+        const node: any = candidate.parse(capture, nestedParse, state);
+
+        advanceLookbehind(state, capture[0]);
+
+        if (node.type === RuleType.text) {
+          const previousNode: any = result[result.length - 1];
+
+          if (!node.text) break;
+          if (previousNode?.type === RuleType.text) {
+            previousNode.text += node.text;
             break;
           }
         }
 
-        if (!matched) break;
+        result.push(node);
+        break;
       }
+
+      textEnd =
+        isBlock || !source
+          ? 0
+          : readText(source, state.prevCaptureIndent === undefined);
     }
+
+    limits.depth--;
 
     return result;
   };
 
-  return (source: string, state: ParseState) =>
-    nestedParse(normalizeWhitespace(source), state);
+  return (source, state) => nestedParse(normalizeWhitespace(source), state);
 };

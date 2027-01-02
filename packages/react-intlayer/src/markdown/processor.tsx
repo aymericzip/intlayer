@@ -10,6 +10,7 @@ import {
   renderMarkdownAst as coreRenderMarkdownAst,
   type MarkdownContext,
   type MarkdownOptions,
+  type MarkdownRuntime,
   type ParsedMarkdown,
   type RenderRuleHook,
 } from '@intlayer/core/markdown';
@@ -118,6 +119,23 @@ export type MarkdownRendererOptions = Partial<{
  */
 export type { ParsedMarkdown };
 
+/** Part of the options the core reads from its context. */
+const createContext = (
+  runtime: MarkdownRuntime,
+  {
+    components,
+    namedCodesToUnicode,
+    sanitizer,
+    slugify,
+  }: MarkdownRendererOptions
+): MarkdownContext<HTMLComponents> => ({
+  runtime,
+  components,
+  namedCodesToUnicode,
+  sanitizer: sanitizer as MarkdownContext<HTMLComponents>['sanitizer'],
+  slugify,
+});
+
 /**
  * **Step 1 of 2 — parse only.**
  * Converts a raw markdown string into a `ParsedMarkdown` AST without rendering
@@ -139,45 +157,12 @@ export type { ParsedMarkdown };
 export const parseMarkdown = (
   markdown: string = '',
   options: MarkdownRendererOptions = {}
-): ParsedMarkdown => {
-  const {
-    disableAutoLink,
-    disableParsingRawHTML,
-    enforceAtxHeadings,
-    forceBlock,
-    forceInline,
-    forceWrapper,
-    namedCodesToUnicode,
-    components,
-    sanitizer,
-    slugify,
-    wrapper,
-    preserveFrontmatter,
-    tagfilter,
-  } = options;
-
-  const ctx: MarkdownContext<HTMLComponents> = {
-    runtime: reactRuntime,
-    components,
-    namedCodesToUnicode,
-    sanitizer: sanitizer as any,
-    slugify,
-  };
-
-  const compilerOptions: MarkdownOptions = {
-    disableAutoLink,
-    disableParsingRawHTML,
-    enforceAtxHeadings,
-    forceBlock,
-    forceInline,
-    forceWrapper,
-    wrapper,
-    preserveFrontmatter,
-    tagfilter,
-  };
-
-  return coreParseMarkdown(markdown, ctx, compilerOptions);
-};
+): ParsedMarkdown =>
+  coreParseMarkdown(
+    markdown,
+    createContext(reactRuntime, options),
+    options as MarkdownOptions
+  );
 
 /**
  * **Steps 1 + 2 — parse and render in one shot.**
@@ -198,52 +183,25 @@ export const compileMarkdown = (
   input: string | ParsedMarkdown = '',
   options: MarkdownRendererOptions = {}
 ): JSX.Element => {
-  const {
-    createElement: customCreateElement,
-    disableAutoLink,
-    disableParsingRawHTML,
-    enforceAtxHeadings,
-    forceBlock,
-    forceInline,
-    forceWrapper,
-    namedCodesToUnicode,
-    components,
-    renderRule,
-    sanitizer,
-    slugify,
-    wrapper,
-    preserveFrontmatter,
-    tagfilter,
-  } = options;
-
-  const runtime = customCreateElement
-    ? { ...reactRuntime, createElement: customCreateElement as any }
-    : reactRuntime;
-
-  const ctx: MarkdownContext<HTMLComponents> = {
-    runtime,
-    components,
-    namedCodesToUnicode,
-    sanitizer: sanitizer as any,
-    slugify,
-  };
-
-  const compilerOptions: MarkdownOptions = {
-    disableAutoLink,
-    disableParsingRawHTML,
-    enforceAtxHeadings,
-    forceBlock,
-    forceInline,
-    forceWrapper,
-    renderRule,
-    wrapper,
-    preserveFrontmatter,
-    tagfilter,
-  };
+  const { createElement: customCreateElement } = options;
+  const context = createContext(
+    customCreateElement
+      ? { ...reactRuntime, createElement: customCreateElement as any }
+      : reactRuntime,
+    options
+  );
 
   if (typeof input === 'string') {
-    return coreCompile(input, ctx, compilerOptions) as JSX.Element;
+    return coreCompile(
+      input,
+      context,
+      options as MarkdownOptions
+    ) as JSX.Element;
   }
 
-  return coreRenderMarkdownAst(input, ctx, compilerOptions) as JSX.Element;
+  return coreRenderMarkdownAst(
+    input,
+    context,
+    options as MarkdownOptions
+  ) as JSX.Element;
 };
