@@ -13,33 +13,6 @@ import { getLocale } from './getLocale';
 import { getLocaleFromPath } from './getLocaleFromPath';
 import { isDeclaredLocale } from './getPrefix';
 
-// ── Tree-shake constants ──────────────────────────────────────────────────────
-// When these env vars are injected at build time, bundlers eliminate the
-// branches guarded by these constants.
-
-/**
- * True when the build-time routing mode is known and is NOT 'no-prefix'.
- */
-const TREE_SHAKE_NO_PREFIX =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'no-prefix';
-
-/**
- * True when the build-time routing mode is known and is NOT 'search-params'.
- */
-const TREE_SHAKE_SEARCH_PARAMS =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'search-params';
-
-/**
- * True when the build-time routing mode is known and is not a prefix-based
- * mode (neither 'prefix-all' nor 'prefix-no-default').
- */
-const TREE_SHAKE_PREFIX_MODES =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'prefix-all' &&
-  process.env.INTLAYER_ROUTING_MODE !== 'prefix-no-default';
-
 /**
  * The part of a Web `Request` (or of a framework request context such as a
  * Remix `RequestContext`) the locale is resolved from.
@@ -92,11 +65,19 @@ export const getExplicitUrlLocale = (
   url: string | URL,
   headers?: Headers
 ): DeclaredLocales | undefined => {
-  if (!TREE_SHAKE_NO_PREFIX && routing?.mode === 'no-prefix') {
+  if (
+    (!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'no-prefix') &&
+    routing?.mode === 'no-prefix'
+  ) {
     return getDomainLocale(url, headers);
   }
 
-  if (!TREE_SHAKE_SEARCH_PARAMS && routing?.mode === 'search-params') {
+  if (
+    (!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'search-params') &&
+    routing?.mode === 'search-params'
+  ) {
     const localeParam = new URL(
       url.toString(),
       'http://localhost'
@@ -107,7 +88,11 @@ export const getExplicitUrlLocale = (
       : getDomainLocale(url, headers);
   }
 
-  if (!TREE_SHAKE_PREFIX_MODES) {
+  if (
+    !process.env.INTLAYER_ROUTING_MODE ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-all' ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-no-default'
+  ) {
     const domainLocale = getDomainLocale(url, headers);
 
     // In `prefix-all` mode, only a prefix resolves to a locale

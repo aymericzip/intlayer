@@ -2,9 +2,9 @@ import type {
   DeclaredLocales,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
 import { stripBasePath } from './basePath';
 import { getPathWithoutLocale } from './getPathWithoutLocale';
+import { parsePath } from './parsePath';
 
 /**
  * Normalizes a URL or pathname into a canonical, locale-agnostic pathname so
@@ -43,12 +43,7 @@ export const normalizePath = <const L extends LocalesValues = DeclaredLocales>(
 ): string => {
   const withoutLocale = getPathWithoutLocale(inputUrl || '/', locales);
 
-  // Reuse the URL API to isolate the pathname from any host/query/hash.
-  const url = checkIsURLAbsolute(withoutLocale)
-    ? new URL(withoutLocale)
-    : new URL(withoutLocale, 'http://e.com');
-
-  const pathname = stripBasePath(url.pathname);
+  const pathname = stripBasePath(parsePath(withoutLocale).pathname);
 
   // Remove a trailing slash, keeping the root path intact.
   if (pathname.length > 1 && pathname.endsWith('/')) {

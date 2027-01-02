@@ -7,11 +7,14 @@ import {
   getDomainOrigin,
   getRequestHostname,
 } from './domainUtils';
-import { getCanonicalPath } from './getCanonicalPath';
 import { localeDetector } from './localeDetector';
 import { decodePathname, encodePathname } from './pathEncoding';
-import { getRewriteRules } from './rewriteMatch';
-import { getInternalPath, resolveLocalizedPath } from './rewriteUtils';
+import {
+  findCanonicalPath,
+  findLocalizedPath,
+  getRewriteRules,
+} from './rewriteMatch';
+import { getInternalPath } from './rewriteUtils';
 
 /** Configuration the proxy routing is decided from. */
 export type ProxyRoutingConfiguration = {
@@ -84,6 +87,9 @@ export type ProxyRedirectAction = {
 };
 
 export type ProxyRoutingAction = ProxyServeAction | ProxyRedirectAction;
+
+/** Converts a path for a locale, canonical to localized or the reverse. */
+type PathLocalizer = (path: string, locale: Locale) => string;
 
 /**
  * Builds the locale routing shared by the Intlayer proxies.
@@ -163,6 +169,20 @@ export const createProxyRouting = ({
     }
   }
 
+  // The branches are chosen once: reading `process.env` is slow in Node.js, and
+  // remains in the bundle for the features in use.
+  const getHostname: (request: ProxyRoutingRequest) => string | undefined =
+    process.env.INTLAYER_ROUTING_DOMAINS !== 'false' && domainLocales.size > 0
+      ? ({ getHeader, hostname }) =>
+          getRequestHostname(getHeader, hostname, (candidate) =>
+            domainLocales.has(candidate)
+          )
+      : () => undefined;
+
+  /** Locale a domain belongs to, when it is the only one. */
+  const getDomainLocale = (hostname: string | undefined): Locale | undefined =>
+    hostname ? domainLocales.get(hostname) : undefined;
+
   /** Locale in the first segment: `fr` for `/fr/about`, none for `/friends`. */
   const getPathLocale = (path: string): Locale | undefined => {
     const segmentEnd = path.indexOf('/', 1);
@@ -176,13 +196,15 @@ export const createProxyRouting = ({
       : undefined;
   };
 
-  const toCanonicalPath = (path: string, locale: Locale): string =>
-    rewriteRules ? getCanonicalPath(path, locale, rewriteRules) : path;
+  const toCanonicalPath: PathLocalizer =
+    process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false' && rewriteRules
+      ? (path, locale) => findCanonicalPath(path, locale, rewriteRules) ?? path
+      : (path) => path;
 
-  const toLocalizedPath = (canonicalPath: string, locale: Locale): string =>
-    rewriteRules
-      ? resolveLocalizedPath(canonicalPath, locale, rewriteRules).path
-      : canonicalPath;
+  const toLocalizedPath: PathLocalizer =
+    process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false' && rewriteRules
+      ? (path, locale) => findLocalizedPath(path, locale, rewriteRules) ?? path
+      : (path) => path;
 
   /**
    * Locale a localized path belongs to. `/a-propos` only exists through a
@@ -240,9 +262,7 @@ export const createProxyRouting = ({
         ? localeDomain.origin
         : '';
     const targetHostname = origin ? localeDomain?.hostname : hostname;
-    const domainLocale = targetHostname
-      ? domainLocales.get(targetHostname)
-      : undefined;
+    const domainLocale = getDomainLocale(targetHostname);
 
     // A domain of its own names the locale, and hides the prefix. On the domain
     // of another locale, an unprefixed URL would resolve to that locale.
@@ -276,13 +296,8 @@ export const createProxyRouting = ({
     const trailingSlash =
       requestPath.length > 1 && requestPath.endsWith('/') ? '/' : '';
     const path = trailingSlash ? requestPath.slice(0, -1) : requestPath;
-    const hostname =
-      domainLocales.size > 0
-        ? getRequestHostname(request.getHeader, request.hostname, (candidate) =>
-            domainLocales.has(candidate)
-          )
-        : undefined;
-    const domainLocale = hostname ? domainLocales.get(hostname) : undefined;
+    const hostname = getHostname(request);
+    const domainLocale = getDomainLocale(hostname);
     const pathLocale = getPathLocale(path);
 
     /** Keeps the pathname as the browser encoded it when nothing changed. */
@@ -290,7 +305,7 @@ export const createProxyRouting = ({
       servedPath === requestPath ? pathname || '/' : encodePathname(servedPath);
 
     const withTrailingSlash = (servedPath: string): string =>
-      servedPath === '/' ? servedPath : `${servedPath}${trailingSlash}`;
+      trailingSlash && servedPath !== '/' ? `${servedPath}/` : servedPath;
 
     const getPrefixStatus = (locale: Locale): ProxyPrefixStatus => {
       if (!isPrefixMode) return 'unused';

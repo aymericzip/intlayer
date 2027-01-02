@@ -128,21 +128,21 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_ROUTING_ENABLE_PROXY')] = wrapValue('true');
   }
 
-  if (!routing.rewrite) {
-    envVars[wrapKey('INTLAYER_ROUTING_REWRITE_RULES')] = wrapValue('false');
-  }
-
-  if (!routing.domains || Object.keys(routing.domains).length === 0) {
-    envVars[wrapKey('INTLAYER_ROUTING_DOMAINS')] = wrapValue('false');
-  }
-
-  // `'/'` is the root: it adds nothing to the URLs either
-  if (!routing.basePath || routing.basePath === '/') {
-    envVars[wrapKey('INTLAYER_ROUTING_BASE_PATH')] = wrapValue('false');
-  }
-
   // Both states are emitted: a bundler cannot fold the test of an absent
-  // variable, and would keep it in the bundle
+  // variable, and would read `process.env` at runtime, which is slow in Node.js
+  const { rewrite, domains, basePath } = routing;
+
+  for (const [name, isUsed] of Object.entries({
+    REWRITE_RULES: Boolean(rewrite),
+    DOMAINS: Object.keys(domains ?? {}).length > 0,
+    // `'/'` is the root: it adds nothing to the URLs either
+    BASE_PATH: Boolean(basePath) && basePath !== '/',
+  })) {
+    envVars[wrapKey(`INTLAYER_ROUTING_${name}`)] = wrapValue(
+      isUsed ? 'true' : 'false'
+    );
+  }
+
   const { cookies, localStorage, sessionStorage, headers } = routing.storage;
 
   for (const [name, entries] of Object.entries({

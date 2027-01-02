@@ -145,4 +145,38 @@ describe('entryPerLocale', () => {
 
     expect(result.match(/<url>/g)).toHaveLength(1);
   });
+
+  it('should declare the URL of the default locale, not one redirecting to it', () => {
+    expect(
+      generateSitemapUrl('/about', { ...baseOptions, mode: 'prefix-all' })
+    ).toContain('<loc>https://intlayer.org/en/about</loc>');
+
+    const result = generateSitemapUrl('/about', {
+      ...baseOptions,
+      rewrite: { '/about': { en: '/about-us', fr: '/a-propos' } } as never,
+    });
+
+    expect(result).toContain('<loc>https://intlayer.org/about-us</loc>');
+    expect(result).toContain(
+      'hreflang="x-default" href="https://intlayer.org/about-us"'
+    );
+  });
+
+  it('should escape XML and accept a site URL with a trailing slash', () => {
+    const result = generateSitemapUrl('/search?a=1&b=2', {
+      ...baseOptions,
+      siteUrl: 'https://intlayer.org/',
+    });
+
+    expect(result).toContain(
+      '<loc>https://intlayer.org/search?a=1&amp;b=2</loc>'
+    );
+    expect(result).not.toMatch(/&(?!amp;)/);
+  });
+
+  it('should read a version or a script-like slug as a page', () => {
+    for (const path of ['/blog/next.js', '/release-1.2']) {
+      expect(generateSitemapUrl(path, baseOptions)).toContain('hreflang="fr"');
+    }
+  });
 });

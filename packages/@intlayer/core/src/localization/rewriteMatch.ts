@@ -39,40 +39,35 @@ export const getRewriteRules = <
   rewrite: RoutingConfig['rewrite'] | RewriteRules,
   context: Context = 'url' as Context
 ): RewriteRules | undefined => {
-  if (
-    !rewrite ||
-    (process.env.INTLAYER_ROUTING_REWRITE_RULES &&
-      process.env.INTLAYER_ROUTING_REWRITE_RULES === 'false')
-  )
-    return undefined;
+  if (process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false' && rewrite) {
+    if (Array.isArray((rewrite as RewriteRules).rules)) {
+      return rewrite as RewriteRules;
+    }
 
-  if (Array.isArray((rewrite as RewriteRules).rules)) {
-    return rewrite as RewriteRules;
+    if ('url' in rewrite) return (rewrite as RewriteObject)[context];
+
+    let normalizedRules = normalizedRulesCache.get(rewrite);
+
+    if (!normalizedRules) {
+      normalizedRules = {
+        rules: Object.entries(
+          rewrite as Record<string, Record<string, string | undefined>>
+        ).map(([canonical, localized]) => ({
+          canonical: normalizePattern(canonical),
+          localized: Object.fromEntries(
+            Object.entries(localized).flatMap(([locale, pattern]) =>
+              pattern ? [[locale, normalizePattern(pattern)]] : []
+            )
+          ),
+        })),
+      };
+      normalizedRulesCache.set(rewrite, normalizedRules);
+    }
+
+    return normalizedRules;
   }
 
-  if ('url' in rewrite) {
-    return (rewrite as RewriteObject)[context];
-  }
-
-  let normalizedRules = normalizedRulesCache.get(rewrite);
-
-  if (!normalizedRules) {
-    normalizedRules = {
-      rules: Object.entries(
-        rewrite as Record<string, Record<string, string | undefined>>
-      ).map(([canonical, localized]) => ({
-        canonical: normalizePattern(canonical),
-        localized: Object.fromEntries(
-          Object.entries(localized).flatMap(([locale, pattern]) =>
-            pattern ? [[locale, normalizePattern(pattern)]] : []
-          )
-        ),
-      })),
-    };
-    normalizedRulesCache.set(rewrite, normalizedRules);
-  }
-
-  return normalizedRules;
+  return undefined;
 };
 
 /** A pattern ready to be matched. */
@@ -96,7 +91,7 @@ const compiledPatternCache = new Map<string, CompiledPattern>();
 const PARAMETER_PATTERN = /(\/?):([^/\\*+?]+)([*+?]?)/g;
 
 /** A route parameter, or a character with a meaning in a regex. */
-const PARAMETER_OR_SPECIAL_CHARACTER_PATTERN = new RegExp(
+const PARAMETER_OR_SPECIAL_CHARACTER_PATTERN = /* @__PURE__ */ new RegExp(
   `${PARAMETER_PATTERN.source}|[.*+?^\${}()|[\\]\\\\]`,
   'g'
 );
@@ -197,3 +192,140 @@ export const extractParams = (
   const match = url.match(regex);
   return match ? match.slice(1) : null;
 };
+
+/** A pattern to match, and the one to fill with the values it extracts. */
+type RewriteEntry = {
+  sourcePattern: string;
+  targetPattern: string;
+  /** Locale of the localized pattern. */
+  locale: string;
+};
+
+/**
+ * Entries by literal first segment of their source pattern, so that a path is
+ * only compared with the few rules it can match. Every list keeps the order of
+ * the rules, and holds the entries starting with a parameter.
+ */
+type RewriteIndex = {
+  entriesBySegment: Map<string, RewriteEntry[]>;
+  parameterEntries: RewriteEntry[];
+};
+
+/** First segment of a path: `docs` for `/docs/intro`. */
+const getFirstSegment = (path: string): string => {
+  const segmentEnd = path.indexOf('/', 1);
+
+  return path.slice(1, segmentEnd === -1 ? undefined : segmentEnd);
+};
+
+const createRewriteIndex = (entries: RewriteEntry[]): RewriteIndex => {
+  const entriesBySegment = new Map<string, RewriteEntry[]>();
+  const parameterEntries: RewriteEntry[] = [];
+
+  for (const entry of entries) {
+    const segment = getFirstSegment(entry.sourcePattern);
+
+    if (segment.includes(':')) {
+      parameterEntries.push(entry);
+      for (const segmentEntries of entriesBySegment.values()) {
+        segmentEntries.push(entry);
+      }
+      continue;
+    }
+
+    const segmentEntries = entriesBySegment.get(segment);
+
+    if (segmentEntries) segmentEntries.push(entry);
+    else entriesBySegment.set(segment, [...parameterEntries, entry]);
+  }
+
+  return { entriesBySegment, parameterEntries };
+};
+
+type RewriteIndexes = { toCanonical: RewriteIndex; toLocalized: RewriteIndex };
+
+const rewriteIndexesCache = new WeakMap<RewriteRules, RewriteIndexes>();
+
+const getRewriteIndexes = (rewriteRules: RewriteRules): RewriteIndexes => {
+  let indexes = rewriteIndexesCache.get(rewriteRules);
+
+  if (!indexes) {
+    const pairs = rewriteRules.rules.flatMap(({ canonical, localized }) =>
+      Object.entries(localized as Record<string, string | undefined>).flatMap(
+        ([locale, pattern]) => (pattern ? [{ canonical, locale, pattern }] : [])
+      )
+    );
+
+    indexes = {
+      toCanonical: createRewriteIndex(
+        pairs.map(({ canonical, locale, pattern }) => ({
+          sourcePattern: pattern,
+          targetPattern: canonical,
+          locale,
+        }))
+      ),
+      toLocalized: createRewriteIndex(
+        pairs.map(({ canonical, locale, pattern }) => ({
+          sourcePattern: canonical,
+          targetPattern: pattern,
+          locale,
+        }))
+      ),
+    };
+    rewriteIndexesCache.set(rewriteRules, indexes);
+  }
+
+  return indexes;
+};
+
+/** Rewrites a decoded path with the first entry of the locale matching it. */
+const rewritePath = (
+  path: string,
+  locale: string | undefined,
+  { entriesBySegment, parameterEntries }: RewriteIndex
+): string | undefined => {
+  const entries =
+    entriesBySegment.get(getFirstSegment(path)) ?? parameterEntries;
+
+  for (const entry of entries) {
+    if (locale && entry.locale !== locale) continue;
+
+    const params = extractParams(path, entry.sourcePattern);
+
+    if (params) {
+      return fillPath(entry.targetPattern, params, entry.sourcePattern);
+    }
+  }
+
+  return undefined;
+};
+
+/**
+ * Canonical path of a decoded localized path, or `undefined` when no rule
+ * matches. Without locale, the rules of every locale are tried.
+ */
+export const findCanonicalPath = (
+  localizedPath: string,
+  locale: string | undefined,
+  rewriteRules: RewriteRules
+): string | undefined =>
+  rewritePath(
+    localizedPath,
+    locale,
+    getRewriteIndexes(rewriteRules).toCanonical
+  );
+
+/**
+ * Localized path of a decoded canonical path, or `undefined` when the locale
+ * has no rule for it.
+ */
+export const findLocalizedPath = (
+  canonicalPath: string,
+  locale: string,
+  rewriteRules: RewriteRules
+): string | undefined =>
+  rewritePath(
+    canonicalPath,
+    locale,
+    getRewriteIndexes(rewriteRules).toLocalized
+  );

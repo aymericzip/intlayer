@@ -2,7 +2,7 @@ import { routing } from '@intlayer/config/built';
 import type { RewriteRules, RoutingConfig } from '@intlayer/types/config';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { decodePathname } from './pathEncoding';
-import { extractParams, fillPath, getRewriteRules } from './rewriteMatch';
+import { findCanonicalPath, getRewriteRules } from './rewriteMatch';
 
 /**
  * Given a localized URL (e.g., "/produits/123"), finds the canonical internal path (e.g., "/products/123").
@@ -24,31 +24,14 @@ export const getCanonicalPath = <
   locale?: Locale,
   rewriteRules?: RoutingConfig['rewrite'] | RewriteRules
 ): string => {
-  const rules = getRewriteRules(rewriteRules ?? routing?.rewrite, 'url');
+  if (process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false') {
+    const rules = getRewriteRules(rewriteRules ?? routing?.rewrite, 'url');
 
-  if (
-    !rules ||
-    (process.env.INTLAYER_ROUTING_REWRITE_RULES &&
-      process.env.INTLAYER_ROUTING_REWRITE_RULES === 'false')
-  )
-    return localizedPath;
-
-  const pathToMatch = decodePathname(localizedPath);
-
-  for (const rule of rules.rules) {
-    const { canonical, localized } = rule;
-    const localesToCheck = locale ? [locale] : Object.keys(localized);
-
-    for (const locale of localesToCheck) {
-      const localizedPattern = localized[locale as keyof typeof localized];
-
-      if (!localizedPattern) continue;
-
-      const params = extractParams(pathToMatch, localizedPattern);
-
-      if (params) {
-        return fillPath(canonical, params, localizedPattern);
-      }
+    if (rules) {
+      return (
+        findCanonicalPath(decodePathname(localizedPath), locale, rules) ??
+        localizedPath
+      );
     }
   }
 

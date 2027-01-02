@@ -52,4 +52,13 @@ describe('getPathWithoutLocale', () => {
       '/evil.com'
     );
   });
+
+  it('should only remove the trailing slash of the path', () => {
+    expect<string>(getPathWithoutLocale('/fr/about?next=/', locales)).toBe(
+      '/about?next=/'
+    );
+    expect<string>(getPathWithoutLocale('/fr/about/?a=1', locales)).toBe(
+      '/about?a=1'
+    );
+  });
 });

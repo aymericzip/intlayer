@@ -34,4 +34,13 @@ describe('validatePrefix', () => {
     expect(result.isValid).toBe(true);
     expect(result.localePrefix).toBeUndefined();
   });
+
+  it('should accept a declared locale with a numeric region', () => {
+    expect(
+      validatePrefix('es-419', {
+        ...options,
+        locales: ['en', 'es-419'] as never,
+      })
+    ).toEqual({ isValid: true, localePrefix: 'es-419' } as never);
+  });
 });

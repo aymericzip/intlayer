@@ -143,4 +143,37 @@ describe('getExplicitUrlLocale', () => {
 
     expect(getExplicitUrlLocale('/fr/about')).toBeUndefined();
   });
+
+  describe('locale domains', () => {
+    const domains = { en: 'site.com', fr: 'site.fr' };
+
+    for (const mode of [
+      'prefix-no-default',
+      'prefix-all',
+      'no-prefix',
+      'search-params',
+    ]) {
+      it(`reads the domain of a single locale in ${mode} mode`, () => {
+        Object.assign(mockConfig.routing, { mode, domains });
+
+        expect(getExplicitUrlLocale('https://site.fr/about')).toBe('fr');
+        expect(
+          getExplicitUrlLocale(
+            'http://localhost:3000/about',
+            new Headers({ 'x-forwarded-host': 'site.fr' })
+          )
+        ).toBe('fr');
+      });
+    }
+
+    it('lets a locale of the URL win over the domain', () => {
+      Object.assign(mockConfig.routing, { mode: 'prefix-no-default', domains });
+      expect(getExplicitUrlLocale('https://site.fr/en/about')).toBe('en');
+
+      mockConfig.routing.mode = 'search-params';
+      expect(getExplicitUrlLocale('https://site.fr/about?locale=en')).toBe(
+        'en'
+      );
+    });
+  });
 });

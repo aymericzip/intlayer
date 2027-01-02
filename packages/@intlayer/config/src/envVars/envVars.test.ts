@@ -74,7 +74,7 @@ describe('getConfigEnvVars: base path', () => {
     expect(getBasePathEnvVar(undefined)).toBe('false');
     expect(getBasePathEnvVar('')).toBe('false');
     expect(getBasePathEnvVar('/')).toBe('false');
-    expect(getBasePathEnvVar('/app')).toBeUndefined();
+    expect(getBasePathEnvVar('/app')).toBe('true');
   });
 });
 

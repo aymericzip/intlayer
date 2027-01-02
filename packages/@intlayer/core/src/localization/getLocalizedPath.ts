@@ -13,6 +13,7 @@ import {
   type RoutingOptions,
   resolveRoutingConfig,
 } from './getPrefix';
+import { parsePath } from './parsePath';
 import { getRewriteRules } from './rewriteMatch';
 import { resolveLocalizedPath } from './rewriteUtils';
 
@@ -41,9 +42,8 @@ const computeLocalizedPath = (
 
   const rewriteRules = getRewriteRules(rewrite, 'url');
 
-  // Parsed against a dummy origin to split the path from its query and hash.
-  // An absolute input parses on its own, and only its path is kept.
-  const parsedPath = new URL(canonicalPath, 'http://e.com');
+  // Only the path of an absolute input is kept
+  const parsedPath = parsePath(canonicalPath);
 
   // A base path carried by the input is kept in front of the locale. None is
   // added to an input without it: routers prepend it to their links themselves.
@@ -52,12 +52,11 @@ const computeLocalizedPath = (
     basePath
   );
 
-  const pathWithoutLocale = new URL(
+  const pathWithoutLocale = parsePath(
     getPathWithoutLocale(
       `${pathname}${parsedPath.search}${parsedPath.hash}`,
       locales
-    ),
-    'http://e.com'
+    )
   );
 
   const translatedPathname = resolveLocalizedPath(

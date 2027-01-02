@@ -9,6 +9,7 @@ import { joinBasePath, normalizeBasePath, splitBasePath } from './basePath';
 import { getDomainHostname, getDomainOrigin } from './domainUtils';
 import { getLocalizedPath } from './getLocalizedPath';
 import { type RoutingOptions, resolveRoutingConfig } from './getPrefix';
+import { parsePath } from './parsePath';
 
 /**
  * Generate URL by prefixing the given URL with the referenced locale or adding search parameters
@@ -80,71 +81,47 @@ export const getLocalizedUrl = <
 ): LocalizedUrl<T, L> => {
   const { domains, currentDomain, basePath } = resolveRoutingConfig(options);
 
-  const isAbsoluteUrl = checkIsURLAbsolute(url);
-  const parsedUrl = isAbsoluteUrl ? new URL(url) : new URL(url, 'http://e.com');
+  // A relative URL is parsed by `getLocalizedPath`, which caches its result
+  const parsedUrl = checkIsURLAbsolute(url) ? new URL(url) : undefined;
 
   // `mailto:`, `tel:`… hold no path to localize
-  if (
-    isAbsoluteUrl &&
-    !parsedUrl.pathname.startsWith('/') &&
-    parsedUrl.pathname
-  ) {
+  if (parsedUrl?.pathname && !parsedUrl.pathname.startsWith('/')) {
     return url as unknown as LocalizedUrl<T, L>;
   }
 
-  // ── Domain routing ────────────────────────────────────────────────────────
-  // Resolve the "current" hostname so we can choose between a relative URL
-  // (same domain) and an absolute URL (cross-domain).
-  //
-  // Detection priority:
-  //   1. Explicit `currentDomain` option passed by the caller.
-  //   2. Hostname extracted from an absolute input URL.
-  //   3. `window.location.hostname` in browser environments.
-  // When none of these is available we fall back to generating an absolute
-  // URL for domain-mapped locales (safe for SSR/static generation): the
-  // locale prefix may already be stripped for domain-exclusive locales, so a
-  // relative URL would silently point to the wrong locale on the current
-  // domain.
-  const detectedCurrentHostname =
-    process.env.INTLAYER_ROUTING_DOMAINS !== 'false'
-      ? getDomainHostname(
-          currentDomain ??
-            (isAbsoluteUrl ? parsedUrl.hostname : undefined) ??
-            (typeof window !== 'undefined'
-              ? window?.location?.hostname
-              : undefined) ??
-            ''
-        ) || null
-      : null;
+  // Origin of the locale's domain, when the page is not already on it. The
+  // current hostname is the explicit `currentDomain`, else the one of an
+  // absolute input, else the one of the browser. When none is known (SSR without
+  // `currentDomain`), the URL is absolute: a locale alone on its domain has no
+  // prefix, so a relative URL would point to another locale.
+  let normalizedDomain: string | undefined;
 
-  const localeDomain =
-    process.env.INTLAYER_ROUTING_DOMAINS !== 'false'
-      ? domains?.[currentLocale as LocalesValues]
-      : undefined;
+  if (process.env.INTLAYER_ROUTING_DOMAINS !== 'false') {
+    const localeDomain = domains?.[currentLocale as LocalesValues];
+    const currentHostname =
+      currentDomain ??
+      parsedUrl?.hostname ??
+      (typeof window !== 'undefined' ? window?.location?.hostname : undefined);
 
-  const localeDomainHostname = localeDomain
-    ? getDomainHostname(localeDomain)
-    : null;
-
-  // Prepend the locale's domain when it differs from the current hostname,
-  // or when the current hostname is unknown (SSR without `currentDomain`).
-  const isCrossDomain =
-    localeDomainHostname !== null &&
-    (detectedCurrentHostname === null ||
-      localeDomainHostname !== detectedCurrentHostname);
-
-  const normalizedDomain =
-    isCrossDomain && localeDomain ? getDomainOrigin(localeDomain) : null;
+    if (
+      localeDomain &&
+      (!currentHostname ||
+        getDomainHostname(localeDomain) !== getDomainHostname(currentHostname))
+    ) {
+      normalizedDomain = getDomainOrigin(localeDomain);
+    }
+  }
 
   const baseUrl = normalizedDomain
     ? normalizedDomain
-    : isAbsoluteUrl
+    : parsedUrl
       ? `${parsedUrl.protocol}//${parsedUrl.host}`
       : '';
-  // ─────────────────────────────────────────────────────────────────────────
 
   const localizedPath = getLocalizedPath(
-    `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`,
+    parsedUrl
+      ? `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`
+      : url,
     currentLocale,
     options
   );
@@ -154,8 +131,8 @@ export const getLocalizedUrl = <
   if (
     process.env.INTLAYER_ROUTING_BASE_PATH !== 'false' &&
     normalizedDomain &&
-    !isAbsoluteUrl &&
-    !splitBasePath(parsedUrl.pathname, basePath).basePath
+    !parsedUrl &&
+    !splitBasePath(parsePath(url).pathname, basePath).basePath
   ) {
     return `${baseUrl}${joinBasePath(normalizeBasePath(basePath), localizedPath)}` as LocalizedUrl<
       T,

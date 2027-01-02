@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { routing } from '@intlayer/config/built';
 import { getStoredLocaleRedirect } from './localeRedirect';
 
 const mockStoredLocale = vi.hoisted(() =>
@@ -63,5 +64,19 @@ describe('getStoredLocaleRedirect', () => {
     mockStoredLocale.mockReturnValue('fr');
 
     expect(getStoredLocaleRedirect(url('/'), false)).toBeUndefined();
+  });
+
+  it('stays put on a domain that belongs to a single locale', () => {
+    mockStoredLocale.mockReturnValue('fr');
+    const { domains } = routing;
+    Object.assign(routing, { domains: { es: 'site.es' } });
+
+    try {
+      expect(
+        getStoredLocaleRedirect(new URL('https://site.es/about'), false)
+      ).toBeUndefined();
+    } finally {
+      Object.assign(routing, { domains });
+    }
   });
 });

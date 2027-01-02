@@ -555,4 +555,33 @@ describe('getLocalizedUrl', () => {
       expect<string>(result).toBe('/fr/search?q=hello%20world');
     });
   });
+
+  describe('destinations and encoding', () => {
+    const options = {
+      locales: [Locales.ENGLISH, Locales.FRENCH],
+      defaultLocale: Locales.ENGLISH,
+      mode: 'prefix-no-default' as const,
+      rewrite: {
+        '/équipe': { [Locales.FRENCH]: '/notre-équipe' },
+        '/docs/[slug]': { [Locales.FRENCH]: '/documents/[slug]' },
+      },
+    };
+    const localize = (url: string) =>
+      getLocalizedUrl(url, Locales.FRENCH, options) as string;
+
+    it('should keep URLs without a path to localize', () => {
+      expect(localize('mailto:hello@intlayer.org')).toBe(
+        'mailto:hello@intlayer.org'
+      );
+      expect(localize('tel:+33123456789')).toBe('tel:+33123456789');
+    });
+
+    it('should match a canonical path holding non-ASCII characters', () => {
+      expect(localize('/équipe')).toBe('/fr/notre-équipe');
+    });
+
+    it('should keep an escaped percent sign', () => {
+      expect(localize('/docs/100%25')).toBe('/fr/documents/100%25');
+    });
+  });
 });

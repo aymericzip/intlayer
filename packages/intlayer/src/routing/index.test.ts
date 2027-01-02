@@ -5,9 +5,13 @@ import {
 } from '@intlayer/core/localization';
 import {
   nextjsRewrite,
+  nuxtRewrite,
   reactRouterRewrite,
+  solidRouterRewrite,
   svelteKitRewrite,
   tanstackRouterRewrite,
+  type viteRewrite,
+  vueRouterRewrite,
 } from './index';
 
 describe('routing formatters', () => {
@@ -154,5 +158,28 @@ describe('routing formatters', () => {
         resolveLocalizedPath('/doc/releases/v8', 'ru' as any, rewrite.url)
       ).toEqual({ path: '/doc/релизы/v8', isRewritten: true });
     });
+  });
+
+  describe('canonical patterns', () => {
+    const cases: [typeof viteRewrite, string, string][] = [
+      [vueRouterRewrite, '/:locale/blog/:slug*', '/blog/:slug*'],
+      [vueRouterRewrite, '/:locale?/blog/:slug+', '/blog/:slug+'],
+      [vueRouterRewrite, '/:localeId/blog', '/:localeId/blog'],
+      [solidRouterRewrite, '/:locale/blog/*slug', '/blog/:slug*'],
+      [reactRouterRewrite, '/*', '/:path*'],
+      [tanstackRouterRewrite, '/{-$locale}/files/$', '/files/:path*'],
+      [nuxtRewrite, '/[[locale]]/blog/[[slug]]', '/blog/:slug?'],
+      [nuxtRewrite, '/blog/[[...slug]]', '/blog/:slug*'],
+      [nextjsRewrite, '/[[locale]]/blog/[...slug]', '/blog/:slug+'],
+      [svelteKitRewrite, '/[[locale]]/blog/[id=integer]', '/blog/:id'],
+    ];
+
+    for (const [format, pattern, expected] of cases) {
+      it(`reads ${pattern} as ${expected}`, () => {
+        const { url } = format({ [pattern]: { fr: pattern } } as never);
+
+        expect(url.rules[0]?.canonical).toBe(expected);
+      });
+    }
   });
 });

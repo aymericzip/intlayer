@@ -3,34 +3,6 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { buildCookieString, resolveExpiresToTimestamp } from './cookieExpiry';
 
-// ── Tree-shake constants ──────────────────────────────────────────────────────
-// When these env vars are injected at build time, bundlers eliminate the
-// branches guarded by these constants.
-
-/**
- * True when cookie storage is explicitly disabled at build time.
- */
-const TREE_SHAKE_STORAGE_COOKIES =
-  process.env.INTLAYER_ROUTING_STORAGE_COOKIES === 'false';
-
-/**
- * True when localStorage is explicitly disabled at build time.
- */
-const TREE_SHAKE_STORAGE_LOCAL_STORAGE =
-  process.env.INTLAYER_ROUTING_STORAGE_LOCALSTORAGE === 'false';
-
-/**
- * True when sessionStorage is explicitly disabled at build time.
- */
-const TREE_SHAKE_STORAGE_SESSION_STORAGE =
-  process.env.INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE === 'false';
-
-/**
- * True when header storage is explicitly disabled at build time.
- */
-const TREE_SHAKE_STORAGE_HEADERS =
-  process.env.INTLAYER_ROUTING_STORAGE_HEADERS === 'false';
-
 // ============================================================================
 // Shared types
 // ============================================================================
@@ -84,23 +56,27 @@ export const localeStorageOptions: LocaleStorageClientOptions = {
       .split(';')
       .find((c) => c.trim().startsWith(`${name}=`))
       ?.split('=')[1],
-  getLocaleStorage: TREE_SHAKE_STORAGE_LOCAL_STORAGE
-    ? undefined
-    : (name) => localStorage.getItem(name),
-  getSessionStorage: TREE_SHAKE_STORAGE_SESSION_STORAGE
-    ? undefined
-    : (name) => sessionStorage.getItem(name),
+  getLocaleStorage:
+    process.env.INTLAYER_ROUTING_STORAGE_LOCALSTORAGE === 'false'
+      ? undefined
+      : (name) => localStorage.getItem(name),
+  getSessionStorage:
+    process.env.INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE === 'false'
+      ? undefined
+      : (name) => sessionStorage.getItem(name),
   isCookieEnabled: true,
   setCookieString: (_name, cookie) => {
     // oxlint-disable-next-line unicorn/no-document-cookie -- set cookie fallback
     document.cookie = cookie;
   },
-  setSessionStorage: TREE_SHAKE_STORAGE_SESSION_STORAGE
-    ? undefined
-    : (name, value) => sessionStorage.setItem(name, value),
-  setLocaleStorage: TREE_SHAKE_STORAGE_LOCAL_STORAGE
-    ? undefined
-    : (name, value) => localStorage.setItem(name, value),
+  setSessionStorage:
+    process.env.INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE === 'false'
+      ? undefined
+      : (name, value) => sessionStorage.setItem(name, value),
+  setLocaleStorage:
+    process.env.INTLAYER_ROUTING_STORAGE_LOCALSTORAGE === 'false'
+      ? undefined
+      : (name, value) => localStorage.setItem(name, value),
 };
 
 /**
@@ -118,7 +94,7 @@ export const getLocaleFromStorageClient = (
   const isValidLocale = (value: string | null | undefined): value is Locale =>
     !!value && locales.includes(value as Locale);
 
-  if (!TREE_SHAKE_STORAGE_COOKIES) {
+  if (process.env.INTLAYER_ROUTING_STORAGE_COOKIES !== 'false') {
     for (let i = 0; i < (routing.storage.cookies ?? []).length; i++) {
       try {
         const value = options?.getCookie?.(routing.storage.cookies![i]!.name);
@@ -127,7 +103,7 @@ export const getLocaleFromStorageClient = (
     }
   }
 
-  if (!TREE_SHAKE_STORAGE_LOCAL_STORAGE) {
+  if (process.env.INTLAYER_ROUTING_STORAGE_LOCALSTORAGE !== 'false') {
     for (let i = 0; i < (routing.storage.localStorage ?? []).length; i++) {
       try {
         const value = options?.getLocaleStorage?.(
@@ -138,7 +114,10 @@ export const getLocaleFromStorageClient = (
     }
   }
 
-  if (!TREE_SHAKE_STORAGE_SESSION_STORAGE && routing.storage.sessionStorage) {
+  if (
+    process.env.INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE !== 'false' &&
+    routing.storage.sessionStorage
+  ) {
     for (let i = 0; i < routing.storage.sessionStorage.length; i++) {
       try {
         const value = options?.getSessionStorage?.(
@@ -188,7 +167,10 @@ export const setLocaleInStorageClient = (
   // The next cached read must see this write
   isStoredLocaleCached = false;
 
-  if (!TREE_SHAKE_STORAGE_COOKIES && routing.storage.cookies) {
+  if (
+    process.env.INTLAYER_ROUTING_STORAGE_COOKIES !== 'false' &&
+    routing.storage.cookies
+  ) {
     for (let i = 0; i < routing.storage.cookies.length; i++) {
       const { name, attributes } = routing.storage.cookies[i]!;
       try {
@@ -212,7 +194,7 @@ export const setLocaleInStorageClient = (
   }
 
   if (
-    !TREE_SHAKE_STORAGE_LOCAL_STORAGE &&
+    process.env.INTLAYER_ROUTING_STORAGE_LOCALSTORAGE !== 'false' &&
     routing.storage.localStorage &&
     options?.setLocaleStorage
   ) {
@@ -228,7 +210,7 @@ export const setLocaleInStorageClient = (
   }
 
   if (
-    !TREE_SHAKE_STORAGE_SESSION_STORAGE &&
+    process.env.INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE !== 'false' &&
     routing.storage.sessionStorage &&
     options?.setSessionStorage
   ) {
@@ -296,7 +278,10 @@ export const getLocaleFromStorageServer = (
   const isValidLocale = (value: string | null | undefined): value is Locale =>
     !!value && locales.includes(value as Locale);
 
-  if (!TREE_SHAKE_STORAGE_COOKIES && routing.storage.cookies) {
+  if (
+    process.env.INTLAYER_ROUTING_STORAGE_COOKIES !== 'false' &&
+    routing.storage.cookies
+  ) {
     for (let i = 0; i < routing.storage.cookies.length; i++) {
       try {
         const value = options?.getCookie?.(routing.storage.cookies[i]!.name);
@@ -305,7 +290,10 @@ export const getLocaleFromStorageServer = (
     }
   }
 
-  if (!TREE_SHAKE_STORAGE_HEADERS && routing.storage.headers) {
+  if (
+    process.env.INTLAYER_ROUTING_STORAGE_HEADERS !== 'false' &&
+    routing.storage.headers
+  ) {
     for (let i = 0; i < routing.storage.headers.length; i++) {
       try {
         const value = options?.getHeader?.(routing.storage.headers[i]!.name);
@@ -325,7 +313,10 @@ export const setLocaleInStorageServer = (
 ): void => {
   if (options?.isCookieEnabled === false) return;
 
-  if (!TREE_SHAKE_STORAGE_COOKIES && routing.storage.cookies) {
+  if (
+    process.env.INTLAYER_ROUTING_STORAGE_COOKIES !== 'false' &&
+    routing.storage.cookies
+  ) {
     for (let i = 0; i < routing.storage.cookies.length; i++) {
       const { name, attributes } = routing.storage.cookies[i]!;
 
@@ -350,7 +341,7 @@ export const setLocaleInStorageServer = (
   }
 
   if (
-    !TREE_SHAKE_STORAGE_HEADERS &&
+    process.env.INTLAYER_ROUTING_STORAGE_HEADERS !== 'false' &&
     routing.storage.headers &&
     options?.setHeader
   ) {

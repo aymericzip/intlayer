@@ -343,4 +343,48 @@ describe('createProxyRouting', () => {
       }
     }
   });
+
+  describe('trailing slash', () => {
+    const resolve = createResolver({ rewrite });
+    const french = { storedLocale: 'fr' };
+
+    it('matches the rewrite rules and keeps the slash', () => {
+      expect(describeAction(resolve('a.com/fr/%C3%A0-propos/'))).toBe(
+        'fr /fr/about/'
+      );
+      expect(describeAction(resolve('a.com/fr/documents/x/'))).toBe(
+        'fr /fr/docs/x/'
+      );
+      expect(describeAction(resolve('a.com/fr/about/?a=1'))).toBe(
+        '→ /fr/%C3%A0-propos/?a=1'
+      );
+      expect(describeAction(resolve('a.com/en/about/'))).toBe('→ /about-us/');
+    });
+
+    it('keeps a path without rule as requested', () => {
+      expect(describeAction(resolve('a.com/fr/pricing/'))).toBe(
+        'fr /fr/pricing/'
+      );
+      expect(describeAction(resolve('a.com/pricing/', french))).toBe(
+        '→ /fr/pricing/'
+      );
+    });
+
+    it('never adds one to the root of a locale', () => {
+      expect(describeAction(resolve('a.com/', french))).toBe('→ /fr');
+      expect(describeAction(resolve('a.com/fr/'))).toBe('fr /fr');
+    });
+  });
+
+  it('matches domains whatever their case', () => {
+    const resolve = createResolver({
+      domains: { zh: 'Intlayer.ZH' } as RoutingConfig['domains'],
+    });
+
+    expect(
+      describeAction(
+        resolve('a.com/pricing', { headers: { host: 'INTLAYER.zh:443' } })
+      )
+    ).toBe('zh /zh/pricing');
+  });
 });

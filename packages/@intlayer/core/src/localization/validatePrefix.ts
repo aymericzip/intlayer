@@ -1,21 +1,3 @@
-// ── Tree-shake constants ──────────────────────────────────────────────────────
-// When these env vars are injected at build time, bundlers eliminate the
-// branches guarded by these constants.
-
-/**
- * True when the build-time routing mode is known and is NOT 'no-prefix'.
- */
-const TREE_SHAKE_NO_PREFIX =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'no-prefix';
-
-/**
- * True when the build-time routing mode is known and is NOT 'search-params'.
- */
-const TREE_SHAKE_SEARCH_PARAMS =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'search-params';
-
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import {
   getPrefix,
@@ -57,8 +39,12 @@ export const validatePrefix = (
   const { defaultLocale, mode, locales } = resolveRoutingConfig(options);
 
   if (
-    (!TREE_SHAKE_NO_PREFIX && mode === 'no-prefix') ||
-    (!TREE_SHAKE_SEARCH_PARAMS && mode === 'search-params')
+    ((!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'no-prefix') &&
+      mode === 'no-prefix') ||
+    ((!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'search-params') &&
+      mode === 'search-params')
   ) {
     return { isValid: true, localePrefix: undefined };
   }

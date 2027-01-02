@@ -7,7 +7,7 @@ import type {
 import { joinBasePath, splitBasePath } from './basePath';
 import { getCanonicalPath } from './getCanonicalPath';
 import { decodePathname } from './pathEncoding';
-import { extractParams, fillPath, getRewriteRules } from './rewriteMatch';
+import { findLocalizedPath, getRewriteRules } from './rewriteMatch';
 
 /**
  * Outcome of resolving a canonical path against the rewrite rules.
@@ -74,31 +74,15 @@ export const resolveLocalizedPath = <
   locale?: Locale,
   rewriteRules?: RewriteRules
 ): LocalizedPathResult<CanonicalPath> => {
-  if (
-    !rewriteRules ||
-    (process.env.INTLAYER_ROUTING_REWRITE_RULES &&
-      process.env.INTLAYER_ROUTING_REWRITE_RULES === 'false')
-  )
-    return { path: canonicalPath, isRewritten: false };
+  if (process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false' && rewriteRules) {
+    const localizedPath = findLocalizedPath(
+      decodePathname(canonicalPath),
+      locale ?? internationalization.defaultLocale,
+      rewriteRules
+    );
 
-  const pathToMatch = decodePathname(canonicalPath);
-
-  for (const rule of rewriteRules.rules) {
-    const { canonical, localized } = rule;
-
-    // Check if the input path matches a configured canonical pattern
-    const params = extractParams(pathToMatch, canonical);
-
-    if (params) {
-      const targetLocale = locale ?? internationalization.defaultLocale;
-      const targetPattern = localized[targetLocale as keyof typeof localized];
-
-      if (targetPattern) {
-        return {
-          path: fillPath(targetPattern, params, canonical),
-          isRewritten: true,
-        };
-      }
+    if (localizedPath !== undefined) {
+      return { path: localizedPath, isRewritten: true };
     }
   }
 
@@ -143,29 +127,23 @@ export const getRewritePath = <
   locale: Locale,
   rewrite?: RoutingConfig['rewrite']
 ): string | undefined => {
-  if (
-    process.env.INTLAYER_ROUTING_REWRITE_RULES &&
-    process.env.INTLAYER_ROUTING_REWRITE_RULES === 'false'
-  )
-    return undefined;
-  const rules = getRewriteRules(rewrite, 'url');
-  if (!rules) return undefined;
+  if (process.env.INTLAYER_ROUTING_REWRITE_RULES !== 'false') {
+    const rules = getRewriteRules(rewrite, 'url');
 
-  // The rules are relative to the base path
-  const { basePath, pathname: applicationPathname } = splitBasePath(pathname);
+    if (!rules) return undefined;
 
-  // Identify canonical path (relative to root, no locale prefix expected in 'url' context)
-  const canonicalPath = getCanonicalPath(applicationPathname, undefined, rules);
+    // The rules are relative to the base path
+    const { basePath, pathname: applicationPathname } = splitBasePath(pathname);
 
-  // Get the localized path for the current locale
-  const { path: localizedPath, isRewritten } = resolveLocalizedPath(
-    canonicalPath,
-    locale,
-    rules
-  );
+    const { path: localizedPath, isRewritten } = resolveLocalizedPath(
+      getCanonicalPath(applicationPathname, undefined, rules),
+      locale,
+      rules
+    );
 
-  if (isRewritten && localizedPath !== applicationPathname) {
-    return joinBasePath(basePath, localizedPath);
+    if (isRewritten && localizedPath !== applicationPathname) {
+      return joinBasePath(basePath, localizedPath);
+    }
   }
 
   return undefined;

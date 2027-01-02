@@ -1,11 +1,11 @@
 import type { DeclaredLocales } from '@intlayer/types/module_augmentation';
-import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
 import { stripBasePath } from './basePath';
 import {
   isDeclaredLocale,
   type RoutingOptions,
   resolveRoutingConfig,
 } from './getPrefix';
+import { parsePath } from './parsePath';
 
 /**
  * Extracts the locale segment from the given URL or pathname based on the routing mode.
@@ -30,15 +30,7 @@ export const getLocaleFromPath = (
     return defaultLocale as DeclaredLocales | undefined;
   }
 
-  const isAbsoluteUrl = checkIsURLAbsolute(inputUrl);
-  const fixedInputUrl =
-    inputUrl?.endsWith('/') && inputUrl.length > 1
-      ? inputUrl.slice(0, -1)
-      : inputUrl;
-
-  const url = isAbsoluteUrl
-    ? new URL(fixedInputUrl)
-    : new URL(fixedInputUrl, 'http://e.com');
+  const { pathname, search } = parsePath(inputUrl);
 
   // Handle 'search-params' mode — locale is in query string
   if (
@@ -46,7 +38,7 @@ export const getLocaleFromPath = (
       process.env.INTLAYER_ROUTING_MODE === 'search-params') &&
     mode === 'search-params'
   ) {
-    const localeParam = url.searchParams.get('locale');
+    const localeParam = new URLSearchParams(search).get('locale');
     if (isDeclaredLocale(localeParam, locales)) {
       return localeParam;
     }
@@ -59,9 +51,14 @@ export const getLocaleFromPath = (
   }
 
   // Handle prefix modes ('prefix-all' | 'prefix-no-default')
-  const firstSegment = stripBasePath(url.pathname, basePath).split('/')[1];
-  if (isDeclaredLocale(firstSegment, locales)) {
-    return firstSegment;
+  if (
+    !process.env.INTLAYER_ROUTING_MODE ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-all' ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-no-default'
+  ) {
+    const firstSegment = stripBasePath(pathname, basePath).split('/')[1];
+
+    if (isDeclaredLocale(firstSegment, locales)) return firstSegment;
   }
 
   // In 'prefix-no-default', no prefix implies the default locale

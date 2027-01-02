@@ -48,6 +48,7 @@ describe('LocalizedPath', () => {
     '/about': { en: '/about'; fr: '/a-propos' };
     '/product/:id': { en: '/product/:id'; fr: '/produit/:id' };
     '/shop/:category/:id': { fr: '/boutique/:category/:id' };
+    '/team/:group/:name': { fr: '/equipe/:name/:group' };
     '/docs/:path+': { fr: '/documentation/:path+' };
   };
 
@@ -67,6 +68,12 @@ describe('LocalizedPath', () => {
     expectTypeOf<
       LocalizedPath<'/product/123', 'fr', Rules>
     >().toEqualTypeOf<'/produit/123'>();
+  });
+
+  it('should widen when a locale orders the parameters differently', () => {
+    expectTypeOf<
+      LocalizedPath<'/team/core/ada', 'fr', Rules>
+    >().toEqualTypeOf<string>();
   });
 
   it('should substitute several route parameters', () => {

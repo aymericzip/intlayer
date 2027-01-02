@@ -1,25 +1,4 @@
 import { internationalization } from '@intlayer/config/built';
-
-// ── Tree-shake constants ──────────────────────────────────────────────────────
-// When these env vars are injected at build time, bundlers eliminate the
-// branches guarded by these constants.
-
-/**
- * True when the build-time routing mode is known and is not a prefix-based
- * mode (neither 'prefix-all' nor 'prefix-no-default').
- */
-const TREE_SHAKE_PREFIX_MODES =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'prefix-all' &&
-  process.env.INTLAYER_ROUTING_MODE !== 'prefix-no-default';
-
-/**
- * True when the build-time routing mode is known and is NOT 'search-params'.
- */
-const TREE_SHAKE_SEARCH_PARAMS =
-  process.env.INTLAYER_ROUTING_MODE &&
-  process.env.INTLAYER_ROUTING_MODE !== 'search-params';
-
 import type {
   DeclaredLocales,
   LocalesValues,
@@ -27,6 +6,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
 import { joinBasePath, splitBasePath } from './basePath';
+import { parsePath } from './parsePath';
 
 /**
  * Removes the locale segment from the given URL or pathname if present.
@@ -67,68 +47,56 @@ export const getPathWithoutLocale = <
   inputUrl: T,
   locales: L[] = internationalization?.locales as L[]
 ): PathWithoutLocale<T, L> => {
-  // Determine if the original URL is absolute (includes protocol)
-  const isAbsoluteUrl = checkIsURLAbsolute(inputUrl);
-
-  // Initialize a URL object if the URL is absolute
-  // For relative URLs, use a dummy base to leverage the URL API
-  const url = isAbsoluteUrl
-    ? new URL(inputUrl)
-    : new URL(inputUrl, 'http://e.com');
+  const parsedUrl = parsePath(inputUrl);
+  let { pathname, search } = parsedUrl;
 
   // Only the path loses its trailing slash, not `?next=/`
-  if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
-    url.pathname = url.pathname.slice(0, -1);
-  }
-
-  const pathname = url.pathname;
-
-  // Ensure the pathname starts with '/'
-  if (!pathname.startsWith('/')) {
-    // If not, return the URL as is
-    url.pathname = `/${pathname}`;
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    pathname = pathname.slice(0, -1);
   }
 
   // Only strip locale path prefix in prefix-based routing modes
-  if (!TREE_SHAKE_PREFIX_MODES) {
+  if (
+    !process.env.INTLAYER_ROUTING_MODE ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-all' ||
+    process.env.INTLAYER_ROUTING_MODE === 'prefix-no-default'
+  ) {
     // The locale follows the base path: `/app/fr/about`
-    const { basePath, pathname: applicationPathname } =
-      process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'
-        ? splitBasePath(pathname)
-        : { basePath: '', pathname };
+    const { basePath, pathname: applicationPathname } = splitBasePath(pathname);
+    const firstSegment = applicationPathname.split('/', 2)[1] ?? '';
 
-    // Split the pathname to extract the first segment
-    const pathSegments = applicationPathname.split('/');
-    const firstSegment = pathSegments[1]; // The segment after the first '/'
-
-    // Check if the first segment is a supported locale
     if (locales?.includes(firstSegment as L)) {
-      // Remove the locale segment from the pathname
-      pathSegments.splice(1, 1); // Remove the first segment
-
-      // Reconstruct the pathname. A single leading slash: `/fr//evil.com` must
-      // not become `//evil.com`, which targets another origin
-      const newPathname = pathSegments.join('/').replace(/^\/*/, '/');
-
-      url.pathname =
-        process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'
-          ? joinBasePath(basePath, newPathname)
-          : newPathname;
+      // A single leading slash: `/fr//evil.com` must not become `//evil.com`,
+      // which targets another origin
+      pathname = joinBasePath(
+        basePath,
+        applicationPathname.slice(firstSegment.length + 1).replace(/^\/*/, '/')
+      );
     }
   }
 
   // Only strip locale from search parameters in search-params routing mode
-  if (!TREE_SHAKE_SEARCH_PARAMS) {
-    const searchParams = new URLSearchParams(url.search);
+  if (
+    search &&
+    (!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'search-params')
+  ) {
+    const searchParams = new URLSearchParams(search);
+
     if (searchParams.has('locale')) {
       searchParams.delete('locale');
-      url.search = searchParams.toString();
+      search = `?${searchParams.toString()}`.replace(/^\?$/, '');
     }
   }
 
-  if (isAbsoluteUrl) {
+  if (checkIsURLAbsolute(inputUrl)) {
+    const url = new URL(inputUrl);
+
+    url.pathname = pathname;
+    url.search = search;
+
     return url.toString() as PathWithoutLocale<T, L>;
   }
 
-  return url.toString().replace('http://e.com', '') as PathWithoutLocale<T, L>;
+  return `${pathname}${search}${parsedUrl.hash}` as PathWithoutLocale<T, L>;
 };
