@@ -17,11 +17,11 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "i18next": "^27.2.16",
+    "i18next": "^27.2.17",
     "intlayer": "workspace:*",
     "lit": "^3.3.3",
     "lit-intlayer": "workspace:*",
-    "shiki": "^4.8.2",
+    "shiki": "^4.8.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

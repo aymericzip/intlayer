@@ -23,7 +23,7 @@
     "@types/node": "^26",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "next-intl": "^4.17.4",
+    "next-intl": "^4.17.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }

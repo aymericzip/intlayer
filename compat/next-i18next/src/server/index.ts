@@ -158,16 +158,18 @@ const getTWith = async (
 /**
  * Registers the config used by the module-level `getT`. Call it once at
  * module scope, before the first `getT()`; calling it again replaces the
- * config and keeps the shared instance.
+ * config and keeps the shared instance. Returns the server API bound to it.
  */
 export const initServerI18next: typeof UpstreamInitServerI18next = (
   userConfig
 ) => {
   if (sharedState.state) {
     sharedState.state.config = normalizeConfig(userConfig);
-    return;
+  } else {
+    sharedState.state = createState(userConfig);
   }
-  sharedState.state = createState(userConfig);
+
+  return { getT, getResources, generateI18nStaticParams };
 };
 
 /**

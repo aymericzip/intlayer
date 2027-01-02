@@ -86,9 +86,9 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "hono": "^5.0.3",
-    "rimraf": "^6.1.6",
-    "tsdown": "^0.23.12",
+    "hono": "^5.0.8",
+    "rimraf": "^6.1.7",
+    "tsdown": "^0.23.13",
     "typescript": "^7.1.2"
   },
   "engines": {

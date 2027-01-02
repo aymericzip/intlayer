@@ -100,11 +100,11 @@
     "intlayer": "workspace:*",
     "jsdom": "^31.3.0",
     "minimist": "^1.2.8",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "rollup-plugin-visualizer": "^7.3.0",
-    "tsdown": "^0.23.12",
+    "tsdown": "^0.23.13",
     "tslib": "^2.9.1",
-    "turbo": "^2.11.17",
+    "turbo": "^2.11.19",
     "typescript": "^6.0.3"
   },
   "resolutions": {

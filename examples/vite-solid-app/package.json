@@ -18,12 +18,12 @@
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
     "@solidjs/router": "^2.0.1",
-    "@solidjs/web": "^2.0.5",
-    "i18next": "^27.2.16",
+    "@solidjs/web": "^2.0.6",
+    "i18next": "^27.2.17",
     "intlayer": "workspace:*",
-    "shiki": "^4.8.2",
+    "shiki": "^4.8.3",
     "solid-intlayer": "workspace:*",
-    "solid-js": "^2.0.5",
+    "solid-js": "^2.0.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

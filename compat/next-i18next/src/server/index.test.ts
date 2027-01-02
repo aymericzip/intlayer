@@ -93,6 +93,17 @@ describe('getT', () => {
     await expect(getT()).rejects.toThrow('server i18n is not initialized');
   });
 
+  it('returns the server API from initServerI18next', async () => {
+    const { initServerI18next, getT, getResources, generateI18nStaticParams } =
+      await loadServer();
+
+    expect(initServerI18next(CONFIG)).toEqual({
+      getT,
+      getResources,
+      generateI18nStaticParams,
+    });
+  });
+
   it('detects the language from the root param, then header, then cookie', async () => {
     const { initServerI18next, getT } = await loadServer();
     initServerI18next(CONFIG);

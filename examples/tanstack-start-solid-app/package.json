@@ -20,14 +20,14 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "@solidjs/web": "^2.0.5",
+    "@solidjs/web": "^2.0.6",
     "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.12",
-    "i18next": "^27.2.16",
+    "i18next": "^27.2.17",
     "intlayer": "workspace:*",
-    "shiki": "^4.8.2",
+    "shiki": "^4.8.3",
     "solid-intlayer": "workspace:*",
-    "solid-js": "^2.0.5",
+    "solid-js": "^2.0.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

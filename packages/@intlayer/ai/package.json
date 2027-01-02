@@ -73,14 +73,14 @@
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.127",
-    "@ai-sdk/openai": "^4.0.143",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.145",
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@toon-format/toon": "^4.4.0",
-    "ai": "^7.1.18",
+    "ai": "^7.1.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -88,8 +88,8 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "^6.1.6",
-    "tsdown": "^0.23.12",
+    "rimraf": "^6.1.7",
+    "tsdown": "^0.23.13",
     "typescript": "^7.1.2"
   },
   "peerDependencies": {

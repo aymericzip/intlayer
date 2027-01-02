@@ -8,7 +8,7 @@
     "start": "bun src/index.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "hono": "^4.12.27",
     "hono-intlayer": "workspace:*",
     "intlayer": "workspace:*"

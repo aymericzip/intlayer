@@ -16,12 +16,12 @@
     "@intlayer/analytics": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "i18next": "^27.2.16",
+    "i18next": "^27.2.17",
     "intlayer": "workspace:*",
     "preact": "^11.3.0",
     "preact-intlayer": "workspace:*",
     "preact-iso": "^2.12.2",
-    "shiki": "^4.8.2",
+    "shiki": "^4.8.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

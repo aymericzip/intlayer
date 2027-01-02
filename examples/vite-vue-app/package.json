@@ -18,11 +18,11 @@
     "@intlayer/db": "workspace:*",
     "@intlayer/vue-i18n": "workspace:*",
     "intlayer": "workspace:*",
-    "shiki": "^4.8.2",
-    "vue": "^3.5.48",
-    "vue-i18n": "^11.5.3",
+    "shiki": "^4.8.3",
+    "vue": "^3.5.49",
+    "vue-i18n": "^11.7.3",
     "vue-intlayer": "workspace:*",
-    "vue-router": "^5.7.6",
+    "vue-router": "^5.7.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -36,6 +36,6 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vite-intlayer": "workspace:*",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.5"
   }
 }
