@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ Studio qua Live Content mà không cần build lại.
 
+**intlayer-ab-testing**
+
+- Hướng dẫn agent chạy A/B test trên nội dung hoặc code: khai báo thử nghiệm, viết một biến thể cho mỗi nhóm, nhắm mục tiêu khách truy cập, theo dõi mục tiêu và kết thúc thử nghiệm.
+
+**intlayer-live-content**
+
+- Hướng dẫn agent thiết lập, triển khai và gỡ lỗi `intlayer live`, để thay đổi từ Studio đến được ứng dụng đang chạy mà không cần build lại.
+
 ## Các Câu Hỏi Thường Gặp
 
 <FAQ>

@@ -199,6 +199,8 @@ describe('init skills and MCP in a terminal', () => {
     expect(labels).toEqual(
       expect.arrayContaining([
         'Feature Flags',
+        'A/B Testing',
+        'Live Content',
         'Dynamic Dictionaries',
         'Dev Tools',
         'Bundle Optimization',

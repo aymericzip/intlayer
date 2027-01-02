@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Content 在 Studio 中修改这些值，无需重新构建。
 
+**intlayer-ab-testing**
+
+- 指导代理对内容或代码进行 A/B 测试：声明实验、为每个分组编写一个变体、定向访客、跟踪目标并结束测试。
+
+**intlayer-live-content**
+
+- 指导代理配置、部署和调试 `intlayer live`，让 Studio 中的更改无需重新构建即可到达正在运行的应用。
+
 ## 常见问题
 
 <FAQ>

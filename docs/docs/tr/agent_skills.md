@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Ajana `intlayer.config.ts` içinde feature flag'leri tipleriyle birlikte tanımlamayı, her framework'te `useFlag` veya `getFlag` ile değerlerini okumayı ve yeniden build almadan bu değerleri Live Content aracılığıyla Studio üzerinden değiştirmeyi öğretir.
 
+**intlayer-ab-testing**
+
+- Ajana içerik veya kod üzerinde A/B testi yapmayı öğretir: deneyi tanımlamak, her grup için bir varyant yazmak, ziyaretçileri hedeflemek, hedefleri ölçmek ve testi sonlandırmak.
+
+**intlayer-live-content**
+
+- Ajana `intlayer live` kurulumunu, dağıtımını ve hata ayıklamasını öğretir; böylece Studio'daki değişiklikler yeniden build almadan çalışan uygulamaya ulaşır.
+
 ## Sıkça Sorulan Sorular
 
 <FAQ>

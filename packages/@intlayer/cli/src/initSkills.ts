@@ -25,14 +25,17 @@ import {
 /** Command that runs the skills step on its own, suggested when it is skipped. */
 const INIT_SKILLS_COMMAND = 'intlayer init skills';
 
+/** Labels of the skills whose identifier does not split into readable words. */
+const SKILL_LABELS: Partial<Record<Skill, string>> = {
+  NextJS: 'Next.js',
+  AbTesting: 'A/B Testing',
+};
+
 /** Build checkbox entries using the descriptions from the skill catalog. */
 const getSkillOptions = (skills: Skill[]) =>
   skills.map((skill) => ({
     value: skill,
-    label:
-      skill === 'NextJS'
-        ? 'Next.js'
-        : skill.replace(/([a-z])([A-Z])/g, '$1 $2'),
+    label: SKILL_LABELS[skill] ?? skill.replace(/([a-z])([A-Z])/g, '$1 $2'),
     hint: SKILLS_METADATA[skill],
   })) as Option<Skill>[];
 
@@ -57,6 +60,8 @@ const SKILL_GROUPS = {
     'Database',
     'Analytics',
     'FeatureFlags',
+    'AbTesting',
+    'LiveContent',
   ]),
   'Frameworks & runtimes': getSkillOptions([
     'NextJS',
@@ -186,7 +191,7 @@ export const initSkills = async (
 
   p.intro('Initializing Intlayer skills');
 
-  const initialSkills = getInitialSkills(getProjectDependencies(root));
+  const initialSkills = getInitialSkills(getProjectDependencies(root), root);
 
   const selectedSkills =
     options.skills ??

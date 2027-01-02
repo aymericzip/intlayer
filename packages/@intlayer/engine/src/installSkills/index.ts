@@ -2,6 +2,7 @@ import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { v } from '@intlayer/config/logger';
 import { findPackageJsonFiles } from '../init/utils/intlayerDependencies';
+import { detectConfiguredSkills } from './detectConfiguredSkills';
 import {
   getSkillDirectoryName,
   type ReferenceCache,
@@ -33,6 +34,10 @@ export const SKILLS_METADATA = {
     'Intlayer Analytics: page views, content exposure, A/B tests and conversions',
   FeatureFlags:
     'Typed feature flags: useFlag / getFlag, switched from Intlayer Studio without a rebuild',
+  AbTesting:
+    'A/B tests on content or code: experiments, arms, targeting, goals and results',
+  LiveContent:
+    'Studio content and flags in a running app without a rebuild (intlayer live)',
   DevTools: 'ESLint, LSP, VS Code & Chrome extensions, MCP server and CI/CD',
   Compat:
     'Migrate from i18next, next-intl, react-intl, vue-i18n, Lingui… keeping their API',
@@ -135,18 +140,26 @@ const SKILL_TRIGGER_PACKAGES: Partial<Record<Skill, string[]>> = {
 };
 
 /**
- * Resolves the skills to preselect from the project's installed packages.
+ * Resolves the skills to preselect from the project's installed packages and
+ * the features of its Intlayer configuration.
  *
  * @param dependencies - Merged `dependencies` and `devDependencies` of `package.json`.
- * @returns The base skills plus every framework skill whose packages are installed.
+ * @param projectRoot - Directory of the Intlayer configuration, ignored when omitted.
+ * @returns The base skills plus every skill the project uses.
  */
 export const getInitialSkills = (
-  dependencies: Record<string, string>
+  dependencies: Record<string, string>,
+  projectRoot?: string
 ): Skill[] => {
-  const detectedSkills = SKILLS.filter((skill) =>
-    SKILL_TRIGGER_PACKAGES[skill]?.some(
-      (packageName) => packageName in dependencies
-    )
+  const configuredSkills = projectRoot
+    ? detectConfiguredSkills(projectRoot)
+    : [];
+  const detectedSkills = SKILLS.filter(
+    (skill) =>
+      configuredSkills.includes(skill) ||
+      SKILL_TRIGGER_PACKAGES[skill]?.some(
+        (packageName) => packageName in dependencies
+      )
   );
 
   return [...BASE_SKILLS, ...detectedSkills];

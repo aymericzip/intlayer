@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -24,7 +24,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` of a rule defaults to the key of its experiment. Results count each visitor once"
+    changes: "`experiment` of a rule defaults to the key of its experiment. Results count each visitor once. Where to read the results of an experiment declared in `intlayer.config.ts`"
 author: aymericzip
 ---
 
@@ -256,7 +256,13 @@ export const Cta = () => {
 };
 ```
 
-Results count visitors, not page views: a visitor who sees five pages or clicks twice counts once. A goal counts for every experiment the visitor entered before reaching it, on any page. Forced arms and visitors outside the experiment are left out. Results appear on the experiment page of the dashboard.
+Results count visitors, not page views: a visitor who sees five pages or clicks twice counts once. A goal counts for every experiment the visitor entered before reaching it, on any page. Forced arms and visitors outside the experiment are left out.
+Where to read them depends on where the experiment was created:
+
+- **In Studio**: on the page of the experiment, in **A/B tests**.
+- **In `intlayer.config.ts`**: in the [analytics reports of the MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md), by `experimentKey`, `variant` and `goal`. `intlayer config push` does not send the rules to Studio, so **A/B tests** does not list this experiment.
+
+To get the results page, declare only the flag, its `dictionaries` and its variants in the code, without `rules`. Push them with `npx intlayer config push`, then create the experiment in Studio.
 
 <StudioView page="experiments" />
 

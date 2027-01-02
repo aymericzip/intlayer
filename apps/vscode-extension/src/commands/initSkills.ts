@@ -41,9 +41,10 @@ export const initSkills = async () => {
 
   if (!selectedPlatform) return;
 
-  // Preselect the skills of the frameworks the project depends on
+  // Preselect the skills of the frameworks and features the project uses
   const initialSkills: Skill[] = getInitialSkills(
-    await readProjectDependencies(projectDir)
+    await readProjectDependencies(projectDir),
+    projectDir
   );
 
   const selectedSkills = await window.showQuickPick(

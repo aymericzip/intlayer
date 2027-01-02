@@ -55,11 +55,10 @@ npm install @intlayer/cli
 | Command                       | Description                                                                                                                                          |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npx intlayer build`          | Builds the Intlayer dictionaries.                                                                                                                    |
-| `npx intlayer audit`          | Audits the dictionaries for missing translations.                                                                                                    |
-| `npx intlayer live-sync`      | Synchronizes dictionaries in real-time.                                                                                                              |
+| `npx intlayer live`           | Serves the content and feature flags changed in Studio to a running app, without a rebuild.                                                          |
 | `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer Studio).                                                                                     |
 | `npx intlayer push`           | Pushes dictionaries to a remote source.                                                                                                              |
-| `npx intlayer test`           | Runs tests on dictionaries.                                                                                                                          |
+| `npx intlayer test`           | Tests the dictionaries for missing translations.                                                                                                     |
 | `npx intlayer extract`        | Extract content from component to create dictionary.                                                                                                 |
 | `npx intlayer@latest upgrade` | Upgrades every Intlayer package of the repo to latest and migrates the configuration files (v9 to v10), and refreshes the installed Intlayer skills. |
 

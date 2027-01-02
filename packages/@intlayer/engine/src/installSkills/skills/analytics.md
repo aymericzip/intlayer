@@ -1,6 +1,6 @@
 ---
 name: intlayer-analytics
-description: Tracks page views, content exposure and A/B test conversions with Intlayer Analytics (`@intlayer/analytics`). Use when the user asks to "add analytics", "A/B test a translation / copy", "track a conversion", "see which locale or content performs", "turn tracking off", or uses `useTracker` or the `analytics` config block.
+description: Tracks page views, content exposure and A/B test conversions with Intlayer Analytics (`@intlayer/analytics`). Use when the user asks to "add analytics", "identify signed-in users", "build a funnel", "A/B test a translation / copy", "track a conversion", "see which locale or content performs", "turn tracking off", or uses `useTracker` or the `analytics` config block.
 metadata:
   author: Intlayer
   url: https://intlayer.org
@@ -63,6 +63,39 @@ export const Cta = () => {
 - `track(goal, { value })` sums `value` per goal (revenue). Use the same goal key as the experiment's goal in the dashboard.
 - Goals are sent at once, never sampled out. Bots are ignored. Forced arms (`?intlayer_force=`) and visitors outside an experiment are not counted in its results.
 - Each goal shows in the **Signals** section of the dashboard Analytics page, with the experiments that counted it.
+
+## Signed-in users
+
+`identify()` counts a signed-in user once a day across devices. The token is the JWT of the app's auth provider, verified by the Intlayer server. Declare its issuer, then run `npx intlayer config push`. Skip this when `database.auth.jwt` is already set.
+
+```ts fileName="intlayer.config.ts"
+analytics: {
+  auth: {
+    jwt: {
+      jwksURL: 'https://auth.example.com/.well-known/jwks.json',
+      issuer: 'https://auth.example.com',
+      audience: 'my-app',
+    },
+  },
+},
+```
+
+```tsx
+const { identify } = useTracker();
+
+useEffect(() => {
+  // Runs again on sign-in, sign-out and token renewal
+  identify(token ? { token, session: { plan: user?.plan } } : null);
+}, [token, user]);
+```
+
+- `session` takes up to 20 attributes (text, number or boolean) to compare groups of users. Never send a name, an email or an id.
+- Visits of project members are left out of the reports and experiments: test with another browser and network, or select the `team` profile.
+- `analytics.deviceSignature: true` tells members and visitors apart more precisely, but it is fingerprinting: in the EU, pass `isCookieEnabled={false}` to the provider until the visitor consents.
+
+## Funnels
+
+Funnels are built in the **Analytics** page of Studio, from pages and `track()` goals: there is nothing to declare in the code. Call `track()` at each step that is not a page view, with stable goal names. Locale prefixes are ignored (`/fr/pricing` counts as `/pricing`), but translated paths are not: accept both in the same step. With the MCP server, use `intlayer-funnel-create` and `intlayer-funnel-report`.
 
 ## Read the results
 

@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari Studio melalui Live Content tanpa melakukan build ulang.
 
+**intlayer-ab-testing**
+
+- Mengajarkan agen cara menjalankan A/B test pada konten atau kode: mendeklarasikan eksperimen, menulis satu varian per kelompok, menargetkan pengunjung, melacak tujuan, dan mengakhiri pengujian.
+
+**intlayer-live-content**
+
+- Mengajarkan agen cara menyiapkan, men-deploy, dan men-debug `intlayer live`, agar perubahan di Studio sampai ke aplikasi yang sedang berjalan tanpa build ulang.
+
 ## Pertanyaan yang Sering Diajukan
 
 <FAQ>

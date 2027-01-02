@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - 에이전트에게 `intlayer.config.ts`에서 타입을 지정해 기능 플래그를 선언하고, 모든 프레임워크에서 `useFlag` 또는 `getFlag`로 값을 읽고, 다시 빌드하지 않고도 Studio에서 Live Content를 통해 값을 변경하는 방법을 알려 줍니다.
 
+**intlayer-ab-testing**
+
+- 에이전트에게 콘텐츠나 코드에 대한 A/B 테스트 방법을 알려 줍니다. 실험 선언, 그룹별 변형 작성, 방문자 타기팅, 목표 추적, 테스트 종료까지 다룹니다.
+
+**intlayer-live-content**
+
+- 에이전트에게 `intlayer live`를 설정, 배포, 디버깅하는 방법을 알려 줍니다. Studio에서 변경한 내용이 다시 빌드하지 않아도 실행 중인 앱에 반영됩니다.
+
 ## 자주 묻는 질문
 
 <FAQ>

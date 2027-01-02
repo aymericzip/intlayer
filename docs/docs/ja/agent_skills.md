@@ -164,6 +164,14 @@ npx skills add aymericzip/intlayer-skills
 
 - `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Content 経由で Studio から値を変更する方法をエージェントに教えます。
 
+**intlayer-ab-testing**
+
+- コンテンツやコードの A/B テストを実施する方法をエージェントに教えます。実験の宣言、グループごとのバリアントの作成、訪問者のターゲティング、目標の計測、テストの終了までを扱います。
+
+**intlayer-live-content**
+
+- `intlayer live` の設定、デプロイ、デバッグの方法をエージェントに教えます。Studio での変更が、再ビルドなしで実行中のアプリに反映されます。
+
 ## よくある質問
 
 <FAQ>

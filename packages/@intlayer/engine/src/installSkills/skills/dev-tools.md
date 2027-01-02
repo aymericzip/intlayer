@@ -67,6 +67,19 @@ npx intlayer fill --git-diff --mode complete
 npx intlayer test
 ```
 
+`npx intlayer init ci --provider <github|gitlab|bitbucket|codeberg>` does the same for another Git provider.
+
+### GitHub App
+
+The [GitHub App](https://intlayer.org/doc/github-app.md) opens a pull request with these two workflows, and lets Studio commit its edits to the repository without a member's account.
+
+1. `intlayer.config.*` must be on the default branch.
+2. The user installs the app in their browser, from `npx intlayer init github-app`.
+3. The user adds `AI_API_KEY`, or `INTLAYER_CLIENT_ID` and `INTLAYER_CLIENT_SECRET`, to the Actions secrets. For the Studio keys, uncomment their lines in `.github/workflows/intlayer-fill.yml`. Without a key, the translation is skipped and the workflow stays green.
+4. The user merges the **ci: add Intlayer workflows** pull request, then connects the repository in Studio (**Projects > Repository**) for Studio to commit to it.
+
+Use the app or `init ci`, not both: existing workflow files are not changed.
+
 ## Chrome Extension
 
 Inspect the i18n setup of any website: framework, i18n library, locales, hreflang and SEO tags. `npx intlayer init extension --browser chrome` opens its store page.
@@ -89,5 +102,6 @@ When the [visual editor](https://intlayer.org/doc/concept/editor.md) is set up, 
 - [VS Code Extension](https://intlayer.org/doc/vs-code-extension.md)
 - [MCP Server](https://intlayer.org/doc/mcp-server.md)
 - [CI/CD](https://intlayer.org/doc/concept/ci-cd.md)
+- [GitHub App](https://intlayer.org/doc/github-app.md)
 - [Chrome Extension](https://intlayer.org/doc/chrome-extension.md)
 - [Vue Devtools](https://intlayer.org/doc/environment/vite-and-vue.md)
