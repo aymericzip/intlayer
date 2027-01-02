@@ -13,6 +13,7 @@ import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useOrganizationAPI } from '../useIntlayerAPI';
 import { type AppQueryOptions, useAppQuery } from './utils';
+import { switchWorkspaceCache } from './workspaceCache';
 
 export const useGetOrganizations = (
   filters?: GetOrganizationsParams,
@@ -43,15 +44,12 @@ export const useAddOrganization = () => {
       organizationAPI.addOrganization(args),
     meta: {
       signal: 'organization_created',
-      invalidateQueries: [['organizations'], ['session'], ['projects']],
+      invalidateQueries: [['organizations'], ['session']],
     },
     onSuccess: (data) => {
       if (!data.data) return;
 
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         organization: data.data,
         project: null,
         environment: null,
@@ -199,22 +197,13 @@ export const useSelectOrganization = () => {
     mutationFn: (organizationId: SelectOrganizationParam['organizationId']) =>
       organizationAPI.selectOrganization(organizationId),
     meta: {
-      invalidateQueries: [
-        ['session'],
-        ['organizations'],
-        ['projects'],
-        ['dictionaries'],
-        ['tags'],
-        ['subscription'],
-        ['users'],
-      ],
+      invalidateQueries: [['session'], ['organizations']],
     },
     onSuccess: (data) => {
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         organization: data.data,
+        project: null,
+        environment: null,
       });
     },
   });
@@ -228,23 +217,13 @@ export const useUnselectOrganization = () => {
     mutationKey: ['session-organizations'],
     mutationFn: () => organizationAPI.unselectOrganization(),
     meta: {
-      resetQueries: [
-        ['session'],
-        ['organizations'],
-        ['projects'],
-        ['dictionaries'],
-        ['tags'],
-        ['subscription'],
-        ['users'],
-      ],
+      invalidateQueries: [['session'], ['organizations']],
     },
     onSuccess: () => {
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         organization: null,
         project: null,
+        environment: null,
       });
     },
   });

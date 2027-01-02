@@ -4,7 +4,7 @@ import {
   useGetOrganizations,
   useGetProjects,
 } from '@intlayer/design-system/api';
-import { useQueryClient } from '@tanstack/react-query';
+import { type Query, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 /**
@@ -18,7 +18,8 @@ export const useHotDataLoading = () => {
   useEffect(() => {
     const defaults = {
       staleTime: 60 * 1000, // keep data fresh for 1 minute
-      refetchOnMount: false,
+      // Only what a mutation invalidated while it was not displayed
+      refetchOnMount: ({ state }: Query) => state.isInvalidated,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
     } as const;

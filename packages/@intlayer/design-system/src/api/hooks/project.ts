@@ -16,6 +16,7 @@ import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProjectAPI } from '../useIntlayerAPI';
 import { type AppQueryOptions, useAppQuery, useAuthEnable } from './utils';
+import { switchWorkspaceCache } from './workspaceCache';
 
 export const useGetProjects = (
   filters?: GetProjectsParams,
@@ -78,16 +79,14 @@ export const useAddProject = () => {
     mutationFn: (args: AddProjectBody) => projectAPI.addProject(args),
     meta: {
       signal: 'project_created',
-      invalidateQueries: [['projects'], ['session'], ['dictionaries']],
+      invalidateQueries: [['session']],
     },
     onSuccess: (data) => {
       if (!data.data) return;
 
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         project: data.data,
+        environment: null,
       });
     },
   });
@@ -225,21 +224,12 @@ export const useSelectProject = () => {
     mutationFn: (projectId: SelectProjectParam['projectId']) =>
       projectAPI.selectProject(projectId),
     meta: {
-      invalidateQueries: [
-        ['session'],
-        ['projects'],
-        ['dictionaries'],
-        ['tags'],
-        ['subscription'],
-        ['users'],
-      ],
+      invalidateQueries: [['session']],
     },
     onSuccess: (data) => {
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         project: data.data,
+        environment: null,
       });
     },
   });
@@ -253,21 +243,12 @@ export const useUnselectProject = () => {
     mutationKey: ['session-projects'],
     mutationFn: () => projectAPI.unselectProject(),
     meta: {
-      resetQueries: [
-        ['session'],
-        ['projects'],
-        ['dictionaries'],
-        ['tags'],
-        ['subscription'],
-        ['users'],
-      ],
+      invalidateQueries: [['session']],
     },
     onSuccess: () => {
-      const session = queryClient.getQueryData<SessionAPI>(['session']);
-
-      queryClient.setQueryData(['session'], {
-        ...(session ?? {}),
+      switchWorkspaceCache(queryClient, {
         project: null,
+        environment: null,
       });
     },
   });
