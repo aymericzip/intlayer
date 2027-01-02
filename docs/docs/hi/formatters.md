@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "फ़ॉर्मैटर: लोकेल के अनुसार संख्या, तारीख और मुद्रा"
 description: "Intlayer के कैश किए गए Intl हेल्पर से संख्या, प्रतिशत, मुद्रा, तारीख, सापेक्ष समय और इकाइयों को लोकेल के अनुसार फ़ॉर्मैट करें।"
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale जोड़ा गया"
   - version: 10.0.0
     date: 2026-12-21
     changes: "formatters को `intlayer/format` से import करें, `intlayer` से उनके exports deprecated हैं"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+किसी locale को `og:locale` के फ़ॉर्मेट `language_TERRITORY` में बदलता है:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

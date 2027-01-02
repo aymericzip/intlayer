@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "Formatters: números, datas e moedas por locale"
 description: "Formate números, porcentagens, moedas, datas, tempo relativo e unidades conforme o locale com os helpers Intl em cache do Intlayer."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Adição de getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Importe os formatters de `intlayer/format`, seus exports de `intlayer` estão obsoletos"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+Converte um locale para o formato `og:locale`, `language_TERRITORY`:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

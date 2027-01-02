@@ -33,6 +33,7 @@ export { getLocaleName } from './getLocaleName';
 export { getLocalizedPath } from './getLocalizedPath';
 export { getLocalizedUrl } from './getLocalizedUrl';
 export { getMultilingualUrls } from './getMultilingualUrls';
+export { getOgLocale } from './getOgLocale';
 export { getPathWithoutLocale } from './getPathWithoutLocale';
 export type { GetPrefixOptions, GetPrefixResult } from './getPrefix';
 export { getPrefix, isDeclaredLocale } from './getPrefix';

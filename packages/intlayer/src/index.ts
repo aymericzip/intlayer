@@ -112,6 +112,7 @@ export {
   getLocalizedPath,
   getLocalizedUrl,
   getMultilingualUrls,
+  getOgLocale,
   getPathWithoutLocale,
   getPrefix,
   getRewriteRules,

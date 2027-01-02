@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: "intlayer パッケージのドキュメント"
 description: The core package of Intlayer, providing the base functions and types for internationalization.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale を追加"
   - version: 10.0.0
     date: 2026-12-21
     changes: "非推奨のエクスポートを削除"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | ローカライズされたパスをカノニカル（正規）パスに解決します。 | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | ローカライズされたURLを生成します。                          | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | サポートされているすべてのロケールのURLを生成します。        | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | ロケールの `og:locale` 値を取得します。                      | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | パスからロケールプレフィックスを削除します。                 | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | ロケールの URL プレフィックスを取得します。                  | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | ロケールを無視して 2 つのパスを比較します。                  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/comparePaths.md)                 |

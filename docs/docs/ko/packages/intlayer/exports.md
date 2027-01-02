@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: intlayer 패키지 문서
 description: Intlayer의 핵심 패키지로, 국제화용 기본 함수와 타입을 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale 추가"
   - version: 10.0.0
     date: 2026-12-21
     changes: "더 이상 사용되지 않는 export 제거"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | 로컬화된 경로를 정규 경로로 변환합니다.       | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | 현지화된 URL을 생성합니다.                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | 지원되는 모든 로케일에 대한 URL을 생성합니다. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | 로케일의 `og:locale` 값을 가져옵니다.         | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | 경로에서 로케일 접두사를 제거합니다.          | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | 로케일의 URL 접두사를 가져옵니다.             | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | 로케일을 무시하고 두 경로를 비교합니다.       | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/comparePaths.md)                 |

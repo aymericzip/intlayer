@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "포매터: 로케일별 숫자, 날짜, 통화"
 description: "Intlayer의 캐시된 Intl 헬퍼로 숫자, 백분율, 통화, 날짜, 상대 시간, 단위를 로케일에 맞게 포맷합니다."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale 추가"
   - version: 10.0.0
     date: 2026-12-21
     changes: "포매터는 `intlayer/format`에서 import하세요. `intlayer`의 export는 deprecated되었습니다"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+로케일을 `og:locale` 형식인 `language_TERRITORY`로 변환합니다:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

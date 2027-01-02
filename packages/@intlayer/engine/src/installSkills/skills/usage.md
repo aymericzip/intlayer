@@ -92,6 +92,7 @@ To use Intlayer effectively:
 - [intlayer getLocalizedPath](https://intlayer.org/doc/packages/intlayer/getLocalizedPath.md)
 - [intlayer getLocalizedUrl](https://intlayer.org/doc/packages/intlayer/getLocalizedUrl.md)
 - [intlayer getMultilingualUrls](https://intlayer.org/doc/packages/intlayer/getMultilingualUrls.md)
+- [intlayer getOgLocale](https://intlayer.org/doc/packages/intlayer/getOgLocale.md)
 - [intlayer getPathWithoutLocale](https://intlayer.org/doc/packages/intlayer/getPathWithoutLocale.md)
 - [intlayer getPrefix](https://intlayer.org/doc/packages/intlayer/getPrefix.md)
 - [intlayer getTranslation](https://intlayer.org/doc/packages/intlayer/getTranslation.md)

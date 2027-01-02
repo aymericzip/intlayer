@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: Документация пакета intlayer
 description: Ядро Intlayer, предоставляющее базовые функции и типы для интернационализации.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Добавлена функция getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Удалены устаревшие экспорты"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | Преобразует локализованный путь в канонический.   | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | Генерирует локализованный URL.                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Генерирует URL для всех поддерживаемых локалей.   | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | Возвращает значение `og:locale` для локали.       | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | Удаляет префикс локали из пути.                   | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | Получает URL-префикс локали.                      | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Сравнивает два пути, игнорируя локаль.            | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/comparePaths.md)                 |

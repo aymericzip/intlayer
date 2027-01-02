@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "Formatter: angka, tanggal, dan mata uang per locale"
 description: "Format angka, persentase, mata uang, tanggal, waktu relatif, dan satuan sesuai locale dengan helper Intl ber-cache milik Intlayer."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Menambahkan getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Impor formatter dari `intlayer/format`, export-nya dari `intlayer` sudah deprecated"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+Mengonversi locale ke format `og:locale`, yaitu `language_TERRITORY`:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

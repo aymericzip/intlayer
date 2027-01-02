@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "フォーマッター：ロケールに応じた数値・日付・通貨"
 description: "Intlayer のキャッシュ付き Intl ヘルパーで、数値、パーセント、通貨、日付、相対時間、単位をロケールに応じて整形します。"
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale を追加"
   - version: 10.0.0
     date: 2026-12-21
     changes: "formatter は `intlayer/format` からインポートします。`intlayer` からの export は非推奨です"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+ロケールを `og:locale` の形式（`language_TERRITORY`）に変換します。
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

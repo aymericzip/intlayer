@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: intlayer 包 文档
 description: Intlayer 的核心包，为国际化提供基础函数和类型，用于多语言内容管理。
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "新增 getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "移除已弃用的导出"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | 将本地化路径解析为规范路径。            | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | 生成本地化的 URL。                      | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | 为所有受支持的 locale 生成 URL。        | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | 获取 locale 的 `og:locale` 值。         | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | 从路径中移除 locale 前缀。              | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | 获取语言环境的 URL 前缀。               | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | 忽略区域设置比较两个路径。              | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/comparePaths.md)                 |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "Biçimlendiriciler: locale'e göre sayı, tarih ve para birimi"
 description: "Intlayer'ın önbellekli Intl yardımcılarıyla sayıları, yüzdeleri, para birimlerini, tarihleri, göreli zamanı ve birimleri locale'e göre biçimlendirin."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale eklendi"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Formatter'ları `intlayer/format` içinden içe aktarın, `intlayer` üzerindeki export'ları kullanımdan kaldırıldı"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+Bir locale'i `og:locale` biçimine, yani `language_TERRITORY` biçimine dönüştürür:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

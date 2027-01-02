@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "格式化工具：按语言格式化数字、日期和货币"
 description: "使用 Intlayer 带缓存的 Intl 辅助函数，按语言环境格式化数字、百分比、货币、日期、相对时间和单位。"
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "新增 getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "从 `intlayer/format` 导入格式化函数，`intlayer` 中的对应导出已弃用"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+将 locale 转换为 `og:locale` 格式，即 `language_TERRITORY`：
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

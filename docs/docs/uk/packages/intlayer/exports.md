@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: Документація пакета intlayer
 description: Ядровий пакет Intlayer, що надає базові функції та типи для інтернаціоналізації.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Додано функцію getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Видалено застарілі експорти"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | Перетворює локалізований шлях на канонічний.       | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | Генерує локалізований URL.                         | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Генерує URL-адреси для всіх підтримуваних локалей. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | Повертає значення `og:locale` для локалі.          | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | Видаляє префікс локалі з шляху.                    | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | Отримує URL-префікс локалі.                        | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Порівнює два шляхи, ігноруючи локаль.              | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/comparePaths.md)                 |

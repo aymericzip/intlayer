@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: Tài liệu gói intlayer
 description: Gói lõi của Intlayer, cung cấp các hàm và kiểu cơ bản cho quốc tế hóa.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Thêm getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Xóa các export đã lỗi thời"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | Chuyển đường dẫn đã được bản địa hóa sang dạng chuẩn.                   | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | Tạo URL được bản địa hóa.                                               | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Tạo các URL cho tất cả các locale được hỗ trợ.                          | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | Lấy giá trị `og:locale` của một locale.                                 | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | Xóa tiền tố locale khỏi đường dẫn.                                      | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | Lấy tiền tố URL của một locale.                                         | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | So sánh hai đường dẫn mà bỏ qua locale.                                 | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/comparePaths.md)                 |

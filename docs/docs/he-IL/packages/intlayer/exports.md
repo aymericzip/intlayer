@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: תיעוד חבילת intlayer
 description: חבילת הליבה של Intlayer, המספקת את פונקציות הבסיס והטיפוסים לבינאום.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "הוספת getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "הסרת ה-exports שהוצאו משימוש"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | מפענחת נתיב מותאם שפה לנתיב קנוני.       | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | מייצרת כתובת URL מותאמת שפה.             | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | מייצרת כתובות URL עבור כל השפות הנתמכות. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | מחזירה את ערך ה-`og:locale` של locale.   | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | מסירה את קידומת השפה מנתיב.              | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | מקבל את קידומת ה-URL של שפה.             | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | משווה בין שני נתיבים תוך התעלמות מהשפה.  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/comparePaths.md)                 |

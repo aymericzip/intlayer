@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: intlayer पैकेज प्रलेखन
 description: Intlayer का कोर पैकेज, जो अंतरराष्ट्रीयकरण के लिए बुनियादी फंक्शंस और टाइप्स प्रदान करता है।
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale जोड़ा गया"
   - version: 10.0.0
     date: 2026-12-21
     changes: "deprecated exports हटाए गए"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | स्थानीयकृत पथ को canonical पथ में हल करता है।            | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | स्थानीयकृत URL उत्पन्न करता है।                          | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | समर्थित सभी locales के लिए URLs उत्पन्न करता है।         | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | किसी locale की `og:locale` वैल्यू देता है।               | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | पाथ से locale प्रिफिक्स हटाता है।                       | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | किसी लोकेल का URL प्रीफ़िक्स प्राप्त करता है।              | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | लोकेल को अनदेखा करते हुए दो पाथ्स की तुलना करता है।        | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/comparePaths.md)                 |

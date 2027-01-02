@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "Formatter: số, ngày và tiền tệ theo locale"
 description: "Định dạng số, phần trăm, tiền tệ, ngày, thời gian tương đối và đơn vị theo locale bằng các helper Intl có bộ nhớ đệm của Intlayer."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Thêm getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Import các formatter từ `intlayer/format`, các export của chúng từ `intlayer` đã bị deprecated"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+Chuyển một locale sang định dạng `og:locale`, tức `language_TERRITORY`:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: intlayer Package Documentation
 description: The core package of Intlayer, providing the foundational functions and types for internationalisation.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Add getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Remove the deprecated exports"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | Resolves a localized path to its canonical form.     | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | Generates a localized URL.                           | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Generates URLs for all supported locales.            | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | Gets the `og:locale` value of a locale.              | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | Removes the locale prefix from a path.               | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | Gets the URL prefix of a locale.                     | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Compares two paths ignoring the locale.              | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/comparePaths.md)                 |

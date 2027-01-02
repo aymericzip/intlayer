@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: توثيق حزمة intlayer
 description: الحزمة الأساسية لـ Intlayer، التي توفر الدوال والأنواع الأساسية للتدويل.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "إضافة getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "إزالة التصديرات المهملة"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | يحوّل مسارًا محليًا إلى المسار الكانوني.             | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | ينشئ URL محلي.                                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | ينشئ URLs لجميع اللغات المدعومة.                  | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | يعيد قيمة `og:locale` الخاصة بـ locale.           | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | يزيل بادئة اللغة من المسار.                       | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | تحصل على بادئة URL للغة.                          | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | يقارن بين مسارين مع تجاهل اللغة (locale).         | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/comparePaths.md)                 |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: Dokumentasi Paket intlayer
 description: Paket inti Intlayer, menyediakan fungsi dasar dan tipe untuk internasionalisasi.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Menambahkan getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Menghapus export yang sudah deprecated"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function` | Menyelesaikan path yang dilokalkan menjadi kanonis.         | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function` | Menghasilkan URL yang dilokalkan.                           | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Menghasilkan URL untuk semua locale yang didukung.          | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function` | Mendapatkan nilai `og:locale` dari sebuah locale.           | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function` | Menghapus prefix locale dari path.                          | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function` | Mendapatkan prefiks URL suatu locale.                       | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Membandingkan dua path dengan mengabaikan locale.           | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/comparePaths.md)                 |

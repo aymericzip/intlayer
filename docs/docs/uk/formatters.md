@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-26
+updatedAt: 2027-01-01
 priority: 8
 title: "Форматери: числа, дати й валюти за локаллю"
 description: "Форматуйте числа, відсотки, валюти, дати, відносний час і одиниці вимірювання за локаллю за допомогою кешованих помічників Intl в Intlayer."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "Додано функцію getOgLocale"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Імпортуйте форматери з `intlayer/format`, їхні експорти з `intlayer` застаріли"
@@ -569,6 +572,17 @@ import { getLocaleLang } from "intlayer";
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
 getLocaleLang("de"); // "de"
+```
+
+### `getOgLocale(locale?)`
+
+Перетворює локаль у формат `og:locale`, `language_TERRITORY`:
+
+```ts
+import { getOgLocale } from "intlayer";
+
+getOgLocale("en-GB"); // "en_GB"
+getOgLocale("fr"); // "fr_FR"
 ```
 
 ### `getLocaleFromPath(inputUrl)`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-25
+updatedAt: 2027-01-01
 priority: 5
 title: intlayer Paket Dokümantasyonu
 description: Intlayer'ın çekirdek paketi; uluslararasılaştırma için temel fonksiyonları ve türleri sağlar.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.1.0
+    date: 2027-01-01
+    changes: "getOgLocale eklendi"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Kullanımdan kaldırılan export'lar silindi"
@@ -128,6 +131,7 @@ import "intlayer";
 | `getCanonicalPath`     | `Function`  | Yerelleştirilmiş bir yolu kanonik hale çözer.         | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getCanonicalPath.md)         |
 | `getLocalizedUrl`      | `Function`  | Yerelleştirilmiş bir URL oluşturur.                   | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function`  | Desteklenen tüm locale'lar için URL'ler oluşturur.    | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getMultilingualUrls.md)   |
+| `getOgLocale`          | `Function`  | Bir locale'in `og:locale` değerini alır.              | [getOgLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getOgLocale.md)                   |
 | `getPathWithoutLocale` | `Function`  | Yoldan locale önekini kaldırır.                       | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPathWithoutLocale.md) |
 | `getPrefix`            | `Function`  | Bir locale'in URL önekini alır.                       | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function`  | Locale'i göz ardı ederek iki yolu karşılaştırır.      | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/comparePaths.md)                 |

@@ -4,8 +4,14 @@ import {
   Outlet,
   redirect,
 } from '@tanstack/react-router';
-import { defaultLocale, getIntlayer, getLocalizedUrl, locales } from 'intlayer';
-import { getOgImageUrl, getOgLocale, toAbsoluteUrl } from '~/utils/seo';
+import {
+  defaultLocale,
+  getIntlayer,
+  getLocalizedUrl,
+  getOgLocale,
+  locales,
+} from 'intlayer';
+import { getOgImageUrl, toAbsoluteUrl } from '~/utils/seo';
 
 function getRedirectUrl(_pathname: string): string | null {
   return null;
