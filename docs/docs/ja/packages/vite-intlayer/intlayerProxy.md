@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 Intlayer設定で`routing.domains`が構成されている場合、ミドルウェアはドメインをまたぐ言語ルーティングを処理します：
 
-- `domains.zh = "intlayer.zh"`のとき、`intlayer.org`上の`/zh/about`に対するリクエストは`https://intlayer.zh/about`にリダイレクトされます。
-- `intlayer.zh/about`へのリクエストは、`[locale]`ルートパラメータが入力されるように、内部的に`/zh/about`に書き換えられます。
+- `domains.zh = "intlayer.cn"`のとき、`intlayer.org`上の`/zh/about`に対するリクエストは`https://intlayer.cn/about`にリダイレクトされます。
+- `intlayer.cn/about`へのリクエストは、`[locale]`ルートパラメータが入力されるように、内部的に`/zh/about`に書き換えられます。
 
 ### リダイレクトループ防止
 

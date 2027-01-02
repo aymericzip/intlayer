@@ -154,8 +154,8 @@ The middleware always passes these requests straight through without locale hand
 
 When `routing.domains` is configured in your Intlayer config, the middleware handles cross-domain locale routing:
 
-- A request for `/zh/about` on `intlayer.org` is redirected to `https://intlayer.zh/about` when `domains.zh = "intlayer.zh"`.
-- A request to `intlayer.zh/about` is rewritten internally to `/zh/about` so the `[locale]` route parameter is populated.
+- A request for `/zh/about` on `intlayer.org` is redirected to `https://intlayer.cn/about` when `domains.zh = "intlayer.cn"`.
+- A request to `intlayer.cn/about` is rewritten internally to `/zh/about` so the `[locale]` route parameter is populated.
 
 ### Redirect loop protection
 

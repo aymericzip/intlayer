@@ -156,8 +156,8 @@ export default fromNodeMiddleware(
 
 כאשר `routing.domains` מוגדר בתצורת ה-Intlayer שלך, תוכנת התיווך מטפלת בניתוב שפות בין דומיינים:
 
-- בקשה עבור `/zh/about` ב-`intlayer.org` מופנית אל `https://intlayer.zh/about` כאשר `domains.zh = "intlayer.zh"`.
-- בקשה אל `intlayer.zh/about` משוכתבת פנימית אל `/zh/about` כך שפרמטר הנתיב `[locale]` מאוכלס כראוי.
+- בקשה עבור `/zh/about` ב-`intlayer.org` מופנית אל `https://intlayer.cn/about` כאשר `domains.zh = "intlayer.cn"`.
+- בקשה אל `intlayer.cn/about` משוכתבת פנימית אל `/zh/about` כך שפרמטר הנתיב `[locale]` מאוכלס כראוי.
 
 ### הגנה מפני לולאות הפניה (Redirect loop protection)
 

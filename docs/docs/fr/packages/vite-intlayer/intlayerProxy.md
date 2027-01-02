@@ -154,8 +154,8 @@ Le middleware laisse toujours passer ces requêtes directement sans gestion de l
 
 Lorsque `routing.domains` est configuré dans votre configuration Intlayer, le middleware gère le routage de langue inter-domaines :
 
-- Une requête pour `/zh/about` sur `intlayer.org` est redirigée vers `https://intlayer.zh/about` quand `domains.zh = "intlayer.zh"`.
-- Une requête vers `intlayer.zh/about` est réécrite en interne en `/zh/about` afin que le paramètre de route `[locale]` soit renseigné.
+- Une requête pour `/zh/about` sur `intlayer.org` est redirigée vers `https://intlayer.cn/about` quand `domains.zh = "intlayer.cn"`.
+- Une requête vers `intlayer.cn/about` est réécrite en interne en `/zh/about` afin que le paramètre de route `[locale]` soit renseigné.
 
 ### Protection contre les boucles de redirection
 

@@ -154,8 +154,8 @@ El middleware siempre deja pasar estas solicitudes directamente sin manejo de id
 
 Cuando `routing.domains` está configurado en su configuración de Intlayer, el middleware maneja el enrutamiento de idiomas entre dominios:
 
-- Una solicitud para `/zh/about` en `intlayer.org` se redirige a `https://intlayer.zh/about` cuando `domains.zh = "intlayer.zh"`.
-- Una solicitud a `intlayer.zh/about` se reescribe internamente a `/zh/about` para que se complete el parámetro de ruta `[locale]`.
+- Una solicitud para `/zh/about` en `intlayer.org` se redirige a `https://intlayer.cn/about` cuando `domains.zh = "intlayer.cn"`.
+- Una solicitud a `intlayer.cn/about` se reescribe internamente a `/zh/about` para que se complete el parámetro de ruta `[locale]`.
 
 ### Protección contra bucles de redirección
 

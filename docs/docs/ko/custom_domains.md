@@ -26,18 +26,18 @@ author: aymericzip
 
 # 사용자 정의 도메인
 
-Intlayer는 도메인 기반 로케일 라우팅을 지원하므로 전용 호스트 이름에서 특정 로케일을 제공할 수 있습니다. 예를 들어, 중국 방문자를 `intlayer.org/zh` 대신 `intlayer.zh`로 안내할 수 있습니다.
+Intlayer는 도메인 기반 로케일 라우팅을 지원하므로 전용 호스트 이름에서 특정 로케일을 제공할 수 있습니다. 예를 들어, 중국 방문자를 `intlayer.org/zh` 대신 `intlayer.cn`로 안내할 수 있습니다.
 
 ## 작동 방식
 
 `routing`의 `domains` 맵은 각 로케일을 호스트 이름과 연결합니다. Intlayer는 이 맵을 다음 두 곳에서 사용합니다.
 
-1. **URL 생성** (`getLocalizedUrl`): 대상 로케일이 현재 페이지와 _다른_ 도메인에 있는 경우 절대 URL이 반환됩니다(예: `https://intlayer.zh/about`). 두 도메인이 일치하면 상대 URL이 반환됩니다(예: `/fr/about`).
+1. **URL 생성** (`getLocalizedUrl`): 대상 로케일이 현재 페이지와 _다른_ 도메인에 있는 경우 절대 URL이 반환됩니다(예: `https://intlayer.cn/about`). 두 도메인이 일치하면 상대 URL이 반환됩니다(예: `/fr/about`).
 2. **서버 프록시** (Next.js & Vite): 들어오는 요청은 도달한 도메인에 따라 리디렉션되거나 다시 작성됩니다.
 
 ### 독점 도메인 vs 공유 도메인
 
-- **독점 도메인** - 하나의 로케일만 해당 호스트 이름에 매핑됩니다(예: `zh → intlayer.zh`). 도메인 자체가 로케일을 식별하므로 경로에 로케일 접두사가 추가되지 않습니다. `https://intlayer.zh/about`은 중국어 콘텐츠를 제공합니다.
+- **독점 도메인** - 하나의 로케일만 해당 호스트 이름에 매핑됩니다(예: `zh → intlayer.cn`). 도메인 자체가 로케일을 식별하므로 경로에 로케일 접두사가 추가되지 않습니다. `https://intlayer.cn/about`은 중국어 콘텐츠를 제공합니다.
 - **공유 도메인** - 여러 로케일이 동일한 호스트 이름에 매핑됩니다(예: `en`과 `fr` 모두 `intlayer.org`에 매핑됨). 일반적인 접두사 기반 라우팅이 적용됩니다. `intlayer.org/fr/about`은 프랑스어 콘텐츠를 제공합니다.
 
 ## 구성
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // 공유 도메인 - en 및 fr은 intlayer.org에서 접두사 라우팅을 사용합니다.
       en: "intlayer.org",
       // 독점 도메인 - zh는 자체 호스트 이름을 가지며 /zh/ 접두사가 필요하지 않습니다.
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // 현재 페이지: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about" (독점 도메인, /zh/ 접두사 없음)
+// → "https://intlayer.cn/about" (독점 도메인, /zh/ 접두사 없음)
 ```
 
 ### 로케일 자체 도메인에서 제공
 
 ```ts
-// 현재 페이지: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// 현재 페이지: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about" (이미 올바른 도메인에 있음 - 상대 URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about" (intlayer.org로 다시 연결되는 도메인 간 링크)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // 브라우저 - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about" (window에서 자동 감지)
+// → "https://intlayer.cn/about" (window에서 자동 감지)
 
 // 절대 URL에서 - 도메인이 자동으로 감지됨
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### 도메인이 있는 `getMultilingualUrls`
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 URL로 반환 타입을 좁혀줍니다. 접두사 억제(prefix suppression)를 포함하여.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (origin이 없고, /zh/ 접두사도 없음)
@@ -188,13 +188,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **다시 쓰기 (Rewrite)** - 요청이 접두사 없이 로케일의 독점 도메인에 도달한 경우:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → /zh/about으로 다시 쓰기 (Next.js 내부 라우팅 전용, URL은 깔끔하게 유지됨)
 ```
 
@@ -221,7 +221,7 @@ export default defineConfig({
 });
 ```
 
-> **참고**: 로컬 개발에서는 일반적으로 `localhost`에 있으므로 도메인 간 리디렉션은 다른 로컬 포트가 아닌 실제 도메인을 가리킵니다. 로컬에서 다중 도메인 라우팅을 테스트해야 하는 경우 호스트 파일 재정의(예: `127.0.0.1 intlayer.zh`) 또는 역방향 프록시를 사용하세요.
+> **참고**: 로컬 개발에서는 일반적으로 `localhost`에 있으므로 도메인 간 리디렉션은 다른 로컬 포트가 아닌 실제 도메인을 가리킵니다. 로컬에서 다중 도메인 라우팅을 테스트해야 하는 경우 호스트 파일 재정의(예: `127.0.0.1 intlayer.cn`) 또는 역방향 프록시를 사용하세요.
 
 ## 로케일 전환기 (Locale Switcher)
 
@@ -281,7 +281,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## 핵심 유틸리티
@@ -312,7 +312,7 @@ Intlayer는 세 가지를 모두 지원합니다. 하위 폴더(`/fr/about`)가 
 
 <Question title="사용자가 선택한 언어는 locale 도메인 간에 유지되나요?">
 
-prefix 라우팅에서는 단일 locale에 매핑된 도메인이 스스로 결정합니다. `intlayer.zh/about`은 이전에 저장된 locale과 관계없이 중국어를 제공합니다. 또한 브라우저는 쿠키와 `localStorage`를 host 단위로 범위 지정하므로, `intlayer.org`에 저장한 선택은 `intlayer.zh`에서 읽을 수 없습니다. 대상 도메인으로 연결되는 locale switcher를 사용하세요. `next-intlayer`의 `useLocale`이 이를 처리합니다.
+prefix 라우팅에서는 단일 locale에 매핑된 도메인이 스스로 결정합니다. `intlayer.cn/about`은 이전에 저장된 locale과 관계없이 중국어를 제공합니다. 또한 브라우저는 쿠키와 `localStorage`를 host 단위로 범위 지정하므로, `intlayer.org`에 저장한 선택은 `intlayer.cn`에서 읽을 수 없습니다. 대상 도메인으로 연결되는 locale switcher를 사용하세요. `next-intlayer`의 `useLocale`이 이를 처리합니다.
 
 </Question>
 

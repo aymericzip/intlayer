@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 当在您的 Intlayer 配置中配置了 `routing.domains` 时，中间件处理跨域语言路由：
 
-- 当 `domains.zh = "intlayer.zh"` 时，在 `intlayer.org` 上对 `/zh/about` 的请求被重定向到 `https://intlayer.zh/about`。
-- 对 `intlayer.zh/about` 的请求在内部重写为 `/zh/about`，以便填充 `[locale]` 路由参数。
+- 当 `domains.zh = "intlayer.cn"` 时，在 `intlayer.org` 上对 `/zh/about` 的请求被重定向到 `https://intlayer.cn/about`。
+- 对 `intlayer.cn/about` 的请求在内部重写为 `/zh/about`，以便填充 `[locale]` 路由参数。
 
 ### 重定向死循环保护
 

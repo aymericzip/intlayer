@@ -26,18 +26,18 @@ author: aymericzip
 
 # Özel Alan Adları
 
-Intlayer, belirli yerel ayarları özel ana makine adlarından sunmanıza olanak tanıyan alan adı tabanlı yerel ayar yönlendirmesini destekler. Örneğin, Çinli ziyaretçiler `intlayer.org/zh` yerine `intlayer.zh` adresine yönlendirilebilir.
+Intlayer, belirli yerel ayarları özel ana makine adlarından sunmanıza olanak tanıyan alan adı tabanlı yerel ayar yönlendirmesini destekler. Örneğin, Çinli ziyaretçiler `intlayer.org/zh` yerine `intlayer.cn` adresine yönlendirilebilir.
 
 ## Nasıl Çalışır?
 
 `routing` içindeki `domains` eşlemesi, her yerel ayarı bir ana makine adıyla ilişkilendirir. Intlayer bu eşlemeyi iki yerde kullanır:
 
-1. **URL oluşturma** (`getLocalizedUrl`): Hedef yerel ayar mevcut sayfadan _farklı_ bir alan adındaysa, mutlak bir URL döndürülür (örneğin `https://intlayer.zh/about`). Her iki alan adı da eşleştiğinde, göreli bir URL döndürülür (örneğin `/fr/about`).
+1. **URL oluşturma** (`getLocalizedUrl`): Hedef yerel ayar mevcut sayfadan _farklı_ bir alan adındaysa, mutlak bir URL döndürülür (örneğin `https://intlayer.cn/about`). Her iki alan adı da eşleştiğinde, göreli bir URL döndürülür (örneğin `/fr/about`).
 2. **Sunucu proxy'si** (Next.js ve Vite): Gelen istekler, ulaştıkları alan adına göre yeniden yönlendirilir veya yeniden yazılır.
 
 ### Özel ve paylaşılan alan adları
 
-- **Özel alan adı** - Bu ana makine adına yalnızca bir yerel ayar eşlenir (örneğin `zh → intlayer.zh`). Alan adının kendisi yerel ayarı tanımlar, bu nedenle yola herhangi bir yerel ayar öneki eklenmez. `https://intlayer.zh/about` Çince içerik sunar.
+- **Özel alan adı** - Bu ana makine adına yalnızca bir yerel ayar eşlenir (örneğin `zh → intlayer.cn`). Alan adının kendisi yerel ayarı tanımlar, bu nedenle yola herhangi bir yerel ayar öneki eklenmez. `https://intlayer.cn/about` Çince içerik sunar.
 - **Paylaşılan alan adı** - Birden fazla yerel ayar aynı ana makine adına eşlenir (örneğin hem `en` hem de `fr` `intlayer.org` adresine eşlenir). Normal önek tabanlı yönlendirme uygulanır. `intlayer.org/fr/about` Fransızca içerik sunar.
 
 ## Yapılandırma
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // Paylaşılan alan adı - en ve fr, intlayer.org'da önek yönlendirmesini kullanır
       en: "intlayer.org",
       // Özel alan adı - zh'nin kendi ana makine adı vardır, /zh/ önekine gerek yoktur
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // Mevcut sayfa: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (özel alan adı, /zh/ öneki yok)
+// → "https://intlayer.cn/about"  (özel alan adı, /zh/ öneki yok)
 ```
 
 ### Yerel ayarın kendi alan adından sunulması
 
 ```ts
-// Mevcut sayfa: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// Mevcut sayfa: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (zaten doğru alan adında - göreli URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (intlayer.org'a geri dönen alan adları arası bağlantı)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // Tarayıcı - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (pencereden otomatik algılandı)
+// → "https://intlayer.cn/about"  (pencereden otomatik algılandı)
 
 // Mutlak bir URL'den - alan adı otomatik olarak algılandı
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### Alan adları ile `getMultilingualUrls`
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -144,10 +144,10 @@ Bu mutlak URL'ler, SEO için `<link rel="alternate" hreflang="...">` etiketlerin
 `getLocalizedUrl` ve `getLocalizedPath` dönüş tiplerini, bir etki alanı yönlendirmeli locale'in çözümlediği tam URL'ye daraltır, önek bastırma dahil.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (hiçbir zaman origin değil ve /zh/ öneki yok)
@@ -182,13 +182,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **Yeniden Yazma (Rewrite)** - İstek, önek olmadan yerel ayarın özel alan adına ulaşır:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → /zh/about adresine yeniden yaz (yalnızca dahili Next.js yönlendirmesi, URL temiz kalır)
 ```
 
@@ -215,7 +215,7 @@ export default defineConfig({
 });
 ```
 
-> **Not**: Yerel geliştirmede genellikle `localhost` üzerindesinizdir, bu nedenle alan adları arası yeniden yönlendirmeler başka bir yerel bağlantı noktası yerine canlı alan adlarını işaret edecektir. Çoklu alan adı yönlendirmesini yerel olarak test etmeniz gerekiyorsa, bir hosts dosyası geçersiz kılması (örneğin `127.0.0.1 intlayer.zh`) veya bir ters proxy kullanın.
+> **Not**: Yerel geliştirmede genellikle `localhost` üzerindesinizdir, bu nedenle alan adları arası yeniden yönlendirmeler başka bir yerel bağlantı noktası yerine canlı alan adlarını işaret edecektir. Çoklu alan adı yönlendirmesini yerel olarak test etmeniz gerekiyorsa, bir hosts dosyası geçersiz kılması (örneğin `127.0.0.1 intlayer.cn`) veya bir ters proxy kullanın.
 
 ## Yerel Ayar Değiştirici (Locale Switcher)
 
@@ -275,7 +275,7 @@ Bu şunları oluşturur:
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## Temel Yardımcı Programlar
@@ -306,7 +306,7 @@ Intlayer üçünü de destekler. Alt klasörler (`/fr/about`) varsayılandır ve
 
 <Question title="Kullanıcının seçtiği dil locale domain'leri arasında taşınır mı?">
 
-Önekli routing'de tek bir locale'e eşlenen domain kendi başına karar verir: daha önce hangi locale saklanmış olursa olsun `intlayer.zh/about` Çince sunar. Tarayıcılar cookie ve `localStorage`'ı kendi host'una da bağlar, bu yüzden `intlayer.org`'da kaydedilen seçim `intlayer.zh`'de okunamaz. Hedef domain'e link veren bir dil değiştirici kullanın; `next-intlayer`'ın `useLocale`'i bunu sizin için yapar.
+Önekli routing'de tek bir locale'e eşlenen domain kendi başına karar verir: daha önce hangi locale saklanmış olursa olsun `intlayer.cn/about` Çince sunar. Tarayıcılar cookie ve `localStorage`'ı kendi host'una da bağlar, bu yüzden `intlayer.org`'da kaydedilen seçim `intlayer.cn`'de okunamaz. Hedef domain'e link veren bir dil değiştirici kullanın; `next-intlayer`'ın `useLocale`'i bunu sizin için yapar.
 
 </Question>
 

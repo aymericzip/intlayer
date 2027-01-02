@@ -26,18 +26,18 @@ author: aymericzip
 
 # カスタムドメイン
 
-Intlayerはドメインベースのロケールルーティングをサポートしており、専用のホスト名から特定のロケールを提供できます。たとえば、中国の訪問者を `intlayer.org/zh` ではなく `intlayer.zh` に誘導できます。
+Intlayerはドメインベースのロケールルーティングをサポートしており、専用のホスト名から特定のロケールを提供できます。たとえば、中国の訪問者を `intlayer.org/zh` ではなく `intlayer.cn` に誘導できます。
 
 ## 仕組み
 
 `routing` の `domains` マップは、各ロケールをホスト名に関連付けます。Intlayerはこのマップを次の2か所で使用します。
 
-1. **URLの生成** (`getLocalizedUrl`): ターゲットのロケールが現在のページとは _異なる_ ドメインにある場合、絶対URLが返されます（例： `https://intlayer.zh/about`）。両方のドメインが一致する場合、相対URLが返されます（例： `/fr/about`）。
+1. **URLの生成** (`getLocalizedUrl`): ターゲットのロケールが現在のページとは _異なる_ ドメインにある場合、絶対URLが返されます（例： `https://intlayer.cn/about`）。両方のドメインが一致する場合、相対URLが返されます（例： `/fr/about`）。
 2. **サーバープロキシ**（Next.js & Vite）: 着信リクエストは、到着したドメインに基づいてリダイレクトまたはリライトされます。
 
 ### 排他的ドメイン vs 共有ドメイン
 
-- **排他的ドメイン** - 1つのロケールのみがそのホスト名にマップされます（例： `zh → intlayer.zh`）。ドメイン自体がロケールを識別するため、パスにロケールプレフィックスは追加されません。 `https://intlayer.zh/about` は中国語のコンテンツを提供します。
+- **排他的ドメイン** - 1つのロケールのみがそのホスト名にマップされます（例： `zh → intlayer.cn`）。ドメイン自体がロケールを識別するため、パスにロケールプレフィックスは追加されません。 `https://intlayer.cn/about` は中国語のコンテンツを提供します。
 - **共有ドメイン** - 複数のロケールが同じホスト名にマップされます（例： `en` と `fr` の両方が `intlayer.org` にマップされます）。通常のプレフィックスベースのルーティングが適用されます。 `intlayer.org/fr/about` はフランス語のコンテンツを提供します。
 
 ## 設定
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // 共有ドメイン - enとfrはintlayer.orgでプレフィックスルーティングを使用
       en: "intlayer.org",
       // 排他的ドメイン - zhは独自のホスト名を持ち、/zh/プレフィックスは不要
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // 現在のページ： intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about" （排他的ドメイン、/zh/プレフィックスなし）
+// → "https://intlayer.cn/about" （排他的ドメイン、/zh/プレフィックスなし）
 ```
 
 ### ロケール自身のドメインからの提供
 
 ```ts
-// 現在のページ： intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// 現在のページ： intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about" （すでに正しいドメイン上にある - 相対URL）
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about" （intlayer.orgへのドメイン間リンク）
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // ブラウザ - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about" （windowから自動検出）
+// → "https://intlayer.cn/about" （windowから自動検出）
 
 // 絶対URLから - ドメインを自動検出
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### ドメインを使用した `getMultilingualUrls`
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 URL に戻り値の型を絞り込みます。プリフィックスの抑制を含みます。
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (オリジンなし、/zh/ プリフィックスなし)
@@ -186,13 +186,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **リライト** - プレフィックスなしでロケールの排他的ドメインにリクエストが到着した場合：
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → /zh/about へのリライト（Next.jsの内部ルーティングのみ、URLはきれいなまま）
 ```
 
@@ -219,7 +219,7 @@ export default defineConfig({
 });
 ```
 
-> **注意**: ローカル開発では通常 `localhost` 上にいるため、ドメイン間のリダイレクトは別のローカルポートではなくライブドメインを指します。マルチドメインルーティングをローカルでテストする必要がある場合は、hostsファイルの上書き（例： `127.0.0.1 intlayer.zh`）またはリバースプロキシを使用してください。
+> **注意**: ローカル開発では通常 `localhost` 上にいるため、ドメイン間のリダイレクトは別のローカルポートではなくライブドメインを指します。マルチドメインルーティングをローカルでテストする必要がある場合は、hostsファイルの上書き（例： `127.0.0.1 intlayer.cn`）またはリバースプロキシを使用してください。
 
 ## ロケールスイッチャー
 
@@ -279,7 +279,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## コアユーティリティ
@@ -310,7 +310,7 @@ Intlayer は 3 つすべてに対応しています。サブフォルダ（`/fr/
 
 <Question title="ユーザーが選んだ言語はロケールドメイン間で引き継がれますか？">
 
-プレフィックスルーティングでは、単一ロケールに対応付けたドメインはそれだけで言語を決定します。`intlayer.zh/about` は、以前に保存されたロケールに関係なく中国語を配信します。また、ブラウザは cookie と `localStorage` をホストごとに分離するため、`intlayer.org` で保存した選択は `intlayer.zh` では読み取れません。対象ドメインへリンクするロケール切り替え UI を使ってください。`next-intlayer` の `useLocale` がこれを自動で行います。
+プレフィックスルーティングでは、単一ロケールに対応付けたドメインはそれだけで言語を決定します。`intlayer.cn/about` は、以前に保存されたロケールに関係なく中国語を配信します。また、ブラウザは cookie と `localStorage` をホストごとに分離するため、`intlayer.org` で保存した選択は `intlayer.cn` では読み取れません。対象ドメインへリンクするロケール切り替え UI を使ってください。`next-intlayer` の `useLocale` がこれを自動で行います。
 
 </Question>
 

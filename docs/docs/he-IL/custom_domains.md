@@ -26,18 +26,18 @@ author: aymericzip
 
 # דומיינים מותאמים אישית (Custom Domains)
 
-Intlayer תומך בניתוב שפות מבוסס דומיין, מה שמאפשר לכם להגיש שפות ספציפיות מתוך שמות מארח (hostnames) ייעודיים. לדוגמה, מבקרים בסינית יכולים להיות מנותבים אל `intlayer.zh` במקום `intlayer.org/zh`.
+Intlayer תומך בניתוב שפות מבוסס דומיין, מה שמאפשר לכם להגיש שפות ספציפיות מתוך שמות מארח (hostnames) ייעודיים. לדוגמה, מבקרים בסינית יכולים להיות מנותבים אל `intlayer.cn` במקום `intlayer.org/zh`.
 
 ## כיצד זה פועל
 
 מפת ה-`domains` תחת הגדרת `routing` משייכת כל שפה לשם מארח. Intlayer משתמש במפה זו בשני מקומות:
 
-1. **יצירת כתובות URL** (`getLocalizedUrl`): כאשר שפת היעד שוכנת בדומיין _שונה_ מהדף הנוכחי, מוחזרת כתובת URL מוחלטת (לדוגמה `https://intlayer.zh/about`). כאשר שני הדומיינים תואמים, מוחזרת כתובת URL יחסית (לדוגמה `/fr/about`).
+1. **יצירת כתובות URL** (`getLocalizedUrl`): כאשר שפת היעד שוכנת בדומיין _שונה_ מהדף הנוכחי, מוחזרת כתובת URL מוחלטת (לדוגמה `https://intlayer.cn/about`). כאשר שני הדומיינים תואמים, מוחזרת כתובת URL יחסית (לדוגמה `/fr/about`).
 2. **שרת Proxy** (ב-Next.js וב-Vite): בקשות נכנסות מנותבות מחדש (redirect) או משוכתבות (rewrite) בהתבסס על הדומיין שאליו הן מגיעות.
 
 ### דומיינים בלעדיים מול דומיינים משותפים
 
-- **דומיין בלעדי (Exclusive domain)**, רק שפה אחת ממופה לשם מארח זה (לדוגמה `zh → intlayer.zh`). הדומיין עצמו מזהה את השפה, ולכן לא מתווספת קידומת שפה לנתיב. הכתובת `https://intlayer.zh/about` מגישה תוכן בסינית.
+- **דומיין בלעדי (Exclusive domain)**, רק שפה אחת ממופה לשם מארח זה (לדוגמה `zh → intlayer.cn`). הדומיין עצמו מזהה את השפה, ולכן לא מתווספת קידומת שפה לנתיב. הכתובת `https://intlayer.cn/about` מגישה תוכן בסינית.
 - **דומיין משותף (Shared domain)**, מספר שפות ממופות לאותו שם מארח (לדוגמה `en` ו-`fr` שתיהן ממופות ל-`intlayer.org`). במקרה זה חל ניתוב רגיל מבוסס קידומת. הכתובת `intlayer.org/fr/about` מגישה תוכן בצרפתית.
 
 ## הגדרות (Configuration)
@@ -56,7 +56,7 @@ const config: IntlayerConfig = {
       // דומיין משותף - en ו-fr משתמשים בניתוב קידומות ב-intlayer.org
       en: "intlayer.org",
       // דומיין בלעדי - ל-zh יש שם מארח משלו, אין צורך בקידומת /zh/
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -84,17 +84,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // דף נוכחי: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (דומיין בלעדי, ללא קידומת /zh/)
+// → "https://intlayer.cn/about"  (דומיין בלעדי, ללא קידומת /zh/)
 ```
 
 ### הגשה מתוך הדומיין הייעודי של השפה
 
 ```ts
-// דף נוכחי: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// דף נוכחי: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (כבר נמצא בדומיין הנכון - URL יחסי)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (קישור חוצה-דומיינים בחזרה ל-intlayer.org)
 ```
 
@@ -109,11 +109,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // דפדפן - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (מזוהה אוטומטית מתוך window)
+// → "https://intlayer.cn/about"  (מזוהה אוטומטית מתוך window)
 
 // מתוך כתובת URL מוחלטת - הדומיין מזוהה אוטומטית
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` עם דומיינים
@@ -127,7 +127,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -138,10 +138,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 ההגדרה `routing.domains` עוברת סריאליזציה לתוך ה-module augmentation שנוצר, כך ש-`getLocalizedUrl` ו-`getLocalizedPath` מצמצמים את טיפוס ההחזרה שלהם ל-URL המדויק שאליו שפה מנותבת-דומיין מתפענחת, כולל השמטת הקידומת.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (לעולם לא origin, וללא קידומת /zh/)
@@ -176,13 +176,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **שכתוב (Rewrite)**, בקשה מגיעה לדומיין הבלעדי של השפה ללא קידומת:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → rewrite to /zh/about  (ניתוב פנימי של Next.js בלבד, ה-URL נשאר נקי)
 ```
 
@@ -209,7 +209,7 @@ export default defineConfig({
 });
 ```
 
-> **הערה**: בפיתוח מקומי אתם נמצאים בדרך כלל ב-`localhost`, ולכן הפניות חוצות-דומיינים יצביעו על הדומיינים החיים ולא על פורט מקומי אחר. השתמשו בדריסת קובץ hosts (למשל `127.0.0.1 intlayer.zh`) או ב-reverse proxy אם עליכם לבדוק ניתוב מרובה דומיינים באופן מקומי.
+> **הערה**: בפיתוח מקומי אתם נמצאים בדרך כלל ב-`localhost`, ולכן הפניות חוצות-דומיינים יצביעו על הדומיינים החיים ולא על פורט מקומי אחר. השתמשו בדריסת קובץ hosts (למשל `127.0.0.1 intlayer.cn`) או ב-reverse proxy אם עליכם לבדוק ניתוב מרובה דומיינים באופן מקומי.
 
 ## בורר שפות (Locale Switcher)
 
@@ -269,7 +269,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## כלי שירות מרכזיים
@@ -300,7 +300,7 @@ Intlayer תומך בשלושתם. תיקיות משנה (`/fr/about`) הן בר�
 
 <Question title="האם השפה שהמשתמש בחר עוברת בין דומיינים של שפות?">
 
-בניתוב עם prefix, דומיין שממופה ל-locale יחיד מחליט בעצמו: `intlayer.zh/about` מגיש סינית בלי קשר ל-locale ששמור מקודם. דפדפנים גם מגבילים cookies ו-`localStorage` ל-host שלהם, ולכן בחירה ששמורה ב-`intlayer.org` לא ניתנת לקריאה ב-`intlayer.zh`. השתמשו ב-locale switcher שמקשר לדומיין היעד, מה ש-`useLocale` מתוך `next-intlayer` עושה עבורכם.
+בניתוב עם prefix, דומיין שממופה ל-locale יחיד מחליט בעצמו: `intlayer.cn/about` מגיש סינית בלי קשר ל-locale ששמור מקודם. דפדפנים גם מגבילים cookies ו-`localStorage` ל-host שלהם, ולכן בחירה ששמורה ב-`intlayer.org` לא ניתנת לקריאה ב-`intlayer.cn`. השתמשו ב-locale switcher שמקשר לדומיין היעד, מה ש-`useLocale` מתוך `next-intlayer` עושה עבורכם.
 
 </Question>
 

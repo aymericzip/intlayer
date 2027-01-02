@@ -26,18 +26,18 @@ author: aymericzip
 
 # कस्टम डोमेन (Custom Domains)
 
-Intlayer डोमेन-आधारित लोकेल रूटिंग का समर्थन करता है, जिससे आप समर्पित होस्टनेम से विशिष्ट लोकेल की सेवा कर सकते हैं। उदाहरण के लिए, चीनी आगंतुकों को `intlayer.org/zh` के बजाय `intlayer.zh` पर निर्देशित किया जा सकता है।
+Intlayer डोमेन-आधारित लोकेल रूटिंग का समर्थन करता है, जिससे आप समर्पित होस्टनेम से विशिष्ट लोकेल की सेवा कर सकते हैं। उदाहरण के लिए, चीनी आगंतुकों को `intlayer.org/zh` के बजाय `intlayer.cn` पर निर्देशित किया जा सकता है।
 
 ## यह कैसे काम करता है
 
 `routing` में `domains` मैप प्रत्येक लोकेल को एक होस्टनेम के साथ जोड़ता है। Intlayer इस मैप का उपयोग दो स्थानों पर करता है:
 
-1. **URL जनरेशन** (`getLocalizedUrl`): जब लक्ष्य लोकेल वर्तमान पेज की तुलना में _अलग_ डोमेन पर होता है, तो एक पूर्ण (absolute) URL लौटाया जाता है (जैसे `https://intlayer.zh/about`)। जब दोनों डोमेन मैच करते हैं, तो एक सापेक्ष (relative) URL लौटाया जाता है (जैसे `/fr/about`)।
+1. **URL जनरेशन** (`getLocalizedUrl`): जब लक्ष्य लोकेल वर्तमान पेज की तुलना में _अलग_ डोमेन पर होता है, तो एक पूर्ण (absolute) URL लौटाया जाता है (जैसे `https://intlayer.cn/about`)। जब दोनों डोमेन मैच करते हैं, तो एक सापेक्ष (relative) URL लौटाया जाता है (जैसे `/fr/about`)।
 2. **सर्वर प्रॉक्सी** (Next.js और Vite): आने वाले अनुरोधों को उस डोमेन के आधार पर रीडायरेक्ट या रीराइट किया जाता है जिस पर वे आते हैं।
 
 ### विशेष बनाम साझा डोमेन (Exclusive vs. shared domains)
 
-- **विशेष डोमेन (Exclusive domain)** - केवल एक लोकेल उस होस्टनेम पर मैप होता है (जैसे `zh → intlayer.zh`)। डोमेन स्वयं लोकेल की पहचान करता है, इसलिए पथ (path) में कोई लोकेल उपसर्ग (prefix) नहीं जोड़ा जाता है। `https://intlayer.zh/about` चीनी सामग्री परोसता है।
+- **विशेष डोमेन (Exclusive domain)** - केवल एक लोकेल उस होस्टनेम पर मैप होता है (जैसे `zh → intlayer.cn`)। डोमेन स्वयं लोकेल की पहचान करता है, इसलिए पथ (path) में कोई लोकेल उपसर्ग (prefix) नहीं जोड़ा जाता है। `https://intlayer.cn/about` चीनी सामग्री परोसता है।
 - **साझा डोमेन (Shared domain)** - एक ही होस्टनेम पर कई लोकेल मैप होते हैं (जैसे `en` और `fr` दोनों `intlayer.org` पर मैप होते हैं)। सामान्य उपसर्ग-आधारित रूटिंग लागू होती है। `intlayer.org/fr/about` फ्रांसीसी सामग्री परोसता है।
 
 ## कॉन्फ़िगरेशन
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // साझा डोमेन - en और fr intlayer.org पर उपसर्ग रूटिंग का उपयोग करते हैं
       en: "intlayer.org",
       // विशेष डोमेन - zh का अपना होस्टनेम है, किसी /zh/ उपसर्ग की आवश्यकता नहीं है
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // वर्तमान पेज: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (विशेष डोमेन, कोई /zh/ उपसर्ग नहीं)
+// → "https://intlayer.cn/about"  (विशेष डोमेन, कोई /zh/ उपसर्ग नहीं)
 ```
 
 ### लोकेल के अपने डोमेन से सेवा करना
 
 ```ts
-// वर्तमान पेज: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// वर्तमान पेज: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (पहले से ही सही डोमेन पर है - सापेक्ष URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (intlayer.org पर वापस क्रॉस-डोमेन लिंक)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // ब्राउज़र - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (विंडो से ऑटो-डिटेक्टेड)
+// → "https://intlayer.cn/about"  (विंडो से ऑटो-डिटेक्टेड)
 
 // पूर्ण URL से - डोमेन स्वचालित रूप से डिटेक्ट हो गया
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### डोमेन के साथ `getMultilingualUrls`
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 URL तक narrow करते हैं जिसे एक domain-routed locale resolve करता है, prefix suppression शामिल है।
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (कभी भी origin नहीं, और कोई /zh/ prefix नहीं)
@@ -187,13 +187,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **रीराइट (Rewrite)** - अनुरोध बिना उपसर्ग के लोकेल के विशेष डोमेन पर आता है:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → /zh/about पर रीराइट (केवल आंतरिक Next.js रूटिंग, URL साफ रहता है)
 ```
 
@@ -220,7 +220,7 @@ export default defineConfig({
 });
 ```
 
-> **नोट**: स्थानीय विकास में आप आमतौर पर `localhost` पर होते हैं, इसलिए क्रॉस-डोमेन रीडायरेक्ट किसी अन्य स्थानीय पोर्ट के बजाय लाइव डोमेन की ओर इशारा करेंगे। यदि आपको स्थानीय रूप से मल्टी-डोमेन रूटिंग का परीक्षण करने की आवश्यकता है, तो hosts-फ़ाइल ओवरराइड (जैसे `127.0.0.1 intlayer.zh`) या रिवर्स प्रॉक्सी का उपयोग करें।
+> **नोट**: स्थानीय विकास में आप आमतौर पर `localhost` पर होते हैं, इसलिए क्रॉस-डोमेन रीडायरेक्ट किसी अन्य स्थानीय पोर्ट के बजाय लाइव डोमेन की ओर इशारा करेंगे। यदि आपको स्थानीय रूप से मल्टी-डोमेन रूटिंग का परीक्षण करने की आवश्यकता है, तो hosts-फ़ाइल ओवरराइड (जैसे `127.0.0.1 intlayer.cn`) या रिवर्स प्रॉक्सी का उपयोग करें।
 
 ## लोकेल स्विचर (Locale Switcher)
 
@@ -280,7 +280,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## मुख्य उपयोगिताएँ (Core Utilities)
@@ -311,7 +311,7 @@ Intlayer तीनों को support करता है। Subfolders (`/fr/
 
 <Question title="क्या user की चुनी हुई भाषा एक locale domain से दूसरे पर carry over होती है?">
 
-prefix routing में, एक ही locale से mapped domain खुद तय करता है: `intlayer.zh/about` Chinese serve करता है, चाहे पहले कोई भी locale store की गई हो। browsers cookies और `localStorage` को उनके host तक सीमित रखते हैं, इसलिए `intlayer.org` पर save की गई choice `intlayer.zh` पर पढ़ी नहीं जा सकती। ऐसा locale switcher इस्तेमाल करें जो target domain से link करे, जो `next-intlayer` का `useLocale` आपके लिए करता है।
+prefix routing में, एक ही locale से mapped domain खुद तय करता है: `intlayer.cn/about` Chinese serve करता है, चाहे पहले कोई भी locale store की गई हो। browsers cookies और `localStorage` को उनके host तक सीमित रखते हैं, इसलिए `intlayer.org` पर save की गई choice `intlayer.cn` पर पढ़ी नहीं जा सकती। ऐसा locale switcher इस्तेमाल करें जो target domain से link करे, जो `next-intlayer` का `useLocale` आपके लिए करता है।
 
 </Question>
 

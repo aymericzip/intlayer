@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 عندما يتم تكوين `routing.domains` في ملف إعدادات Intlayer الخاص بك، يتعامل البرنامج الوسيط مع توجيه اللغات عبر النطاقات المختلفة:
 
-- يتم إعادة توجيه طلب لـ `/zh/about` على النطاق `intlayer.org` إلى `https://intlayer.zh/about` عندما يكون `domains.zh = "intlayer.zh"`.
-- يتم إعادة كتابة طلب لـ `intlayer.zh/about` داخليًا إلى `/zh/about` بحيث يتم تعبئة معلم المسار `[locale]`.
+- يتم إعادة توجيه طلب لـ `/zh/about` على النطاق `intlayer.org` إلى `https://intlayer.cn/about` عندما يكون `domains.zh = "intlayer.cn"`.
+- يتم إعادة كتابة طلب لـ `intlayer.cn/about` داخليًا إلى `/zh/about` بحيث يتم تعبئة معلم المسار `[locale]`.
 
 ### الحماية من حلقة إعادة التوجيه
 

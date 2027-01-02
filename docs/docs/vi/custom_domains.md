@@ -26,18 +26,18 @@ author: aymericzip
 
 # Tên miền tùy chỉnh
 
-Intlayer hỗ trợ điều hướng ngôn ngữ dựa trên tên miền, cho phép bạn phục vụ các ngôn ngữ cụ thể từ các tên miền riêng biệt. Ví dụ: khách truy cập từ Trung Quốc có thể được điều hướng đến `intlayer.zh` thay vì `intlayer.org/zh`.
+Intlayer hỗ trợ điều hướng ngôn ngữ dựa trên tên miền, cho phép bạn phục vụ các ngôn ngữ cụ thể từ các tên miền riêng biệt. Ví dụ: khách truy cập từ Trung Quốc có thể được điều hướng đến `intlayer.cn` thay vì `intlayer.org/zh`.
 
 ## Cách thức hoạt động
 
 Bản đồ `domains` trong `routing` liên kết mỗi ngôn ngữ với một tên miền. Intlayer sử dụng bản đồ này ở hai nơi:
 
-1. **Tạo URL** (`getLocalizedUrl`): khi ngôn ngữ mục tiêu nằm trên một tên miền _khác_ với trang hiện tại, một URL tuyệt đối sẽ được trả về (ví dụ: `https://intlayer.zh/about`). Khi cả hai tên miền khớp nhau, một URL tương đối sẽ được trả về (ví dụ: `/fr/about`).
+1. **Tạo URL** (`getLocalizedUrl`): khi ngôn ngữ mục tiêu nằm trên một tên miền _khác_ với trang hiện tại, một URL tuyệt đối sẽ được trả về (ví dụ: `https://intlayer.cn/about`). Khi cả hai tên miền khớp nhau, một URL tương đối sẽ được trả về (ví dụ: `/fr/about`).
 2. **Proxy máy chủ** (Next.js & Vite): Các yêu cầu đến sẽ được chuyển hướng hoặc ghi lại dựa trên tên miền mà chúng đến.
 
 ### Tên miền độc quyền vs Tên miền chung
 
-- **Tên miền độc quyền** - Chỉ một ngôn ngữ ánh xạ tới tên miền đó (ví dụ: `zh → intlayer.zh`). Bản thân tên miền đó xác định ngôn ngữ, vì vậy không có tiền tố ngôn ngữ nào được thêm vào đường dẫn. `https://intlayer.zh/about` phục vụ nội dung tiếng Trung.
+- **Tên miền độc quyền** - Chỉ một ngôn ngữ ánh xạ tới tên miền đó (ví dụ: `zh → intlayer.cn`). Bản thân tên miền đó xác định ngôn ngữ, vì vậy không có tiền tố ngôn ngữ nào được thêm vào đường dẫn. `https://intlayer.cn/about` phục vụ nội dung tiếng Trung.
 - **Tên miền chung** - Nhiều ngôn ngữ ánh xạ tới cùng một tên miền (ví dụ: cả `en` và `fr` đều ánh xạ tới `intlayer.org`). Điều hướng dựa trên tiền tố thông thường sẽ được áp dụng. `intlayer.org/fr/about` phục vụ nội dung tiếng Pháp.
 
 ## Cấu hình
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // Tên miền chung - en và fr sử dụng điều hướng tiền tố trên intlayer.org
       en: "intlayer.org",
       // Tên miền độc quyền - zh có tên miền riêng, không cần tiền tố /zh/
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // Trang hiện tại: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about" (tên miền độc quyền, không có tiền tố /zh/)
+// → "https://intlayer.cn/about" (tên miền độc quyền, không có tiền tố /zh/)
 ```
 
 ### Phục vụ từ chính tên miền của ngôn ngữ
 
 ```ts
-// Trang hiện tại: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// Trang hiện tại: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about" (đã ở đúng tên miền - URL tương đối)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about" (liên kết xuyên tên miền quay lại intlayer.org)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // Trình duyệt - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about" (tự động phát hiện từ window)
+// → "https://intlayer.cn/about" (tự động phát hiện từ window)
 
 // Từ một URL tuyệt đối - tên miền được phát hiện tự động
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` với tên miền
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ Các URL tuyệt đối này đã sẵn sàng để sử dụng trong các thẻ
 mà một locale được định tuyến theo domain sẽ phân giải thành, bao gồm cả việc loại bỏ prefix.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (không bao giờ là origin, và không có /zh/ prefix)
@@ -187,13 +187,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **Ghi lại (Rewrite)** - yêu cầu đến tên miền độc quyền của ngôn ngữ mà không có tiền tố:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → ghi lại thành /zh/about (chỉ điều hướng nội bộ Next.js, URL vẫn sạch sẽ)
 ```
 
@@ -220,7 +220,7 @@ export default defineConfig({
 });
 ```
 
-> **Lưu ý**: trong quá trình phát triển cục bộ, bạn thường ở `localhost`, vì vậy các chuyển hướng xuyên tên miền sẽ trỏ đến các tên miền trực tiếp thay vì một cổng cục bộ khác. Sử dụng ghi đè tệp hosts (ví dụ: `127.0.0.1 intlayer.zh`) hoặc một proxy ngược nếu bạn cần kiểm tra điều hướng đa tên miền cục bộ.
+> **Lưu ý**: trong quá trình phát triển cục bộ, bạn thường ở `localhost`, vì vậy các chuyển hướng xuyên tên miền sẽ trỏ đến các tên miền trực tiếp thay vì một cổng cục bộ khác. Sử dụng ghi đè tệp hosts (ví dụ: `127.0.0.1 intlayer.cn`) hoặc một proxy ngược nếu bạn cần kiểm tra điều hướng đa tên miền cục bộ.
 
 ## Trình chuyển đổi ngôn ngữ (Locale Switcher)
 
@@ -280,7 +280,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## Các tiện ích cốt lõi
@@ -311,7 +311,7 @@ Intlayer hỗ trợ cả ba. Thư mục con (`/fr/about`) là mặc định và 
 
 <Question title="Ngôn ngữ người dùng đã chọn có được giữ khi chuyển giữa các domain theo locale không?">
 
-Với routing theo tiền tố, domain gắn với một locale duy nhất tự quyết định: `intlayer.zh/about` phục vụ tiếng Trung bất kể locale nào đã lưu trước đó. Trình duyệt cũng giới hạn cookie và `localStorage` theo host, nên lựa chọn lưu trên `intlayer.org` không đọc được trên `intlayer.zh`. Hãy dùng bộ chuyển locale liên kết đến domain đích, `useLocale` từ `next-intlayer` làm việc này cho bạn.
+Với routing theo tiền tố, domain gắn với một locale duy nhất tự quyết định: `intlayer.cn/about` phục vụ tiếng Trung bất kể locale nào đã lưu trước đó. Trình duyệt cũng giới hạn cookie và `localStorage` theo host, nên lựa chọn lưu trên `intlayer.org` không đọc được trên `intlayer.cn`. Hãy dùng bộ chuyển locale liên kết đến domain đích, `useLocale` từ `next-intlayer` làm việc này cho bạn.
 
 </Question>
 

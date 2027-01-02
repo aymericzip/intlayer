@@ -154,8 +154,8 @@ Middleware luôn cho phép các yêu cầu sau đi thẳng mà không cần xử
 
 Khi `routing.domains` được định cấu hình trong cấu hình Intlayer của bạn, middleware sẽ xử lý định tuyến locale chéo miền:
 
-- Một yêu cầu cho `/zh/about` trên `intlayer.org` sẽ được chuyển hướng đến `https://intlayer.zh/about` khi `domains.zh = "intlayer.zh"`.
-- Một yêu cầu đến `intlayer.zh/about` được viết lại nội bộ thành `/zh/about` để tham số tuyến đường `[locale]` được cập nhật dữ liệu.
+- Một yêu cầu cho `/zh/about` trên `intlayer.org` sẽ được chuyển hướng đến `https://intlayer.cn/about` khi `domains.zh = "intlayer.cn"`.
+- Một yêu cầu đến `intlayer.cn/about` được viết lại nội bộ thành `/zh/about` để tham số tuyến đường `[locale]` được cập nhật dữ liệu.
 
 ### Bảo vệ vòng lặp chuyển hướng
 

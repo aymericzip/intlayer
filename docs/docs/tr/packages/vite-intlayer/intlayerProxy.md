@@ -154,8 +154,8 @@ Ara yazılım, bu istekleri dil işlemi yapmadan her zaman doğrudan iletir:
 
 Intlayer yapılandırmanızda `routing.domains` yapılandırıldığında, ara yazılım alan adları arası dil yönlendirmesini yönetir:
 
-- `domains.zh = "intlayer.zh"` olduğunda, `intlayer.org` üzerindeki `/zh/about` isteği `https://intlayer.zh/about` adresine yönlendirilir.
-- `intlayer.zh/about` isteği, `[locale]` rota parametresinin doldurulması için dahili olarak `/zh/about` şeklinde yeniden yazılır.
+- `domains.zh = "intlayer.cn"` olduğunda, `intlayer.org` üzerindeki `/zh/about` isteği `https://intlayer.cn/about` adresine yönlendirilir.
+- `intlayer.cn/about` isteği, `[locale]` rota parametresinin doldurulması için dahili olarak `/zh/about` şeklinde yeniden yazılır.
 
 ### Yönlendirme Döngüsü Koruması (Redirect Loop Protection)
 

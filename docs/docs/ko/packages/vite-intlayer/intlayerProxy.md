@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 Intlayer 설정에 `routing.domains`가 구성된 경우, 미들웨어는 도메인 간의 언어 라우팅을 처리합니다:
 
-- `domains.zh = "intlayer.zh"`일 때, `intlayer.org`상의 `/zh/about` 요청은 `https://intlayer.zh/about`으로 리다이렉트됩니다.
-- `intlayer.zh/about` 요청은 `[locale]` 라우트 파라미터가 채워지도록 내부적으로 `/zh/about`으로 재작성됩니다.
+- `domains.zh = "intlayer.cn"`일 때, `intlayer.org`상의 `/zh/about` 요청은 `https://intlayer.cn/about`으로 리다이렉트됩니다.
+- `intlayer.cn/about` 요청은 `[locale]` 라우트 파라미터가 채워지도록 내부적으로 `/zh/about`으로 재작성됩니다.
 
 ### 리다이렉트 루프 보호
 

@@ -26,18 +26,18 @@ author: aymericzip
 
 # 自定义域名
 
-Intlayer 支持基于域名的语言路由，允许您从专用主机名提供特定语言。例如，可以将中国访问者引导至 `intlayer.zh` 而不是 `intlayer.org/zh`。
+Intlayer 支持基于域名的语言路由，允许您从专用主机名提供特定语言。例如，可以将中国访问者引导至 `intlayer.cn` 而不是 `intlayer.org/zh`。
 
 ## 工作原理
 
 `routing` 中的 `domains` 映射将每种语言与一个主机名关联。Intlayer 在两个地方使用此映射：
 
-1. **URL 生成** (`getLocalizedUrl`)：当目标语言位于与当前页面 _不同_ 的域名上时，返回绝对 URL（例如 `https://intlayer.zh/about`）。当两个域名匹配时，返回相对 URL（例如 `/fr/about`）。
+1. **URL 生成** (`getLocalizedUrl`)：当目标语言位于与当前页面 _不同_ 的域名上时，返回绝对 URL（例如 `https://intlayer.cn/about`）。当两个域名匹配时，返回相对 URL（例如 `/fr/about`）。
 2. **服务器代理** (Next.js & Vite)：进入的请求根据到达到达的域名进行重定向或重写。
 
 ### 专用域名 vs 共享域名
 
-- **专用域名** - 只有一种语言映射到该主机名（例如 `zh → intlayer.zh`）。域名本身标识了语言，因此路径中不添加语言前缀。`https://intlayer.zh/about` 提供中文内容。
+- **专用域名** - 只有一种语言映射到该主机名（例如 `zh → intlayer.cn`）。域名本身标识了语言，因此路径中不添加语言前缀。`https://intlayer.cn/about` 提供中文内容。
 - **共享域名** - 多种语言映射到同一个主机名（例如 `en` 和 `fr` 都映射到 `intlayer.org`）。应用正规的基于前缀的路由。`intlayer.org/fr/about` 提供法语内容。
 
 ## 配置
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // 共享域名 - en 和 fr 在 intlayer.org 上使用前缀路由
       en: "intlayer.org",
       // 专用域名 - zh 有其自己的主机名，不需要 /zh/ 前缀
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // 当前页面: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (专用域名，无 /zh/ 前缀)
+// → "https://intlayer.cn/about"  (专用域名，无 /zh/ 前缀)
 ```
 
 ### 从语言自己的域名提供服务
 
 ```ts
-// 当前页面: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// 当前页面: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (已在正确的域名上 - 相对 URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (跨域名链接回到 intlayer.org)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // 浏览器 - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (从 window 自动检测)
+// → "https://intlayer.cn/about"  (从 window 自动检测)
 
 // 从绝对 URL - 自动检测域名
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### 带有域名的 `getMultilingualUrls`
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -143,10 +143,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 `routing.domains` 被序列化到生成的模块扩展中，因此 `getLocalizedUrl` 和 `getLocalizedPath` 将它们的返回类型缩小到域路由区域设置解析到的确切 URL，包括前缀抑制。
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (永远不会是源，也没有 /zh/ 前缀)
@@ -181,13 +181,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **重写** - 请求到达了语言的专用域名且没有前缀：
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → 重写至 /zh/about  (仅 Next.js 内部路由，URL 保持简洁)
 ```
 
@@ -214,7 +214,7 @@ export default defineConfig({
 });
 ```
 
-> **注意**: 在本地开发中，您通常位于 `localhost`，因此跨域名重定向将指向实时域名，而不是另一个本地端口。如果需要在本地测试多域名路由，请使用 hosts 文件覆盖（例如 `127.0.0.1 intlayer.zh`）或反向代理。
+> **注意**: 在本地开发中，您通常位于 `localhost`，因此跨域名重定向将指向实时域名，而不是另一个本地端口。如果需要在本地测试多域名路由，请使用 hosts 文件覆盖（例如 `127.0.0.1 intlayer.cn`）或反向代理。
 
 ## 语言切换器
 
@@ -274,7 +274,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## 核心实用程序
@@ -305,7 +305,7 @@ Intlayer 三种都支持。子目录（`/fr/about`）是默认方式，只需要
 
 <Question title="用户选择的语言能在不同语言域名之间保留吗？">
 
-使用前缀路由时，映射到单一 locale 的域名自行决定语言：无论之前存储的是什么 locale，`intlayer.zh/about` 都提供中文。浏览器还会把 cookie 和 `localStorage` 限定在各自的 host，因此在 `intlayer.org` 上保存的选择在 `intlayer.zh` 上读不到。请使用链接到目标域名的语言切换器，`next-intlayer` 的 `useLocale` 会替你完成。
+使用前缀路由时，映射到单一 locale 的域名自行决定语言：无论之前存储的是什么 locale，`intlayer.cn/about` 都提供中文。浏览器还会把 cookie 和 `localStorage` 限定在各自的 host，因此在 `intlayer.org` 上保存的选择在 `intlayer.cn` 上读不到。请使用链接到目标域名的语言切换器，`next-intlayer` 的 `useLocale` 会替你完成。
 
 </Question>
 

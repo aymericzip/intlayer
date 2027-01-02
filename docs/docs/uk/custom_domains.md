@@ -26,18 +26,18 @@ author: aymericzip
 
 # Власні домени
 
-Intlayer підтримує маршрутизацію локалей на основі доменів, що дозволяє обслуговувати певні локалі з виділених імен хостів. Наприклад, китайські відвідувачі можуть бути спрямовані на `intlayer.zh` замість `intlayer.org/zh`.
+Intlayer підтримує маршрутизацію локалей на основі доменів, що дозволяє обслуговувати певні локалі з виділених імен хостів. Наприклад, китайські відвідувачі можуть бути спрямовані на `intlayer.cn` замість `intlayer.org/zh`.
 
 ## Як це працює
 
 Карта `domains` у `routing` пов'язує кожну локаль з ім'ям хоста. Intlayer використовує цю карту у двох місцях:
 
-1. **Генерація URL** (`getLocalizedUrl`): коли цільова локаль знаходиться на _іншому_ домені, ніж поточна сторінка, повертається абсолютний URL (наприклад, `https://intlayer.zh/about`). Коли обидва домени збігаються, повертається відносний URL (наприклад, `/fr/about`).
+1. **Генерація URL** (`getLocalizedUrl`): коли цільова локаль знаходиться на _іншому_ домені, ніж поточна сторінка, повертається абсолютний URL (наприклад, `https://intlayer.cn/about`). Коли обидва домени збігаються, повертається відносний URL (наприклад, `/fr/about`).
 2. **Серверний проксі** (Next.js та Vite): вхідні запити перенаправляються або перезаписуються на основі домену, на який вони надходять.
 
 ### Ексклюзивні та спільні домени
 
-- **Ексклюзивний домен** - лише одна локаль відображається на це ім'я хоста (наприклад, `zh → intlayer.zh`). Сам домен ідентифікує локаль, тому префікс локалі не додається до шляху. `https://intlayer.zh/about` обслуговує китайський контент.
+- **Ексклюзивний домен** - лише одна локаль відображається на це ім'я хоста (наприклад, `zh → intlayer.cn`). Сам домен ідентифікує локаль, тому префікс локалі не додається до шляху. `https://intlayer.cn/about` обслуговує китайський контент.
 - **Спільний домен** - кілька локалей відображаються на одне й те саме ім'я хоста (наприклад, і `en`, і `fr` відображаються на `intlayer.org`). Застосовується звичайна маршрутизація на основі префіксів. `intlayer.org/fr/about` обслуговує французький контент.
 
 ## Конфігурація
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // Спільний домен - en та fr використовують префіксну маршрутизацію на intlayer.org
       en: "intlayer.org",
       // Ексклюзивний домен - zh має власне ім'я хоста, префікс /zh/ не потрібен
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // Поточна сторінка: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (ексклюзивний домен, без префікса /zh/)
+// → "https://intlayer.cn/about"  (ексклюзивний домен, без префікса /zh/)
 ```
 
 ### Обслуговування з власного домену локалі
 
 ```ts
-// Поточна сторінка: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// Поточна сторінка: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (вже на правильному домені - відносний URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (міждоменне посилання назад на intlayer.org)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // Браузер - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (автоматично визначено з window)
+// → "https://intlayer.cn/about"  (автоматично визначено з window)
 
 // З абсолютного URL - домен визначено автоматично
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` з доменами
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 URL-адреси, яка розв'язується локаллю, маршрутизованою доменом, включаючи пригнічення префіксу.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (ніколи не походження, і без префіксу /zh/)
@@ -189,13 +189,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **Перезапис (Rewrite)** - запит надходить на ексклюзивний домен локалі без префікса:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → перезапис на /zh/about  (тільки внутрішня маршрутизація Next.js, URL залишається чистим)
 ```
 
@@ -222,7 +222,7 @@ export default defineConfig({
 });
 ```
 
-> **Примітка**: під час локальної розробки ви зазвичай перебуваєте на `localhost`, тому міждоменні перенаправлення будуть вказувати на живі домени, а не на інший локальний порт. Використовуйте перевизначення файлу hosts (наприклад, `127.0.0.1 intlayer.zh`) або зворотний проксі, якщо вам потрібно протестувати багатодоменну маршрутизацію локально.
+> **Примітка**: під час локальної розробки ви зазвичай перебуваєте на `localhost`, тому міждоменні перенаправлення будуть вказувати на живі домени, а не на інший локальний порт. Використовуйте перевизначення файлу hosts (наприклад, `127.0.0.1 intlayer.cn`) або зворотний проксі, якщо вам потрібно протестувати багатодоменну маршрутизацію локально.
 
 ## Перемикач локалей (Locale Switcher)
 
@@ -282,7 +282,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## Основні утиліти
@@ -313,7 +313,7 @@ Intlayer підтримує всі три варіанти. Підтеки (`/fr
 
 <Question title="Чи переноситься обрана користувачем мова між доменами локалей?">
 
-З префіксною маршрутизацією домен, прив'язаний до однієї локалі, вирішує сам: `intlayer.zh/about` віддає китайську незалежно від раніше збереженої локалі. Браузери також обмежують cookies і `localStorage` їхнім host, тому вибір, збережений на `intlayer.org`, не читається на `intlayer.zh`. Використовуйте перемикач локалі з посиланням на цільовий домен, що `useLocale` з `next-intlayer` робить за вас.
+З префіксною маршрутизацією домен, прив'язаний до однієї локалі, вирішує сам: `intlayer.cn/about` віддає китайську незалежно від раніше збереженої локалі. Браузери також обмежують cookies і `localStorage` їхнім host, тому вибір, збережений на `intlayer.org`, не читається на `intlayer.cn`. Використовуйте перемикач локалі з посиланням на цільовий домен, що `useLocale` з `next-intlayer` робить за вас.
 
 </Question>
 

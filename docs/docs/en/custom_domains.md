@@ -26,18 +26,18 @@ author: aymericzip
 
 # Custom Domains
 
-Intlayer supports domain-based locale routing, allowing you to serve specific locales from dedicated hostnames. For example, Chinese visitors can be directed to `intlayer.zh` instead of `intlayer.org/zh`.
+Intlayer supports domain-based locale routing, allowing you to serve specific locales from dedicated hostnames. For example, Chinese visitors can be directed to `intlayer.cn` instead of `intlayer.org/zh`.
 
 ## How It Works
 
 The `domains` map in `routing` associates each locale with a hostname. Intlayer uses this map in two places:
 
-1. **URL generation** (`getLocalizedUrl`): when the target locale lives on a _different_ domain than the current page, an absolute URL is returned (e.g. `https://intlayer.zh/about`). When both domains match, a relative URL is returned (e.g. `/fr/about`).
+1. **URL generation** (`getLocalizedUrl`): when the target locale lives on a _different_ domain than the current page, an absolute URL is returned (e.g. `https://intlayer.cn/about`). When both domains match, a relative URL is returned (e.g. `/fr/about`).
 2. **Server proxy** (Next.js & Vite): incoming requests are redirected or rewritten based on the domain they arrive on.
 
 ### Exclusive vs. shared domains
 
-- **Exclusive domain** - only one locale maps to that hostname (e.g. `zh → intlayer.zh`). The domain itself identifies the locale, so no locale prefix is added to the path. `https://intlayer.zh/about` serves Chinese content.
+- **Exclusive domain** - only one locale maps to that hostname (e.g. `zh → intlayer.cn`). The domain itself identifies the locale, so no locale prefix is added to the path. `https://intlayer.cn/about` serves Chinese content.
 - **Shared domain** - multiple locales map to the same hostname (e.g. `en` and `fr` both map to `intlayer.org`). Normal prefix-based routing applies. `intlayer.org/fr/about` serves French content.
 
 ## Configuration
@@ -56,7 +56,7 @@ const config: IntlayerConfig = {
       // Shared domain - en and fr use prefix routing on intlayer.org
       en: "intlayer.org",
       // Exclusive domain - zh has its own hostname, no /zh/ prefix needed
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -84,17 +84,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // Current page: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about"  (exclusive domain, no /zh/ prefix)
+// → "https://intlayer.cn/about"  (exclusive domain, no /zh/ prefix)
 ```
 
 ### Serving from the locale's own domain
 
 ```ts
-// Current page: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// Current page: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about"  (already on the correct domain - relative URL)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about"  (cross-domain link back to intlayer.org)
 ```
 
@@ -109,11 +109,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // Browser - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about"  (auto-detected from window)
+// → "https://intlayer.cn/about"  (auto-detected from window)
 
 // From an absolute URL - domain detected automatically
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` with domains
@@ -127,7 +127,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -140,10 +140,10 @@ These absolute URLs are ready to use in `<link rel="alternate" hreflang="...">` 
 URL a domain-routed locale resolves to, the prefix suppression included.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (never an origin, and no /zh/ prefix)
@@ -183,13 +183,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **Rewrite** - request arrives on the locale's exclusive domain without a prefix:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → rewrite to /zh/about  (internal Next.js routing only, URL stays clean)
 ```
 
@@ -216,7 +216,7 @@ export default defineConfig({
 });
 ```
 
-> **Note**: in local development you are typically on `localhost`, so cross-domain redirects will point to the live domains rather than another local port. Use a hosts-file override (e.g. `127.0.0.1 intlayer.zh`) or a reverse proxy if you need to test multi-domain routing locally.
+> **Note**: in local development you are typically on `localhost`, so cross-domain redirects will point to the live domains rather than another local port. Use a hosts-file override (e.g. `127.0.0.1 intlayer.cn`) or a reverse proxy if you need to test multi-domain routing locally.
 
 ## Locale Switcher
 
@@ -276,7 +276,7 @@ This produces:
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## Core Utilities
@@ -307,7 +307,7 @@ Intlayer supports all three. Subfolders (`/fr/about`) are the default and need o
 
 <Question title="Does the language a user picked carry over between locale domains?">
 
-With prefix routing, a domain mapped to a single locale decides on its own: `intlayer.zh/about` serves Chinese whatever locale was stored before. Browsers also scope cookies and `localStorage` to their host, so a choice saved on `intlayer.org` is not readable on `intlayer.zh`. Use a locale switcher that links to the target domain, which `useLocale` from `next-intlayer` does for you.
+With prefix routing, a domain mapped to a single locale decides on its own: `intlayer.cn/about` serves Chinese whatever locale was stored before. Browsers also scope cookies and `localStorage` to their host, so a choice saved on `intlayer.org` is not readable on `intlayer.cn`. Use a locale switcher that links to the target domain, which `useLocale` from `next-intlayer` does for you.
 
 </Question>
 

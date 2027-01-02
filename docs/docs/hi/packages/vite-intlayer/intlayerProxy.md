@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 जब आपके Intlayer कॉन्फ़िगरेशन में `routing.domains` कॉन्फ़िगर किया जाता है, तो मिडलवेयर क्रॉस-डोमेन लोकेल रूटिंग को संभालता है:
 
-- `intlayer.org` पर `/zh/about` के लिए अनुरोध `https://intlayer.zh/about` पर रीडायरेक्ट किया जाता है जब `domains.zh = "intlayer.zh"` होता है।
-- `intlayer.zh/about` के अनुरोध को आंतरिक रूप से `/zh/about` में फिर से लिखा जाता है ताकि `[locale]` रूट पैरामीटर आबाद हो जाए।
+- `intlayer.org` पर `/zh/about` के लिए अनुरोध `https://intlayer.cn/about` पर रीडायरेक्ट किया जाता है जब `domains.zh = "intlayer.cn"` होता है।
+- `intlayer.cn/about` के अनुरोध को आंतरिक रूप से `/zh/about` में फिर से लिखा जाता है ताकि `[locale]` रूट पैरामीटर आबाद हो जाए।
 
 ### रीडायरेक्ट लूप सुरक्षा
 

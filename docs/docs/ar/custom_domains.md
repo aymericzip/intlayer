@@ -26,18 +26,18 @@ author: aymericzip
 
 # نطاقات مخصصة
 
-يدعم Intlayer توجيه اللغات القائم على النطاق، مما يسمح لك بتقديم لغات محددة من أسماء مضيفين مخصصة. على سبيل المثال، يمكن توجيه الزوار الصينيين إلى `intlayer.zh` بدلاً من `intlayer.org/zh`.
+يدعم Intlayer توجيه اللغات القائم على النطاق، مما يسمح لك بتقديم لغات محددة من أسماء مضيفين مخصصة. على سبيل المثال، يمكن توجيه الزوار الصينيين إلى `intlayer.cn` بدلاً من `intlayer.org/zh`.
 
 ## كيف يعمل
 
 تربط خريطة `domains` في `routing` كل لغة باسم مضيف. يستخدم Intlayer هذه الخريطة في مكانين:
 
-1. **توليد الرابط** (`getLocalizedUrl`): عندما تكون اللغة المستهدفة موجودة على نطاق _مختلف_ عن الصفحة الحالية، يتم إرجاع رابط مطلق (مثل `https://intlayer.zh/about`). عندما يتطابق كلا النطاقين، يتم إرجاع رابط نسبي (مثل `/fr/about`).
+1. **توليد الرابط** (`getLocalizedUrl`): عندما تكون اللغة المستهدفة موجودة على نطاق _مختلف_ عن الصفحة الحالية، يتم إرجاع رابط مطلق (مثل `https://intlayer.cn/about`). عندما يتطابق كلا النطاقين، يتم إرجاع رابط نسبي (مثل `/fr/about`).
 2. **بروكسي الخادم** (Next.js و Vite): تتم إعادة توجيه الطلبات الواردة أو إعادة كتابتها بناءً على النطاق الذي تصل إليه.
 
 ### النطاقات الحصرية مقابل المشتركة
 
-- **نطاق حصري** - لغة واحدة فقط ترتبط باسم المضيف هذا (مثل `zh → intlayer.zh`). النطاق نفسه يحدد اللغة، لذا لا يتم إضافة بادئة لغة إلى المسار. يخدم `https://intlayer.zh/about` المحتوى الصيني.
+- **نطاق حصري** - لغة واحدة فقط ترتبط باسم المضيف هذا (مثل `zh → intlayer.cn`). النطاق نفسه يحدد اللغة، لذا لا يتم إضافة بادئة لغة إلى المسار. يخدم `https://intlayer.cn/about` المحتوى الصيني.
 - **نطاق مشترك** - ترتبط لغات متعددة بنفس اسم المضيف (مثل `en` و `fr` كلاهما يرتبطان بـ `intlayer.org`). يتم تطبيق التوجيه التقليدي القائم على البادئة. يخدم `intlayer.org/fr/about` المحتوى الفرنسي.
 
 ## التكوين
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // نطاق مشترك - en و fr يستخدمان توجيه البادئة على intlayer.org
       en: "intlayer.org",
       // نطاق حصري - zh لها اسم مضيف خاص بها، لا حاجة لبادئة /zh/
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // الصفحة الحالية: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// ← "https://intlayer.zh/about"  (نطاق حصري، لا توجد بادئة /zh/)
+// ← "https://intlayer.cn/about"  (نطاق حصري، لا توجد بادئة /zh/)
 ```
 
 ### الخدمة من النطاق الخاص باللغة
 
 ```ts
-// الصفحة الحالية: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// الصفحة الحالية: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // ← "/about"  (بالفعل على النطاق الصحيح - رابط نسبي)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // ← "https://intlayer.org/fr/about"  (رابط عبر النطاقات يعود إلى intlayer.org)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // المتصفح - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// ← "https://intlayer.zh/about"  (تم اكتشافه تلقائيًا من النافذة)
+// ← "https://intlayer.cn/about"  (تم اكتشافه تلقائيًا من النافذة)
 
 // من رابط مطلق - تم اكتشاف النطاق تلقائيًا
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// ← "https://intlayer.zh/about"
+// ← "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` مع النطاقات
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 الذي يحل إليه locale موجَّه بالنطاق، مع إدراج قمع البادئة.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (لا يوجد origin، وبدون بادئة /zh/)
@@ -187,13 +187,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-← 307 https://intlayer.zh/about
+← 307 https://intlayer.cn/about
 ```
 
 **إعادة الكتابة (Rewrite)** - يصل الطلب إلى النطاق الحصري للغة بدون بادئة:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 ← إعادة الكتابة إلى /zh/about  (توجيه Next.js الداخلي فقط، يظل الرابط نظيفًا)
 ```
 
@@ -220,7 +220,7 @@ export default defineConfig({
 });
 ```
 
-> **ملاحظة**: في التطوير المحلي، تكون عادةً على `localhost` ن لذا ستشير عمليات إعادة التوجيه عبر النطاقات إلى النطاقات المباشرة بدلاً من منفذ محلي آخر. استخدم تجاوز ملف hosts (مثلاً `127.0.0.1 intlayer.zh`) أو بروكسي عكسي إذا كنت بحاجة إلى اختبار توجيه النطاقات المتعددة محليًا.
+> **ملاحظة**: في التطوير المحلي، تكون عادةً على `localhost` ن لذا ستشير عمليات إعادة التوجيه عبر النطاقات إلى النطاقات المباشرة بدلاً من منفذ محلي آخر. استخدم تجاوز ملف hosts (مثلاً `127.0.0.1 intlayer.cn`) أو بروكسي عكسي إذا كنت بحاجة إلى اختبار توجيه النطاقات المتعددة محليًا.
 
 ## مبدل اللغة (Locale Switcher)
 
@@ -280,7 +280,7 @@ export const generateMetadata = (): Metadata => {
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## الأدوات الأساسية (Core Utilities)
@@ -311,7 +311,7 @@ export const generateMetadata = (): Metadata => {
 
 <Question title="هل تنتقل اللغة التي اختارها المستخدم بين نطاقات اللغات؟">
 
-مع التوجيه بالبادئة، يقرر النطاق المرتبط بلغة واحدة بنفسه: يقدّم `intlayer.zh/about` الصينية مهما كانت اللغة المخزنة سابقًا. كما تحصر المتصفحات ملفات تعريف الارتباط و`localStorage` في مضيفها، لذا لا يمكن قراءة اختيار محفوظ على `intlayer.org` من `intlayer.zh`. استخدم مبدّل لغة يربط بالنطاق الهدف، وهو ما يقوم به `useLocale` من `next-intlayer` نيابةً عنك.
+مع التوجيه بالبادئة، يقرر النطاق المرتبط بلغة واحدة بنفسه: يقدّم `intlayer.cn/about` الصينية مهما كانت اللغة المخزنة سابقًا. كما تحصر المتصفحات ملفات تعريف الارتباط و`localStorage` في مضيفها، لذا لا يمكن قراءة اختيار محفوظ على `intlayer.org` من `intlayer.cn`. استخدم مبدّل لغة يربط بالنطاق الهدف، وهو ما يقوم به `useLocale` من `next-intlayer` نيابةً عنك.
 
 </Question>
 

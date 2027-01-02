@@ -154,8 +154,8 @@ Oprogramowanie pośredniczące zawsze przepuszcza te żądania bezpośrednio, be
 
 Gdy w konfiguracji Intlayer skonfigurowano `routing.domains`, oprogramowanie pośredniczące obsługuje routing językowy między różnymi domenami:
 
-- Żądanie dla `/zh/about` w domenie `intlayer.org` jest przekierowywane na `https://intlayer.zh/about`, gdy `domains.zh = "intlayer.zh"`.
-- Żądanie do `intlayer.zh/about` jest wewnętrznie przepisywane na `/zh/about`, aby parametr trasy `[locale]` został uzupełniony.
+- Żądanie dla `/zh/about` w domenie `intlayer.org` jest przekierowywane na `https://intlayer.cn/about`, gdy `domains.zh = "intlayer.cn"`.
+- Żądanie do `intlayer.cn/about` jest wewnętrznie przepisywane na `/zh/about`, aby parametr trasy `[locale]` został uzupełniony.
 
 ### Ochrona przed pętlą przekierowań
 

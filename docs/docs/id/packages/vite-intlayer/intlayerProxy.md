@@ -154,8 +154,8 @@ Middleware selalu meloloskan permintaan ini secara langsung tanpa penanganan bah
 
 Ketika `routing.domains` dikonfigurasi dalam konfigurasi Intlayer Anda, middleware menangani perutean bahasa lintas domain:
 
-- Permintaan untuk `/zh/about` di `intlayer.org` dialihkan ke `https://intlayer.zh/about` ketika `domains.zh = "intlayer.zh"`.
-- Permintaan ke `intlayer.zh/about` ditulis ulang secara internal ke `/zh/about` sehingga parameter rute `[locale]` terisi.
+- Permintaan untuk `/zh/about` di `intlayer.org` dialihkan ke `https://intlayer.cn/about` ketika `domains.zh = "intlayer.cn"`.
+- Permintaan ke `intlayer.cn/about` ditulis ulang secara internal ke `/zh/about` sehingga parameter rute `[locale]` terisi.
 
 ### Perlindungan pengalihan tak terbatas (Redirect loop protection)
 

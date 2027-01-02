@@ -154,8 +154,8 @@ export default fromNodeMiddleware(
 
 Коли у вашій конфігурації Intlayer налаштовано параметр `routing.domains`, цей middleware обробляє роутинг мов між різними доменами:
 
-- Запит для `/zh/about` на домені `intlayer.org` перенаправляється на `https://intlayer.zh/about`, коли `domains.zh = "intlayer.zh"`.
-- Запит до `intlayer.zh/about` внутрішньо переписується в `/zh/about`, щоб заповнився параметр маршруту `[locale]`.
+- Запит для `/zh/about` на домені `intlayer.org` перенаправляється на `https://intlayer.cn/about`, коли `domains.zh = "intlayer.cn"`.
+- Запит до `intlayer.cn/about` внутрішньо переписується в `/zh/about`, щоб заповнився параметр маршруту `[locale]`.
 
 ### Захист від нескінченного редиректу
 

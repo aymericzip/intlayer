@@ -154,8 +154,8 @@ Die Middleware leitet diese Anfragen immer direkt und ohne Sprachbehandlung weit
 
 Wenn `routing.domains` in Ihrer Intlayer-Konfiguration konfiguriert ist, verarbeitet die Middleware das domänenübergreifende Sprach-Routing:
 
-- Eine Anfrage für `/zh/about` auf `intlayer.org` wird an `https://intlayer.zh/about` weitergeleitet, wenn `domains.zh = "intlayer.zh"`.
-- Eine Anfrage an `intlayer.zh/about` wird intern in `/zh/about` umgeschrieben, sodass der Routing-Parameter `[locale]` befüllt wird.
+- Eine Anfrage für `/zh/about` auf `intlayer.org` wird an `https://intlayer.cn/about` weitergeleitet, wenn `domains.zh = "intlayer.cn"`.
+- Eine Anfrage an `intlayer.cn/about` wird intern in `/zh/about` umgeschrieben, sodass der Routing-Parameter `[locale]` befüllt wird.
 
 ### Schutz vor Redirect-Schleifen
 

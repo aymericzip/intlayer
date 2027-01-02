@@ -26,18 +26,18 @@ author: aymericzip
 
 # Domain Kustom
 
-Intlayer mendukung perutean lokal berbasis domain, yang memungkinkan Anda menyajikan lokal tertentu dari nama host khusus. Misalnya, pengunjung dari Tiongkok dapat diarahkan ke `intlayer.zh` daripada `intlayer.org/zh`.
+Intlayer mendukung perutean lokal berbasis domain, yang memungkinkan Anda menyajikan lokal tertentu dari nama host khusus. Misalnya, pengunjung dari Tiongkok dapat diarahkan ke `intlayer.cn` daripada `intlayer.org/zh`.
 
 ## Cara Kerjanya
 
 Peta `domains` di dalam `routing` mengaitkan setiap lokal dengan nama host. Intlayer menggunakan peta ini di dua tempat:
 
-1. **Pembuatan URL** (`getLocalizedUrl`): saat lokal target berada pada domain yang _berbeda_ dari halaman saat ini, URL absolut akan dikembalikan (misalnya `https://intlayer.zh/about`). Saat kedua domain cocok, URL relatif akan dikembalikan (misalnya `/fr/about`).
+1. **Pembuatan URL** (`getLocalizedUrl`): saat lokal target berada pada domain yang _berbeda_ dari halaman saat ini, URL absolut akan dikembalikan (misalnya `https://intlayer.cn/about`). Saat kedua domain cocok, URL relatif akan dikembalikan (misalnya `/fr/about`).
 2. **Proksi server** (Next.js & Vite): permintaan masuk akan dialihkan atau ditulis ulang berdasarkan domain tempat mereka tiba.
 
 ### Domain eksklusif vs. bersama
 
-- **Domain eksklusif** - hanya satu lokal yang memetakan ke nama host tersebut (misalnya `zh → intlayer.zh`). Domain itu sendiri bertindak sebagai pengidentifikasi lokal, sehingga tidak ada awalan lokal yang ditambahkan ke jalur. `https://intlayer.zh/about` menyajikan konten bahasa Mandarin.
+- **Domain eksklusif** - hanya satu lokal yang memetakan ke nama host tersebut (misalnya `zh → intlayer.cn`). Domain itu sendiri bertindak sebagai pengidentifikasi lokal, sehingga tidak ada awalan lokal yang ditambahkan ke jalur. `https://intlayer.cn/about` menyajikan konten bahasa Mandarin.
 - **Domain bersama** - beberapa lokal memetakan ke nama host yang sama (misalnya `en` dan `fr` keduanya memetakan ke `intlayer.org`). Perutean berbasis awalan normal berlaku. `intlayer.org/fr/about` menyajikan konten bahasa Prancis.
 
 ## Konfigurasi
@@ -61,7 +61,7 @@ const config: IntlayerConfig = {
       // Domain bersama - en dan fr menggunakan perutean awalan pada intlayer.org
       en: "intlayer.org",
       // Domain eksklusif - zh memiliki nama host sendiri, tidak perlu awalan /zh/
-      zh: "intlayer.zh",
+      zh: "intlayer.cn",
     },
   },
 };
@@ -89,17 +89,17 @@ getLocalizedUrl("/about", "en", { currentDomain: "intlayer.org" });
 ```ts
 // Halaman saat ini: intlayer.org/about
 getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.org" });
-// → "https://intlayer.zh/about" (domain eksklusif, tanpa awalan /zh/)
+// → "https://intlayer.cn/about" (domain eksklusif, tanpa awalan /zh/)
 ```
 
 ### Menyajikan dari domain lokal itu sendiri
 
 ```ts
-// Halaman saat ini: intlayer.zh/about
-getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.zh" });
+// Halaman saat ini: intlayer.cn/about
+getLocalizedUrl("/about", "zh", { currentDomain: "intlayer.cn" });
 // → "/about" (sudah berada di domain yang benar - URL relatif)
 
-getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
+getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.cn" });
 // → "https://intlayer.org/fr/about" (tautan lintas domain kembali ke intlayer.org)
 ```
 
@@ -114,11 +114,11 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 ```ts
 // Peramban - window.location.hostname === 'intlayer.org'
 getLocalizedUrl("/about", "zh");
-// → "https://intlayer.zh/about" (dideteksi otomatis dari jendela)
+// → "https://intlayer.cn/about" (dideteksi otomatis dari jendela)
 
 // Dari URL absolut - domain terdeteksi secara otomatis
 getLocalizedUrl("https://intlayer.org/about", "zh");
-// → "https://intlayer.zh/about"
+// → "https://intlayer.cn/about"
 ```
 
 ### `getMultilingualUrls` dengan domain
@@ -132,7 +132,7 @@ getMultilingualUrls("/about", { currentDomain: "intlayer.org" });
 //   en: "/about",
 //   fr: "/fr/about",
 //   es: "/es/about",
-//   zh: "https://intlayer.zh/about",
+//   zh: "https://intlayer.cn/about",
 // }
 ```
 
@@ -145,10 +145,10 @@ URL absolut ini siap digunakan dalam tag `<link rel="alternate" hreflang="...">`
 yang diselesaikan oleh locale yang dirutekan domain, termasuk penekanan prefiks.
 
 ```ts
-// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.zh' } }
+// routing: { mode: 'prefix-no-default', domains: { en: 'intlayer.org', zh: 'intlayer.cn' } }
 
 getLocalizedUrl("/about", "zh");
-//     ^? "https://intlayer.zh/about" | "/about"
+//     ^? "https://intlayer.cn/about" | "/about"
 
 getLocalizedPath("/about", "zh");
 //     ^? "/about"   (tidak pernah merupakan origin, dan tidak ada prefiks /zh/)
@@ -188,13 +188,13 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 307 https://intlayer.zh/about
+→ 307 https://intlayer.cn/about
 ```
 
 **Rewrite** - permintaan tiba di domain eksklusif lokal tanpa awalan:
 
 ```
-GET intlayer.zh/about
+GET intlayer.cn/about
 → tulis ulang ke /zh/about (hanya perutean internal Next.js, URL tetap bersih)
 ```
 
@@ -221,7 +221,7 @@ export default defineConfig({
 });
 ```
 
-> **Catatan**: dalam pengembangan lokal Anda biasanya menggunakan `localhost`, sehingga pengalihan lintas domain akan mengarah ke domain langsung alih-alih port lokal lainnya. Gunakan penggantian file hosts (misalnya `127.0.0.1 intlayer.zh`) atau proksi terbalik jika Anda perlu menguji perutean multi-domain secara lokal.
+> **Catatan**: dalam pengembangan lokal Anda biasanya menggunakan `localhost`, sehingga pengalihan lintas domain akan mengarah ke domain langsung alih-alih port lokal lainnya. Gunakan penggantian file hosts (misalnya `127.0.0.1 intlayer.cn`) atau proksi terbalik jika Anda perlu menguji perutean multi-domain secara lokal.
 
 ## Pemilih Lokal (Locale Switcher)
 
@@ -281,7 +281,7 @@ Ini menghasilkan:
 <link rel="alternate" hreflang="en" href="https://intlayer.org/" />
 <link rel="alternate" hreflang="fr" href="https://intlayer.org/fr/" />
 <link rel="alternate" hreflang="es" href="https://intlayer.org/es/" />
-<link rel="alternate" hreflang="zh" href="https://intlayer.zh/" />
+<link rel="alternate" hreflang="zh" href="https://intlayer.cn/" />
 ```
 
 ## Utilitas Inti
@@ -312,7 +312,7 @@ Intlayer mendukung ketiganya. Subfolder (`/fr/about`) adalah default dan hanya b
 
 <Question title="Apakah bahasa yang dipilih user terbawa antar domain locale?">
 
-Dengan prefix routing, domain yang dipetakan ke satu locale menentukan sendiri: `intlayer.zh/about` menyajikan bahasa Tionghoa apa pun locale yang tersimpan sebelumnya. Browser juga membatasi cookie dan `localStorage` pada host masing-masing, sehingga pilihan yang disimpan di `intlayer.org` tidak bisa dibaca di `intlayer.zh`. Gunakan locale switcher yang menautkan ke domain tujuan, yang dilakukan `useLocale` dari `next-intlayer` untuk Anda.
+Dengan prefix routing, domain yang dipetakan ke satu locale menentukan sendiri: `intlayer.cn/about` menyajikan bahasa Tionghoa apa pun locale yang tersimpan sebelumnya. Browser juga membatasi cookie dan `localStorage` pada host masing-masing, sehingga pilihan yang disimpan di `intlayer.org` tidak bisa dibaca di `intlayer.cn`. Gunakan locale switcher yang menautkan ke domain tujuan, yang dilakukan `useLocale` dari `next-intlayer` untuk Anda.
 
 </Question>
 

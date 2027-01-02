@@ -154,8 +154,8 @@ O middleware sempre passa essas requisições diretamente sem manipulação de i
 
 Quando `routing.domains` está configurado nas suas configurações do Intlayer, o middleware lida com o roteamento de idioma entre domínios:
 
-- Uma requisição para `/zh/about` em `intlayer.org` é redirecionada para `https://intlayer.zh/about` quando `domains.zh = "intlayer.zh"`.
-- Uma requisição para `intlayer.zh/about` é reescrita internamente para `/zh/about` para que o parâmetro de rota `[locale]` seja preenchido.
+- Uma requisição para `/zh/about` em `intlayer.org` é redirecionada para `https://intlayer.cn/about` quando `domains.zh = "intlayer.cn"`.
+- Uma requisição para `intlayer.cn/about` é reescrita internamente para `/zh/about` para que o parâmetro de rota `[locale]` seja preenchido.
 
 ### Proteção contra loops de redirecionamento
 
