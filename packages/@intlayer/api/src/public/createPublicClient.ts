@@ -111,14 +111,15 @@ export type PublicClient = {
  */
 /**
  * Public routes, checked against the backend contract at compile time. Kept
- * as plain strings: this client ships in end-user browser bundles.
+ * as plain strings: this client ships in end-user browser bundles. It sends
+ * no analytics event, so the ingestion route is left out.
  */
 const publicPrefix = '/api/public' satisfies (typeof publicContract)['prefix'];
 const publicEndpoints = {
   createPublicBrowserToken: { method: 'POST', path: '/token' },
   getPublicDictionaryKeys: { method: 'GET', path: '/dictionaries/keys' },
   getPublicDictionaries: { method: 'GET', path: '/dictionaries' },
-} as const satisfies RouteEndpoints<PublicRoutes>;
+} as const satisfies RouteEndpoints<Omit<PublicRoutes, 'ingestPublicEvents'>>;
 
 export const createPublicClient = ({
   intlayerConfig,

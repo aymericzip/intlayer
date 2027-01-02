@@ -29,6 +29,7 @@ import { getOAuthAPI } from './getIntlayerAPI/oAuth';
 import { getOrganizationAPI } from './getIntlayerAPI/organization';
 import { getProjectAPI } from './getIntlayerAPI/project';
 import { getSearchAPI } from './getIntlayerAPI/search';
+import { getSiteFeaturesAPI } from './getIntlayerAPI/siteFeatures';
 import { getStatusAPI } from './getIntlayerAPI/status';
 import { getStripeAPI } from './getIntlayerAPI/stripe';
 import { getTagAPI } from './getIntlayerAPI/tag';
@@ -70,6 +71,7 @@ const sectionFactories: SectionFactories = {
   flag: getFlagAPI,
   database: getDatabaseAPI,
   search: getSearchAPI,
+  siteFeatures: getSiteFeaturesAPI,
   editor: getEditorAPI,
   newsletter: getNewsletterAPI,
   github: getGithubAPI,
