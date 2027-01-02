@@ -6,6 +6,7 @@ import {
   looksLikeLocaleCode,
   technologySignatures,
 } from '@intlayer/engine/scan/detection';
+import { findAccessKeys } from './findAccessKeys';
 import type {
   LocaleStorageEntry,
   PageDetectionResult,
@@ -104,6 +105,7 @@ export const buildPageDetection = (
       storageKeys: signals.storageEntries.map(({ name }) => name),
       domMarkers: signals.domMarkers,
     }),
+    accessKeys: findAccessKeys(signals),
     localeStorageEntries: getLocaleStorageEntries(signals.storageEntries),
     internalAnchorCount: internalLinks.length,
     localizedAnchorCount: sameLocaleLinks.length,

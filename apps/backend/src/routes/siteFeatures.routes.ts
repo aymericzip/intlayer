@@ -1,6 +1,7 @@
 import {
   getSiteExperiments,
   getSiteFlags,
+  getSitePageStats,
   getSiteProjects,
   getSiteTables,
   startLiveCheck,
@@ -15,6 +16,7 @@ export const siteFeaturesRoute = siteFeaturesContract.prefix;
 export const siteFeaturesRouter = async (fastify: FastifyInstance) => {
   registerContractRoutes(fastify, siteFeaturesContract, {
     getSiteProjects,
+    getSitePageStats,
     startLiveCheck,
     getSiteFlags,
     updateSiteFlagValue,

@@ -69,6 +69,8 @@ export type PageDetectionResult = {
   /** Site name from `og:site_name` / `application-name` meta tags. */
   siteName: string | null;
   technologies: DetectedTechnology[];
+  /** Public Studio access keys (`auth.clientId`) found in the code. */
+  accessKeys: string[];
   /** Cookie / web-storage entries holding a locale value. */
   localeStorageEntries: LocaleStorageEntry[];
   /** Same-origin anchors, language-switcher links excluded. */

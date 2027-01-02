@@ -96,6 +96,14 @@ describe('findAnalyticsProjectsByURL', () => {
     expect(await findIds('https://other.vercel.app')).toEqual([]);
   });
 
+  it('puts the most precise domain first', async () => {
+    const parent = createProject('parent', 'mine', 'https://site.dev');
+    const exact = createProject('exact', 'mine', 'https://app.site.dev');
+    findProjects.mockResolvedValueOnce([parent, exact]);
+
+    expect(await findIds('https://app.site.dev')).toEqual(['exact', 'parent']);
+  });
+
   it('finds nothing for another domain or an invalid URL', async () => {
     expect(await findIds('https://unknown.com')).toEqual([]);
     expect(await findIds('not a url')).toEqual([]);

@@ -3,54 +3,33 @@ import { App_Dashboard_Experiments_Path } from '@intlayer/design-system/routes';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import {
-  clearForcedArms,
-  getForcedArm,
-  getForcedArmUrl,
-  getUnforcedUrl,
-} from '../../features/forcedArm';
+  type ForcedFlagsTab,
+  useForcedFlags,
+} from '../../features/useForcedFlags';
 import { useStudioData } from '../../features/useStudioData';
 import { FeatureRow } from './FeatureRow';
 import type { StudioFeatureProps } from './studioFeatureProps';
 
 /** A/B tests of the site, each arm shown in the inspected tab on demand. */
 export const ExperimentPreview: FunctionComponent<
-  StudioFeatureProps & {
-    tabId: number | null;
-    pageUrl: string;
-    onNavigate: (url: string) => void;
-  }
-> = ({
-  backendUrl,
-  studioUrl,
-  scope,
-  isOpen,
-  onOpen,
-  tabId,
-  pageUrl,
-  onNavigate,
-}) => {
+  StudioFeatureProps & ForcedFlagsTab
+> = ({ backendUrl, studioUrl, scope, tabId, pageUrl, onNavigate }) => {
   const { names, experiments: content } = useIntlayer('site-features');
   const { state, reload } = useStudioData('getSiteExperiments', {
     backendUrl,
     scope,
-    isEnabled: isOpen,
+  });
+  const { forcedFlags, forceFlag, stopForcing } = useForcedFlags({
+    tabId,
+    pageUrl,
+    onNavigate,
   });
   const experiments = state.step === 'ready' ? state.data : [];
-
-  const stopPreview = async (): Promise<void> => {
-    if (tabId === null) return;
-
-    await clearForcedArms(tabId);
-
-    const unforcedUrl = getUnforcedUrl(pageUrl);
-    if (unforcedUrl === pageUrl) await chrome.tabs.reload(tabId);
-    else onNavigate(unforcedUrl);
-  };
 
   return (
     <FeatureRow
       label={names.experiments}
-      onTest={isOpen ? reload : onOpen}
+      onRetry={reload}
       state={state}
       studioUrl={`${studioUrl}${App_Dashboard_Experiments_Path}`}
     >
@@ -70,7 +49,7 @@ export const ExperimentPreview: FunctionComponent<
                 </span>
                 <span className="flex flex-wrap gap-2" dir="ltr">
                   {arms.map(({ value }) => {
-                    const isShown = getForcedArm(pageUrl, flagKey) === value;
+                    const isShown = forcedFlags[flagKey] === value;
 
                     return (
                       <Button
@@ -81,9 +60,7 @@ export const ExperimentPreview: FunctionComponent<
                         size="sm"
                         roundedSize="full"
                         aria-pressed={isShown}
-                        onClick={() =>
-                          onNavigate(getForcedArmUrl(pageUrl, flagKey, value))
-                        }
+                        onClick={() => void forceFlag(flagKey, value)}
                       >
                         {String(value)}
                       </Button>
@@ -99,7 +76,7 @@ export const ExperimentPreview: FunctionComponent<
             color="text"
             size="sm"
             className="self-start px-0!"
-            onClick={() => void stopPreview()}
+            onClick={() => void stopForcing()}
           >
             {content.stop}
           </Button>

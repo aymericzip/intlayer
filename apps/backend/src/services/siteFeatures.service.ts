@@ -4,10 +4,12 @@ import type {
   SiteProject,
 } from '@intlayer/backend-contract/siteFeatures';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
+import { AnalyticsRollupModel } from '@schemas/analyticsEvent.schema';
 import { DatabaseTableModel } from '@schemas/databaseTable.schema';
 import { ExperimentModel } from '@schemas/experiment.schema';
 import { FlagModel } from '@schemas/flag.schema';
 import {
+  findAnalyticsProjectsByClientIds,
   findAnalyticsProjectsByURL,
   getReadableAnalyticsProject,
 } from '@services/analyticsProjectAccess.service';
@@ -33,20 +35,21 @@ type SiteSettings = Pick<
 
 /**
  * Features of a project: those of the pushed settings, and those already
- * created in Studio, for a project that did not push it again since.
+ * used in Studio, for a project that did not push it again since.
  */
 const getProjectFeatures = async (
   { id: projectId, sidebarSections }: Project,
   settings: SiteSettings
 ): Promise<SiteFeatures> => {
-  const [flag, experiment, table] = await Promise.all([
+  const [pageView, flag, experiment, table] = await Promise.all([
+    AnalyticsRollupModel.exists({ projectId, type: 'page_view' }),
     FlagModel.exists({ projectId }),
     ExperimentModel.exists({ projectId }),
     DatabaseTableModel.exists({ projectId, status: { $ne: 'archived' } }),
   ]);
 
   return {
-    analytics: settings.analytics?.enabled === true,
+    analytics: Boolean(settings.analytics?.enabled || pageView),
     liveContent: settings.liveContent?.enabled === true,
     flags: Boolean(sidebarSections?.flags || flag),
     experiments: Boolean(experiment),
@@ -109,18 +112,32 @@ const getSiteSettings = (
       : environment.analytics,
 });
 
+/** Most access keys compared with the projects, for one site. */
+const MAX_CLIENT_IDS = 5;
+
 /**
  * Projects of the user served on a site, with the features they use. The
- * environment that serves the site comes first and its settings win.
+ * owner of an access key of the site wins: a domain can also be covered by the
+ * project of its parent domain. The environment that serves the site comes
+ * first and its settings win.
  *
  * @param session - Session of the request.
  * @param url - Absolute URL of the site.
+ * @param clientIds - Access keys found on the site.
  */
 export const findSiteProjects = async (
   session: Session,
-  url: string
+  url: string,
+  clientIds: string[] = []
 ): Promise<SiteProject[]> => {
-  const projects = await findAnalyticsProjectsByURL(session, url);
+  const owners = await findAnalyticsProjectsByClientIds(
+    session,
+    clientIds.slice(0, MAX_CLIENT_IDS)
+  );
+  const ownsAccessKey = owners.length > 0;
+  const projects = ownsAccessKey
+    ? owners
+    : await findAnalyticsProjectsByURL(session, url);
 
   return Promise.all(
     projects.map(async (project): Promise<SiteProject> => {
@@ -138,6 +155,7 @@ export const findSiteProjects = async (
         id: String(project.id),
         name: project.name,
         applicationURL: site?.applicationURL ?? '',
+        ownsAccessKey,
         backendURL: settings.studio?.backendURL ?? BACKEND_URL,
         liveContentURL: settings.liveContent?.url || null,
         environments: environments.toSorted(

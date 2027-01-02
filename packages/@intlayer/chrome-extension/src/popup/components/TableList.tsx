@@ -10,21 +10,18 @@ export const TableList: FunctionComponent<StudioFeatureProps> = ({
   backendUrl,
   studioUrl,
   scope,
-  isOpen,
-  onOpen,
 }) => {
   const { names, tables: content } = useIntlayer('site-features');
   const { state, reload } = useStudioData('getSiteTables', {
     backendUrl,
     scope,
-    isEnabled: isOpen,
   });
   const tables = state.step === 'ready' ? state.data : [];
 
   return (
     <FeatureRow
       label={names.database}
-      onTest={isOpen ? reload : onOpen}
+      onRetry={reload}
       state={state}
       studioUrl={`${studioUrl}${App_Dashboard_Database_Path}`}
     >

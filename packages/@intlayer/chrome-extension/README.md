@@ -42,24 +42,26 @@ i18n/SEO audit through the backend.
   the account when it regains focus and while it is visible. The extension does
   not store the session token. Browser cookie settings can prevent the shared
   session from being sent to the backend.
-- The analytics check sends the origin of the page to
-  `GET /api/analytics/setup-check/projects`, which returns the projects of the
-  user whose `auth.applicationURL` covers it. `GET /api/analytics/setup-check`
-  then opens that URL in a server-side browser to see which access key the SDK
+- The analytics check calls `GET /api/analytics/setup-check` with the project and
+  the origin of the page. The backend opens the application URL in a server-side browser to see which access key the SDK
   uses, and returns when Studio last stored a page view. The visit itself is
   never counted.
-- The features section calls `GET /api/site-features?url=…`, which returns the
-  projects of the user whose `auth.applicationURL` covers the site, with the
-  features their stored configuration uses.
+- On a site built with Intlayer, once signed in, the features section calls
+  `GET /api/site-features?url=…&clientIds=…` without a click, with the
+  public access keys (`auth.clientId`) found in the scripts of the page. It
+  returns the project of the user owning one of them, else those whose
+  `auth.applicationURL` covers the site, with the features they use.
+- The statistics of the page (`/page-stats`) are read with its path, without its
+  query.
 - The live content test asks Studio for a check (`/live-check`). The backend
   sends its id to the connected `intlayer live` servers, and the page reads it
   back on `/_intlayer/health`. It then opens `/_intlayer/events` from the page:
   when the stream does not open, `/_intlayer/state` tells a buffering proxy from
   a missing live server.
 - Flags are read with a write token, bound to the user and the project for one
-  hour. A change sends it back along with the session, so another site cannot
+  hour. Without the right to write, `readOnlyReason` says why. A change sends it back along with the session, so another site cannot
   forge the request.
-- An arm is previewed with `?intlayer_force=flag:value`, in the current tab only.
+- An arm, or a flag in **This tab** mode, is previewed with `?intlayer_force=flag:value`, in the current tab only.
 - **Studio instance**, in the account menu, connects the panel to a self-hosted
   Studio: enter its `STUDIO_URL` and `BACKEND_URL`. The browser asks for access
   to the API host. The account and the Intlayer features then use that instance;

@@ -25,7 +25,7 @@ const DOC_PATHS: Readonly<Record<SiteFeature, string>> = {
 export const UnusedFeatures: FunctionComponent<{
   features: SiteFeature[];
 }> = ({ features }) => {
-  const { unusedFeatures, unusedNote, documentation, names, test } =
+  const { unusedFeatures, unusedNote, documentation, names } =
     useIntlayer('site-features');
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -70,16 +70,6 @@ export const UnusedFeatures: FunctionComponent<{
                   </Link>
                 </DetailsPopover>
               </div>
-              <Button
-                variant="outline"
-                color="text"
-                size="sm"
-                roundedSize="full"
-                label={test.value}
-                disabled
-              >
-                {test}
-              </Button>
             </li>
           ))}
         </ul>

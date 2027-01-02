@@ -1,12 +1,18 @@
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { Button } from '@intlayer/design-system/button';
 import { App_Dashboard_Flags_Path } from '@intlayer/design-system/routes';
+import { StatusMark } from '@intlayer/design-system/scan-report';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { useState } from 'preact/hooks';
-import type { FlagValue } from '../../features/forcedArm';
+import type { FlagValue } from '../../features/forcedFlags';
 import { getStudioAPI } from '../../features/studioAPI';
+import {
+  type ForcedFlagsTab,
+  useForcedFlags,
+} from '../../features/useForcedFlags';
+import type { FlagTarget } from '../../features/useSiteFeatures';
 import { useStudioData } from '../../features/useStudioData';
 import { FeatureRow } from './FeatureRow';
 import { PANEL_SELECT_CLASS_NAME } from './panelSelect';
@@ -65,19 +71,39 @@ const FlagControl: FunctionComponent<{
   );
 };
 
-/** Feature flags of the site, changed from the panel as in Studio. */
-export const FlagControls: FunctionComponent<StudioFeatureProps> = ({
+/**
+ * Feature flags of the site, changed for every visitor as in Studio, or in the
+ * inspected tab only. The role of the user may only allow the second.
+ */
+export const FlagControls: FunctionComponent<
+  StudioFeatureProps &
+    ForcedFlagsTab & {
+      target: FlagTarget;
+      onTargetChange: (target: FlagTarget) => void;
+    }
+> = ({
   backendUrl,
   studioUrl,
   scope,
-  isOpen,
-  onOpen,
+  tabId,
+  pageUrl,
+  onNavigate,
+  target,
+  onTargetChange,
 }) => {
-  const { names, flags: content } = useIntlayer('site-features');
+  const {
+    names,
+    flags: content,
+    experiments: { stop },
+  } = useIntlayer('site-features');
+  const { forcedFlags, forceFlag, stopForcing } = useForcedFlags({
+    tabId,
+    pageUrl,
+    onNavigate,
+  });
   const { state, updateData, reload } = useStudioData('getSiteFlags', {
     backendUrl,
     scope,
-    isEnabled: isOpen,
   });
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [hasSaveFailed, setHasSaveFailed] = useState(false);
@@ -90,8 +116,12 @@ export const FlagControls: FunctionComponent<StudioFeatureProps> = ({
   const [attempts, setAttempts] = useState(0);
   const isProduction = scope.environmentId === null;
 
-  const { flags, writeToken } =
-    state.step === 'ready' ? state.data : { flags: [], writeToken: null };
+  const { flags, writeToken, readOnlyReason } =
+    state.step === 'ready'
+      ? state.data
+      : { flags: [], writeToken: null, readOnlyReason: null };
+
+  const isTabOnly = !writeToken || target === 'tab';
 
   const changeValue = async (
     flagKey: string,
@@ -128,39 +158,80 @@ export const FlagControls: FunctionComponent<StudioFeatureProps> = ({
   return (
     <FeatureRow
       label={names.flags}
-      onTest={isOpen ? reload : onOpen}
+      onRetry={reload}
       state={state}
       studioUrl={`${studioUrl}${App_Dashboard_Flags_Path}`}
     >
+      {flags.length > 0 && !writeToken && (
+        <output className="flex gap-3 text-xs leading-relaxed text-muted-foreground">
+          <StatusMark status="warning" />
+          {/* No reason from a backend older than this extension */}
+          <span>{content.readOnlyReasons[readOnlyReason ?? 'role']}</span>
+        </output>
+      )}
       <p className="m-0 text-xs text-muted-foreground">
         {flags.length === 0
           ? content.empty
-          : writeToken
-            ? content.note
-            : content.readOnly}
+          : isTabOnly
+            ? content.tabNote
+            : content.note}
       </p>
+      {flags.length > 0 && writeToken && (
+        <SwitchSelector<FlagTarget>
+          aria-label={content.target.value}
+          size="xs"
+          className="self-start"
+          disabled={savingKey !== null || pendingChange !== null}
+          value={target}
+          choices={[
+            { content: content.everyone, value: 'everyone' },
+            { content: content.thisTab, value: 'tab' },
+          ]}
+          onChange={onTargetChange}
+        />
+      )}
       {flags.length > 0 && (
         <ul className="m-0 flex max-h-72 list-none flex-col gap-3 overflow-y-auto p-0">
-          {flags.map((flag) => (
-            <FlagControl
-              // Starts over from the stored value after a refused change
-              key={`${flag.key}-${flag.value}-${attempts}`}
-              flag={flag}
-              isDisabled={
-                !writeToken || savingKey !== null || pendingChange !== null
-              }
-              onChange={(value) => {
-                if (value === flag.value) return;
-                // As in Studio, production values change once confirmed
-                if (isProduction) {
-                  setPendingChange({ flagKey: flag.key, value });
-                  return;
-                }
-                void changeValue(flag.key, value);
-              }}
-            />
-          ))}
+          {flags.map((flag) => {
+            const shownValue = isTabOnly
+              ? (forcedFlags[flag.key] ?? flag.value)
+              : flag.value;
+
+            return (
+              <FlagControl
+                // Starts over from the stored value after a refused change
+                key={`${flag.key}-${shownValue}-${attempts}`}
+                flag={{ ...flag, value: shownValue }}
+                isDisabled={savingKey !== null || pendingChange !== null}
+                onChange={(value) => {
+                  if (value === shownValue) return;
+                  if (isTabOnly) {
+                    void forceFlag(flag.key, value);
+                    return;
+                  }
+                  // As in Studio, production values change once confirmed
+                  if (isProduction) {
+                    setPendingChange({ flagKey: flag.key, value });
+                    return;
+                  }
+                  void changeValue(flag.key, value);
+                }}
+              />
+            );
+          })}
         </ul>
+      )}
+      {Object.keys(forcedFlags).length > 0 && (
+        <Button
+          label={stop.value}
+          variant="link"
+          color="text"
+          size="sm"
+          className="self-start px-0!"
+          onClick={() => void stopForcing()}
+        >
+          {stop}
+        </Button>
       )}
       {pendingChange && (
         <div

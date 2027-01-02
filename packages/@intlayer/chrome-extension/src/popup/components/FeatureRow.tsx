@@ -5,16 +5,16 @@ import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import type { StudioDataState } from '../../features/useStudioData';
 
-/** Name of a feature, its test button, and what the test found. */
+/** Name of a feature, and what Studio knows about it. */
 export const FeatureRow: FunctionComponent<{
   label: ComponentChildren;
-  /** Reads the list of the feature, for the first time or again. */
-  onTest: () => void;
+  /** Reads the list of the feature again, after a failure. */
+  onRetry: () => void;
   state: StudioDataState<unknown>;
   /** Page of Studio managing the feature. */
   studioUrl: string;
   children?: ComponentChildren;
-}> = ({ label, onTest, state: { step }, studioUrl, children }) => {
+}> = ({ label, onRetry, state: { step }, studioUrl, children }) => {
   const { test, failed, openInStudio } = useIntlayer('site-features');
 
   return (
@@ -40,7 +40,7 @@ export const FeatureRow: FunctionComponent<{
             roundedSize="full"
             label={test.value}
             isLoading={step === 'loading'}
-            onClick={onTest}
+            onClick={onRetry}
           >
             {test}
           </Button>

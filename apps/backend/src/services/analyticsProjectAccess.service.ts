@@ -88,10 +88,70 @@ export const getApplicationURLPattern = (hostname: string): RegExp => {
   );
 };
 
+/** Keeps the projects whose analytics the session may read. */
+const keepReadableProjects = async (
+  session: SessionContext,
+  projects: Project[]
+): Promise<Project[]> => {
+  if (projects.length === 0) return [];
+
+  const organizations = await findOrganizations(
+    { _id: { $in: projects.map(({ organizationId }) => organizationId) } },
+    0,
+    projects.length
+  );
+  const organizationsById = new Map(
+    organizations.map((organization) => [String(organization.id), organization])
+  );
+
+  return projects.filter((project) => {
+    const organization = organizationsById.get(String(project.organizationId));
+
+    return (
+      organization !== undefined &&
+      canReadProjectAnalytics(session, organization, project)
+    );
+  });
+};
+
+/**
+ * Finds the projects owning access keys, among those whose analytics the
+ * session may read. The keys are public: they only select a project.
+ *
+ * @param session - Session of the request.
+ * @param clientIds - Public ids of the access keys.
+ */
+export const findAnalyticsProjectsByClientIds = async (
+  session: SessionContext,
+  clientIds: string[]
+): Promise<Project[]> => {
+  if (clientIds.length === 0) return [];
+
+  return keepReadableProjects(
+    session,
+    await findProjects(
+      { 'oAuth2Access.clientId': { $in: clientIds } },
+      0,
+      MAX_MATCHING_PROJECTS
+    )
+  );
+};
+
+/** Length of the domain of a project that covers a page. */
+const getMatchingDomainLength = (project: Project, url: string): number => {
+  const site = findSiteApplication(project, url);
+
+  return site
+    ? new URL(site.applicationURL).hostname.replace(/^www\./, '').length
+    : 0;
+};
+
 /**
  * Finds the projects a page belongs to, from the application URL of the
- * project or of one of its environments, among those whose analytics the session may read. Every organization of the
- * user is searched, not only the selected one.
+ * project or of one of its environments, among those whose analytics the
+ * session may read. Every organization of the user is searched, not only the
+ * selected one. The most precise domain comes first: `app.example.com` over
+ * `example.com`.
  *
  * @param session - Session of the request.
  * @param url - Absolute URL of the page.
@@ -119,27 +179,13 @@ export const findAnalyticsProjectsByURL = async (
     MAX_MATCHING_PROJECTS,
     { updatedAt: -1 }
   );
-  const projects = candidates.filter((project) =>
-    findSiteApplication(project, url)
-  );
-
-  if (projects.length === 0) return [];
-
-  const organizations = await findOrganizations(
-    { _id: { $in: projects.map(({ organizationId }) => organizationId) } },
-    0,
-    projects.length
-  );
-  const organizationsById = new Map(
-    organizations.map((organization) => [String(organization.id), organization])
-  );
-
-  return projects.filter((project) => {
-    const organization = organizationsById.get(String(project.organizationId));
-
-    return (
-      organization !== undefined &&
-      canReadProjectAnalytics(session, organization, project)
+  const projects = candidates
+    .filter((project) => findSiteApplication(project, url))
+    .toSorted(
+      (first, second) =>
+        getMatchingDomainLength(second, url) -
+        getMatchingDomainLength(first, url)
     );
-  });
+
+  return keepReadableProjects(session, projects);
 };

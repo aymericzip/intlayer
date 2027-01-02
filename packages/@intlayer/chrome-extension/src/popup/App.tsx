@@ -69,6 +69,7 @@ export const App: FunctionComponent = () => {
   const accountState = useAccount(instance.backendUrl);
   const siteFeatures = useSiteFeatures(
     tabUrl && new URL(tabUrl).origin,
+    detection,
     instance.backendUrl,
     accountState.account?.email
   );

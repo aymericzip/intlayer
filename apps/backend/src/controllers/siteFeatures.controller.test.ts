@@ -50,8 +50,21 @@ vi.mock('@controllers/eventListener.controller', () => ({
   sendFlagUpdate,
   sendLiveCheck,
 }));
+const findProjects = vi.fn(async (filter: object) =>
+  'oAuth2Access.clientId' in filter &&
+  !JSON.stringify(filter).includes('site-key')
+    ? []
+    : [project]
+);
+
+vi.mock('@services/analyticsPageStats.service', () => ({
+  getPageStats: async (_projectId: object, path: string) => ({ path }),
+}));
+vi.mock('@schemas/analyticsEvent.schema', () => ({
+  AnalyticsRollupModel: { exists: async () => null },
+}));
 vi.mock('@services/project.service', () => ({
-  findProjects: async () => [project],
+  findProjects,
   getProjectById: async () => project,
 }));
 vi.mock('@services/organization.service', () => ({
@@ -83,12 +96,17 @@ vi.mock('@logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-const { getSiteFlags, getSiteProjects, startLiveCheck, updateSiteFlagValue } =
-  await import('./siteFeatures.controller');
+const {
+  getSiteFlags,
+  getSitePageStats,
+  getSiteProjects,
+  startLiveCheck,
+  updateSiteFlagValue,
+} = await import('./siteFeatures.controller');
 
 /** Session of a user whose selected project is another one. */
 const createSession = (userId: string) => ({
-  user: { id: userId },
+  user: { id: userId, role: userId === 'support' ? 'admin' : 'user' },
   session: { activeEnvironmentId: 'd'.repeat(24) },
   organization: null,
   project: null,
@@ -158,6 +176,7 @@ describe('getSiteProjects', () => {
         id: PROJECT_ID,
         name: 'Shop',
         applicationURL: 'https://shop.com',
+        ownsAccessKey: false,
         backendURL: 'https://back.intlayer.org',
         liveContentURL: null,
         environments: [
@@ -173,6 +192,45 @@ describe('getSiteProjects', () => {
         },
       },
     ]);
+  });
+});
+
+describe('getSiteProjects with the access keys of the site', () => {
+  it('selects the project owning a key, whatever its domain', async () => {
+    const { body } = await call(getSiteProjects, 'member', {
+      query: { url: 'https://preview.dev', clientIds: 'unknown,site-key' },
+    });
+
+    expect(body.data).toMatchObject([{ id: PROJECT_ID, ownsAccessKey: true }]);
+  });
+
+  it('falls back to the domain, and says the key is of another project', async () => {
+    const { body } = await call(getSiteProjects, 'member', {
+      query: { url: 'https://app.shop.com', clientIds: 'unknown' },
+    });
+
+    expect(body.data).toMatchObject([{ id: PROJECT_ID, ownsAccessKey: false }]);
+  });
+
+  it('hides the project from a user who may not open it', async () => {
+    const { body } = await call(getSiteProjects, 'stranger', {
+      query: { url: 'https://shop.com', clientIds: 'site-key' },
+    });
+
+    expect(body.data).toEqual([]);
+  });
+});
+
+describe('getSitePageStats', () => {
+  it('opens to viewers, not to strangers', async () => {
+    const query = { path: '/pricing' };
+
+    expect(
+      (await call(getSitePageStats, 'viewer', { query })).body.data
+    ).toEqual({ path: '/pricing' });
+    expect(
+      (await call(getSitePageStats, 'stranger', { query })).body.error.code
+    ).toBe('PERMISSION_DENIED');
   });
 });
 
@@ -252,7 +310,13 @@ describe('updateSiteFlagValue', () => {
     expect(updateFlagValue).not.toHaveBeenCalled();
   });
 
-  it('gives no token to a viewer', async () => {
-    expect(await readToken('viewer')).toBeNull();
+  it.each([
+    ['viewer', 'reviewer'],
+    ['support', 'platformAdmin'],
+  ])('gives no token to a %s, and says why', async (userId, readOnlyReason) => {
+    expect((await call(getSiteFlags, userId)).body.data).toMatchObject({
+      writeToken: null,
+      readOnlyReason,
+    });
   });
 });

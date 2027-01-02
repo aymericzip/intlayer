@@ -105,13 +105,15 @@ Each check is marked as passed, warning or failed, and the score summarizes the 
 
 When Intlayer is detected on the page, an **Intlayer features** section appears under **Detected technologies**.
 
-1. Click **Test Intlayer features**, then **Sign in to Studio** if you are signed out. For a self-hosted Studio, [set its address](#connect-to-a-self-hosted-studio) first.
-2. Return to the panel. It looks for your projects whose `auth.applicationURL` covers the site, and lists the features their configuration uses.
-3. Pick the project and the environment if you have several, then test each feature.
+1. Click **Sign in to Studio** if you are signed out. For a self-hosted Studio, [set its address](#connect-to-a-self-hosted-studio) first.
+2. Return to the panel. It selects the project on its own: it reads the public access key (`auth.clientId`) in the code of the site and finds the project that owns it. Without a key, it looks for your projects whose `auth.applicationURL` covers the site. It then lists the features the project uses.
+3. Pick the project and the environment if you have several, to see another one.
 
 **Show unused features** lists the others, with a link to their documentation. If a feature you use is listed there, run `npx intlayer config push` again: the extension reads the configuration stored in Studio.
 
 #### Analytics
+
+The panel shows the statistics of the page you are viewing over the last 30 days: its views per day and per language, its visits, and those of the last 30 minutes. Every language of the page is counted together, and the visits of your team are left out.
 
 Click **Check analytics**. The Intlayer server visits your `auth.applicationURL` to see whether the SDK is there and which access key it uses. The check can take up to a minute, and the visit is not counted in your statistics. The panel shows when Studio last received a page view, or what to fix. See [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#checking-that-it-works).
 
@@ -123,15 +125,17 @@ The panel then lists the feature flags the site receives. Change a flag or a con
 
 #### Feature flags
 
-Click **Test** to list the [flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) of the environment, then change their value as in Studio. A change applies to every visitor of the environment, and asks for a confirmation in production. A flag with rules shows how many apply before its value. Your role in the project must allow writing flags, otherwise the list is read-only.
+The panel lists the [flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) of the environment, and changes their value as in Studio. A change applies to every visitor of the environment, and asks for a confirmation in production. A flag with rules shows how many apply before its value.
+
+Choose **This tab** to try a value without changing it for your visitors: the page reloads with the flag forced, and **Stop the preview** removes it. It is the only choice when your role does not allow writing flags: the panel then says why. It also works on a static site, which no `intlayer live` server updates.
 
 #### A/B tests
 
-Click **Test** to list the [experiments](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md) and their arms, then click an arm to see it in the current tab. Only this tab changes, and these visits do not count in the results. **Stop the preview** goes back to the arm you were assigned.
+The panel lists the [experiments](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md) and their arms. Click an arm to see it in the current tab. Only this tab changes, and these visits do not count in the results. **Stop the preview** goes back to the arm you were assigned.
 
 #### Database
 
-Click **Test** to list the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md), with their number of records and whether visitors can read them.
+The panel lists the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md), with their number of records and whether visitors can read them.
 
 ### Connect to a self-hosted Studio
 
@@ -151,7 +155,7 @@ The extension supports [WebMCP](https://webmachinelearning.github.io/webmcp/), t
 The extension requests minimal permissions:
 
 - **activeTab** and **scripting**: the detector runs only on the tab you are viewing, and only when you open the popup.
-- **back.intlayer.org**: receives the URL of the inspected page with the technologies detected on it, the URL to scan when you run a full audit, and the origin of the site when you test its Intlayer features. It also reads your Studio session, and changes a feature flag when you ask for it. A self-hosted instance replaces it for the session and the Intlayer features.
+- **back.intlayer.org**: receives the URL of the inspected page with the technologies detected on it, the URL to scan when you run a full audit, and, when you test the Intlayer features of a site, its origin, its public access key and the path of the page, without its query. It also reads your Studio session, and changes a feature flag when you ask for it. A self-hosted instance replaces it for the session and the Intlayer features.
 - **mcp.intlayer.org**: contacted only when a WebMCP browser agent is available, to load the Intlayer documentation tools.
 
 No browsing history is collected and nothing runs in the background.

@@ -130,29 +130,6 @@ const analyticsCheckContent = {
       vi: 'Đăng nhập Studio',
       uk: 'Увійти в Studio',
     }),
-    noProject: t({
-      en: 'None of your projects has this domain in auth.applicationURL. Set it in your configuration, then run npx intlayer config push.',
-      'en-GB':
-        'None of your projects has this domain in auth.applicationURL. Set it in your configuration, then run npx intlayer config push.',
-      fr: "Aucun de vos projets n'a ce domaine dans auth.applicationURL. Renseignez-le dans votre configuration, puis lancez npx intlayer config push.",
-      es: 'Ninguno de tus proyectos tiene este dominio en auth.applicationURL. Defínelo en tu configuración y ejecuta npx intlayer config push.',
-      de: 'Keines deiner Projekte hat diese Domain in auth.applicationURL. Setze sie in deiner Konfiguration und führe dann npx intlayer config push aus.',
-      ja: 'auth.applicationURL にこのドメインを指定したプロジェクトがありません。設定で指定し、npx intlayer config push を実行してください。',
-      ko: 'auth.applicationURL에 이 도메인이 설정된 프로젝트가 없습니다. 구성에서 설정한 다음 npx intlayer config push를 실행하세요.',
-      zh: '您的项目均未在 auth.applicationURL 中设置此域名。请在配置中设置，然后运行 npx intlayer config push。',
-      it: 'Nessuno dei tuoi progetti ha questo dominio in auth.applicationURL. Impostalo nella configurazione, poi esegui npx intlayer config push.',
-      pt: 'Nenhum dos seus projetos tem este domínio em auth.applicationURL. Defina-o na configuração e execute npx intlayer config push.',
-      hi: 'आपके किसी भी प्रोजेक्ट के auth.applicationURL में यह डोमेन नहीं है। इसे अपने कॉन्फ़िगरेशन में सेट करें, फिर npx intlayer config push चलाएँ।',
-      ar: 'لا يوجد مشروع لديك يحتوي على هذا النطاق في auth.applicationURL. عيّنه في الإعدادات، ثم شغّل npx intlayer config push.',
-      'he-IL':
-        'לאף אחד מהפרויקטים שלכם אין את הדומיין הזה ב-auth.applicationURL. הגדירו אותו בתצורה, ואז הריצו npx intlayer config push.',
-      ru: 'Ни в одном вашем проекте этот домен не указан в auth.applicationURL. Укажите его в конфигурации и выполните npx intlayer config push.',
-      tr: 'Projelerinizin hiçbirinde auth.applicationURL bu alan adına ayarlı değil. Yapılandırmanızda ayarlayın, ardından npx intlayer config push komutunu çalıştırın.',
-      pl: 'Żaden z Twoich projektów nie ma tej domeny w auth.applicationURL. Ustaw ją w konfiguracji, a następnie uruchom npx intlayer config push.',
-      id: 'Tidak ada proyek Anda yang memakai domain ini di auth.applicationURL. Atur di konfigurasi, lalu jalankan npx intlayer config push.',
-      vi: 'Không dự án nào của bạn có tên miền này trong auth.applicationURL. Hãy đặt trong cấu hình, rồi chạy npx intlayer config push.',
-      uk: 'Жоден ваш проєкт не має цього домену в auth.applicationURL. Вкажіть його в конфігурації та виконайте npx intlayer config push.',
-    }),
     received: insert(
       t({
         en: 'Analytics works. Studio received the last page view {{time}}.',

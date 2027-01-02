@@ -1,11 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
 import { StatusMark } from '@intlayer/design-system/scan-report';
-import type { FunctionComponent } from 'preact';
+import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  type AnalyticsCheckResult,
+  type AnalyticsSetupCheck,
   checkPageAnalytics,
 } from '../../analytics/analyticsCheckClient';
 import type { AccountState } from '../../auth/useAccount';
@@ -14,26 +14,14 @@ import type { StudioInstance } from '../../instance/studioInstance';
 
 type CheckState =
   | { step: 'idle' | 'checking' | 'failed' }
-  | { step: 'done'; result: AnalyticsCheckResult };
+  | { step: 'done'; result: AnalyticsSetupCheck };
 
 /** Outcome of a check, in words. */
-const CheckResult: FunctionComponent<{ result: AnalyticsCheckResult }> = ({
-  result,
+const CheckResult: FunctionComponent<{ result: AnalyticsSetupCheck }> = ({
+  result: { status, lastEventAt },
 }) => {
-  const { noProject, received, notReceived, statuses } =
-    useIntlayer('analytics-check');
+  const { received, notReceived, statuses } = useIntlayer('analytics-check');
   const { locale } = useLocale();
-
-  if (!result.project) {
-    return (
-      <>
-        <StatusMark status="warning" />
-        <span>{noProject}</span>
-      </>
-    );
-  }
-
-  const { status, lastEventAt } = result.check;
 
   if (status !== 'working') {
     return (
@@ -58,13 +46,21 @@ const CheckResult: FunctionComponent<{ result: AnalyticsCheckResult }> = ({
 
 /**
  * Line shown on sites built with Intlayer: checks that their analytics reach
- * the project of the signed-in user in Studio.
+ * their project in Studio. What it received is shown below.
  */
 export const AnalyticsCheck: FunctionComponent<{
+  projectId: string;
   pageUrl: string;
   accountState: AccountState;
   instance: StudioInstance;
-}> = ({ pageUrl, accountState: { account, status }, instance }) => {
+  children?: ComponentChildren;
+}> = ({
+  projectId,
+  pageUrl,
+  accountState: { account, status },
+  instance,
+  children,
+}) => {
   const {
     label,
     checkButton,
@@ -86,6 +82,7 @@ export const AnalyticsCheck: FunctionComponent<{
 
     try {
       const result = await checkPageAnalytics({
+        projectId,
         pageUrl,
         backendUrl: instance.backendUrl,
         signal: abortController.signal,
@@ -149,6 +146,7 @@ export const AnalyticsCheck: FunctionComponent<{
         )}
         {state.step === 'done' && <CheckResult result={state.result} />}
       </output>
+      {children}
     </div>
   );
 };

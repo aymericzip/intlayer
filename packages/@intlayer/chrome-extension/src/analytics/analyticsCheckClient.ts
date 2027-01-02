@@ -13,21 +13,9 @@ export type AnalyticsSetupCheck = {
   lastEventAt: string | null;
 };
 
-export type AnalyticsSetupProject = {
-  id: string;
-  name: string;
-  applicationURL: string;
-};
-
-/** Most projects visited for one page: each visit opens a browser. */
-const MAX_CHECKED_PROJECTS = 3;
-
-/** Result of a check, `null` project when no project covers the page. */
-export type AnalyticsCheckResult =
-  | { project: null }
-  | { project: AnalyticsSetupProject; check: AnalyticsSetupCheck };
-
 export type CheckPageAnalyticsOptions = {
+  /** Project of the inspected site. */
+  projectId: string;
   /** Page of the inspected site. */
   pageUrl: string;
   /** Origin of the backend of the Studio instance. */
@@ -58,37 +46,20 @@ const getAnalyticsData = async <Data>(
 };
 
 /**
- * Checks the analytics of the site of a page: finds the project of the user
- * whose application URL covers it, then lets the backend visit that
- * application and tell when Studio last received an event.
- *
- * Several projects can share a domain. The one that owns the access key of the
- * site is the right one, so the next is tried on `unknownAccessKey`.
+ * Checks the analytics of a site: the backend visits the application of its
+ * project, and tells when Studio last received an event.
  */
-export const checkPageAnalytics = async ({
+export const checkPageAnalytics = ({
+  projectId,
   pageUrl,
   backendUrl,
   signal,
-}: CheckPageAnalyticsOptions): Promise<AnalyticsCheckResult> => {
-  const setupCheckUrl = `${backendUrl}/api/analytics/setup-check`;
-  // The path and query of the page stay in the browser
-  const { origin } = new URL(pageUrl);
-  const projects = await getAnalyticsData<AnalyticsSetupProject[]>(
-    `${setupCheckUrl}/projects?${new URLSearchParams({ url: origin })}`,
+}: CheckPageAnalyticsOptions): Promise<AnalyticsSetupCheck> =>
+  getAnalyticsData<AnalyticsSetupCheck>(
+    `${backendUrl}/api/analytics/setup-check?${new URLSearchParams({
+      projectId,
+      // The path and query of the page stay in the browser
+      url: new URL(pageUrl).origin,
+    })}`,
     signal
   );
-
-  let result: AnalyticsCheckResult = { project: null };
-
-  for (const project of projects.slice(0, MAX_CHECKED_PROJECTS)) {
-    const check = await getAnalyticsData<AnalyticsSetupCheck>(
-      `${setupCheckUrl}?${new URLSearchParams({ projectId: project.id, url: origin })}`,
-      signal
-    );
-
-    if (check.status !== 'unknownAccessKey') return { project, check };
-    if (!result.project) result = { project, check };
-  }
-
-  return result;
-};

@@ -4,13 +4,16 @@ import {
   sendLiveCheck,
 } from '@controllers/eventListener.controller';
 import type {
+  FlagsReadOnlyReason,
   LiveCheck,
   SiteExperiment,
   SiteFeaturesRoutes,
   SiteFlags,
+  SitePageStats,
   SiteProject,
   SiteTable,
 } from '@intlayer/backend-contract/siteFeatures';
+import { getPageStats } from '@services/analyticsPageStats.service';
 import { listTableDocuments } from '@services/database/databaseTable.service';
 import { findExperiments } from '@services/experiment/experiment.service';
 import * as flagService from '@services/flag.service';
@@ -27,6 +30,7 @@ import {
 } from '@utils/database/databaseRequest';
 import { GenericError } from '@utils/errors';
 import { mapFlagsToAPI, mapFlagToAPI } from '@utils/mapper/flag';
+import type { Roles } from '@utils/permissions';
 import { formatResponse } from '@utils/responseData';
 import { requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -58,10 +62,30 @@ export const getSiteProjects = async (
   handleDatabaseRequest(reply, async () => {
     const projects = await siteFeaturesService.findSiteProjects(
       requireSession(request, 'user'),
-      request.query.url
+      request.query.url,
+      request.query.clientIds?.split(',').filter(Boolean)
     );
 
     reply.send(formatResponse<SiteProject[]>({ data: projects }));
+  });
+
+/** Visits of one page of a site. */
+export const getSitePageStats = async (
+  request: ContractRequest<SiteFeaturesRoutes['getSitePageStats']>,
+  reply: FastifyReply
+): Promise<void> =>
+  handleDatabaseRequest(reply, async () => {
+    const context = await getSiteRequestContext(request);
+
+    context.assertPermission('analytics:read');
+
+    const stats = await getPageStats(
+      context.scope.projectId,
+      request.query.path,
+      context.locales.locales.map(String)
+    );
+
+    reply.send(formatResponse<SitePageStats>({ data: stats }));
   });
 
 /**
@@ -84,6 +108,13 @@ export const startLiveCheck = async (
     reply.send(formatResponse<LiveCheck>({ data: { checkId, serverCount } }));
   });
 
+/** Role that lets a user read the flags of a project, not change them. */
+const getFlagsReadOnlyReason = (roles: Roles[] = []): FlagsReadOnlyReason => {
+  if (roles.includes('project_reviewer')) return 'reviewer';
+
+  return roles.includes('admin') ? 'platformAdmin' : 'role';
+};
+
 /** Flags of a project, with the token to change them. */
 export const getSiteFlags = async (
   request: ContractRequest<SiteFeaturesRoutes['getSiteFlags']>,
@@ -95,17 +126,21 @@ export const getSiteFlags = async (
     context.assertPermission('flag:read');
 
     const flags = await flagService.findFlags(context.scope);
+    const canWrite = context.can('flag:write');
 
     reply.send(
       formatResponse<SiteFlags>({
         data: {
           flags: mapFlagsToAPI(flags) as unknown as SiteFlags['flags'],
-          writeToken: context.can('flag:write')
+          writeToken: canWrite
             ? signSiteFeaturesToken({
                 userId: String(context.session.user.id),
                 projectId: String(context.scope.projectId),
               })
             : null,
+          readOnlyReason: canWrite
+            ? null
+            : getFlagsReadOnlyReason(context.session.roles),
         },
       })
     );

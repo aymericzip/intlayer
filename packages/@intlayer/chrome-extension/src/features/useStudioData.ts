@@ -4,8 +4,9 @@ import { getStudioAPI } from './studioAPI';
 
 type StudioAPI = ReturnType<typeof getStudioAPI>;
 
-/** Requests of the API reading a list of a project environment. */
+/** Requests of the API reading the data of a project environment. */
 type StudioListRequest =
+  | 'getSitePageStats'
   | 'getSiteFlags'
   | 'getSiteExperiments'
   | 'getSiteTables';
@@ -19,10 +20,10 @@ export type StudioDataState<Data> =
   | { step: 'ready'; data: Data };
 
 /**
- * Reads a list of a project environment once it is opened.
+ * Reads a list of a project environment.
  *
  * @param request - Request to send.
- * @param options.isEnabled - Whether the user opened the list.
+ * @param options.path - Path of the page, for the requests about one page.
  * @returns The state, a way to change its data, and one to read it again.
  */
 export const useStudioData = <Request extends StudioListRequest>(
@@ -30,8 +31,12 @@ export const useStudioData = <Request extends StudioListRequest>(
   {
     backendUrl,
     scope: { projectId, environmentId },
-    isEnabled,
-  }: { backendUrl: string; scope: SiteScope; isEnabled: boolean }
+    path = '/',
+  }: {
+    backendUrl: string;
+    scope: SiteScope;
+    path?: string;
+  }
 ): {
   state: StudioDataState<StudioListData<Request>>;
   updateData: (
@@ -45,14 +50,12 @@ export const useStudioData = <Request extends StudioListRequest>(
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!isEnabled) return;
-
     const abortController = new AbortController();
     const { signal } = abortController;
     setState({ step: 'loading' });
 
     getStudioAPI(backendUrl)
-      [request]({ projectId, environmentId }, { signal })
+      [request]({ projectId, environmentId, path }, { signal })
       .then(({ data }) => {
         if (signal.aborted) return;
         setState(
@@ -66,7 +69,7 @@ export const useStudioData = <Request extends StudioListRequest>(
       });
 
     return () => abortController.abort();
-  }, [request, backendUrl, projectId, environmentId, isEnabled, attempt]);
+  }, [request, backendUrl, projectId, environmentId, path, attempt]);
 
   return {
     state,

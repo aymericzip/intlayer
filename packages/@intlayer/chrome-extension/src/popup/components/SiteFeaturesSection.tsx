@@ -12,6 +12,7 @@ import { ExperimentPreview } from './ExperimentPreview';
 import { FlagControls } from './FlagControls';
 import { InstanceSettings } from './InstanceSettings';
 import { LiveServerCheck } from './LiveServerCheck';
+import { PageStats } from './PageStats';
 import { PanelSection } from './PanelSection';
 import { PANEL_SELECT_CLASS_NAME } from './panelSelect';
 import { TableList } from './TableList';
@@ -86,18 +87,21 @@ const ScopePicker: FunctionComponent<{ siteFeatures: SiteFeaturesState }> = ({
     <div className="flex flex-col gap-2 text-xs text-muted-foreground">
       <label className="flex items-center justify-between gap-3">
         {content.project}
-        <select
-          className={PANEL_SELECT_CLASS_NAME}
-          value={project.id}
-          disabled={state.projects.length < 2}
-          onChange={({ currentTarget }) => selectProject(currentTarget.value)}
-        >
-          {state.projects.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
+        {state.projects.length > 1 ? (
+          <select
+            className={PANEL_SELECT_CLASS_NAME}
+            value={project.id}
+            onChange={({ currentTarget }) => selectProject(currentTarget.value)}
+          >
+            {state.projects.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <bdi className="truncate text-sm text-text">{project.name}</bdi>
+        )}
       </label>
       {project.environments.length > 1 && (
         <label className="flex items-center justify-between gap-3">
@@ -122,8 +126,8 @@ const ScopePicker: FunctionComponent<{ siteFeatures: SiteFeaturesState }> = ({
 };
 
 /**
- * Space testing the Intlayer features of the inspected site: those its project
- * uses in Studio can be tested, the others are listed apart.
+ * Intlayer features of the inspected site: those its project uses in Studio
+ * are shown at once, the others are listed apart.
  */
 export const SiteFeaturesSection: FunctionComponent<
   SiteFeaturesSectionProps
@@ -136,35 +140,17 @@ export const SiteFeaturesSection: FunctionComponent<
   pageUrl,
   onNavigate,
 }) => {
-  const { title, description, openButton, failed, noProject, test } =
+  const { title, failed, noProject, otherProject, test } =
     useIntlayer('site-features');
   const {
-    isOpen,
-    open,
     state,
     retry,
     project,
     scope,
-    openedFeatures,
-    openFeature,
+    isOtherProject,
+    flagTarget,
+    setFlagTarget,
   } = siteFeatures;
-
-  if (!isOpen) {
-    return (
-      <PanelSection title={title}>
-        <p className="m-0 text-xs text-muted-foreground">{description}</p>
-        <Button
-          label={openButton.value}
-          color="text"
-          roundedSize="full"
-          isFullWidth
-          onClick={open}
-        >
-          {openButton}
-        </Button>
-      </PanelSection>
-    );
-  }
 
   if (!accountState.account) {
     return (
@@ -209,26 +195,37 @@ export const SiteFeaturesSection: FunctionComponent<
   const { backendUrl, studioUrl } = instance;
   // What a test found describes one environment
   const scopeKey = `${scope.projectId}-${scope.environmentId}`;
-  const getStudioFeatureProps = (feature: SiteFeature) => ({
-    backendUrl,
-    studioUrl,
-    scope,
-    isOpen: openedFeatures.has(feature),
-    onOpen: () => openFeature(feature),
-  });
+  const studioFeatureProps = { backendUrl, studioUrl, scope };
   const unusedFeatures = SITE_FEATURES.filter(
     (feature) => !project.features[feature]
   );
 
   return (
     <PanelSection title={title}>
+      {isOtherProject && (
+        <output className="flex gap-3 text-xs leading-relaxed text-muted-foreground">
+          <StatusMark status="warning" />
+          <span>{otherProject}</span>
+        </output>
+      )}
       <ScopePicker siteFeatures={siteFeatures} />
       {project.features.analytics && (
         <AnalyticsCheck
+          key={`analytics-${scope.projectId}`}
+          projectId={scope.projectId}
           pageUrl={pageUrl}
           accountState={accountState}
           instance={instance}
-        />
+        >
+          {/* The same path of another site would be misleading */}
+          {!isOtherProject && (
+            <PageStats
+              backendUrl={backendUrl}
+              scope={scope}
+              pageUrl={pageUrl}
+            />
+          )}
+        </AnalyticsCheck>
       )}
       {project.features.liveContent && (
         <LiveServerCheck
@@ -243,23 +240,25 @@ export const SiteFeaturesSection: FunctionComponent<
       {project.features.flags && (
         <FlagControls
           key={`flags-${scopeKey}`}
-          {...getStudioFeatureProps('flags')}
+          {...studioFeatureProps}
+          tabId={tabId}
+          pageUrl={pageUrl}
+          onNavigate={onNavigate}
+          target={flagTarget}
+          onTargetChange={setFlagTarget}
         />
       )}
       {project.features.experiments && (
         <ExperimentPreview
           key={`experiments-${scopeKey}`}
-          {...getStudioFeatureProps('experiments')}
+          {...studioFeatureProps}
           tabId={tabId}
           pageUrl={pageUrl}
           onNavigate={onNavigate}
         />
       )}
       {project.features.database && (
-        <TableList
-          key={`database-${scopeKey}`}
-          {...getStudioFeatureProps('database')}
-        />
+        <TableList key={`database-${scopeKey}`} {...studioFeatureProps} />
       )}
       {unusedFeatures.length > 0 && (
         <UnusedFeatures features={unusedFeatures} />

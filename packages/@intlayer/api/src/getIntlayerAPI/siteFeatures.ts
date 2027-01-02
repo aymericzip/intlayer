@@ -3,6 +3,7 @@ import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
 import type {
   GetSiteExperimentsResult,
   GetSiteFlagsResult,
+  GetSitePageStatsResult,
   GetSiteProjectsResult,
   GetSiteTablesResult,
   SiteFeaturesRoutes,
@@ -26,6 +27,7 @@ const siteFeaturesGroup = {
  */
 const siteFeaturesEndpoints = {
   getSiteProjects: { method: 'GET', path: '/' },
+  getSitePageStats: { method: 'GET', path: '/:projectId/page-stats' },
   startLiveCheck: { method: 'GET', path: '/:projectId/live-check' },
   getSiteFlags: { method: 'GET', path: '/:projectId/flags' },
   updateSiteFlagValue: {
@@ -53,12 +55,14 @@ export const getSiteFeaturesAPI = (
   /** Reads a route of a project environment. */
   const getScopeData = <Result>(
     endpoint:
+      | 'getSitePageStats'
       | 'startLiveCheck'
       | 'getSiteFlags'
       | 'getSiteExperiments'
       | 'getSiteTables',
     { projectId, environmentId }: SiteScope,
-    otherOptions: FetcherOptions
+    otherOptions: FetcherOptions,
+    params: { path?: string } = {}
   ): Promise<Result> =>
     fetcher<Result>(
       buildRouteURL(
@@ -71,16 +75,21 @@ export const getSiteFeaturesAPI = (
       otherOptions,
       {
         cache: 'no-store',
-        params: { environmentId: environmentId ?? undefined },
+        params: { ...params, environmentId: environmentId ?? undefined },
       }
     );
 
   return {
     /**
      * Lists the projects of the user covering a site, with their features.
-     * @param url - Origin of the site.
+     * @param site.url - Origin of the site.
+     * @param site.clientIds - Access keys found on the site: the project that
+     * owns one of them wins over those covering the domain.
      */
-    getSiteProjects: (url: string, otherOptions: FetcherOptions = {}) =>
+    getSiteProjects: (
+      { url, clientIds = [] }: { url: string; clientIds?: string[] },
+      otherOptions: FetcherOptions = {}
+    ) =>
       fetcher<GetSiteProjectsResult>(
         buildRouteURL(
           backendURL,
@@ -89,7 +98,25 @@ export const getSiteFeaturesAPI = (
         ),
         authAPIOptions,
         otherOptions,
-        { cache: 'no-store', params: { url } }
+        {
+          cache: 'no-store',
+          params: { url, clientIds: clientIds.join(',') || undefined },
+        }
+      ),
+
+    /**
+     * Reads the visits of one page over the last 30 days.
+     * @param scope.path - Path of the page, without its query.
+     */
+    getSitePageStats: (
+      { path, ...scope }: SiteScope & { path: string },
+      otherOptions: FetcherOptions = {}
+    ) =>
+      getScopeData<GetSitePageStatsResult>(
+        'getSitePageStats',
+        scope,
+        otherOptions,
+        { path }
       ),
 
     /** Sends a check id to the `intlayer live` servers of a project. */

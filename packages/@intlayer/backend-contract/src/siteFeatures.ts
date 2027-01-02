@@ -30,6 +30,8 @@ const siteProjectSchema = z.object({
   id: z.string(),
   name: z.string(),
   applicationURL: z.string(),
+  /** Whether the site uses an access key of the project. */
+  ownsAccessKey: z.boolean(),
   /** Backend of the pushed configuration. */
   backendURL: z.string(),
   /** `liveContent.url`; `null` when the site serves the live routes itself. */
@@ -53,6 +55,11 @@ const siteFlagsSchema = z.object({
    * change a flag. `null` when the user may not.
    */
   writeToken: z.nullable(z.string()),
+  /**
+   * Why there is no token: an administrator of the platform reads the projects
+   * of its customers, a reviewer reads the projects shared with them.
+   */
+  readOnlyReason: z.nullable(z.enum(['platformAdmin', 'reviewer', 'role'])),
 });
 
 const siteExperimentSchema = z.object({
@@ -74,6 +81,25 @@ const siteTableSchema = z.object({
   recordCount: z.number(),
   /** Whether visitors can read some of its records from the browser. */
   isPublic: z.boolean(),
+});
+
+/** Visits of one page, every language together, without those of the team. */
+const sitePageStatsSchema = z.object({
+  /** Path without its locale. */
+  path: z.string(),
+  /** Length of the window, today included. */
+  days: z.number(),
+  views: z.number(),
+  /** Views of the window before, `null` when it was not fully collected. */
+  previousViews: z.nullable(z.number()),
+  /** Visits that went through the page. */
+  visits: z.number(),
+  /** Visits on the page over the last 30 minutes. */
+  activeVisits: z.number(),
+  /** One point a day, oldest first. */
+  series: z.array(z.object({ day: z.string(), views: z.number() })),
+  /** Most viewed first. */
+  byLocale: z.array(z.object({ locale: z.string(), views: z.number() })),
 });
 
 const projectParamsSchema = z.object({ projectId: z.string() });
@@ -98,8 +124,25 @@ export const siteFeaturesContract = defineRouteGroup({
       summary:
         'Projects of the user covering a site, and the features they use',
       schemas: {
-        querystring: z.object({ url: z.string() }),
+        querystring: z.object({
+          url: z.string(),
+          /** Access keys found on the site, separated by commas. */
+          clientIds: z.optional(z.string().check(z.maxLength(512))),
+        }),
         response: { 200: responseDataSchema(z.array(siteProjectSchema)) },
+      },
+    }),
+    getSitePageStats: defineRoute({
+      method: 'GET',
+      path: '/:projectId/page-stats',
+      summary: 'Visits of one page of a site over the last 30 days',
+      schemas: {
+        params: projectParamsSchema,
+        querystring: z.extend(environmentQuerySchema, {
+          /** Path of the page, without its query. */
+          path: z.string().check(z.maxLength(2048)),
+        }),
+        response: { 200: responseDataSchema(sitePageStatsSchema) },
       },
     }),
     // GET: nothing is stored
@@ -164,8 +207,10 @@ export type SiteFeatures = z.output<typeof siteFeaturesSchema>;
 export type SiteFeature = keyof SiteFeatures;
 export type SiteEnvironment = z.output<typeof siteEnvironmentSchema>;
 export type SiteProject = z.output<typeof siteProjectSchema>;
+export type SitePageStats = z.output<typeof sitePageStatsSchema>;
 export type LiveCheck = z.output<typeof liveCheckSchema>;
 export type SiteFlags = z.output<typeof siteFlagsSchema>;
+export type FlagsReadOnlyReason = NonNullable<SiteFlags['readOnlyReason']>;
 export type SiteExperiment = z.output<typeof siteExperimentSchema>;
 export type SiteTable = z.output<typeof siteTableSchema>;
 
@@ -177,6 +222,7 @@ export type UpdateSiteFlagValueBody = RouteBodyInput<
   SiteFeaturesRoutes['updateSiteFlagValue']
 >;
 export type GetSiteProjectsResult = ResponseData<SiteProject[]>;
+export type GetSitePageStatsResult = ResponseData<SitePageStats>;
 export type StartLiveCheckResult = ResponseData<LiveCheck>;
 export type GetSiteFlagsResult = ResponseData<SiteFlags>;
 export type UpdateSiteFlagValueResult = ResponseData<
