@@ -27,7 +27,7 @@ export type LocaleDomainMap = RoutingConfig['domains'];
  */
 export const getDomainHostname = (domain: string): string => {
   // A bare hostname needs no parsing
-  if (!/[:/]/.test(domain)) return domain;
+  if (!/[:/]/.test(domain)) return domain.toLowerCase();
 
   try {
     return new URL(getDomainOrigin(domain)).hostname;
@@ -55,6 +55,32 @@ export const getDomainOrigin = (domain: string): string =>
     /\/+$/,
     ''
   );
+
+/**
+ * Returns the hostname the visitor of a request used. `Host` comes first, as
+ * clients can forge `X-Forwarded-Host`, unless a reverse proxy replaced it: the
+ * first hostname that is a configured domain wins.
+ *
+ * @param getHeader - Reads a request header by its lower-case name.
+ * @param hostname - Hostname to use when the headers do not tell it.
+ * @param isLocaleDomain - Whether a hostname is one of `routing.domains`.
+ * @returns The hostname, or `undefined` when nothing tells it.
+ */
+export const getRequestHostname = (
+  getHeader: (name: string) => string | null | undefined,
+  hostname: string | undefined,
+  isLocaleDomain: (hostname: string) => boolean
+): string | undefined => {
+  const hostnames = [
+    getHeader('host'),
+    getHeader('x-forwarded-host')?.split(',')[0]?.trim(),
+    hostname,
+  ]
+    .filter((candidate): candidate is string => Boolean(candidate))
+    .map(getDomainHostname);
+
+  return hostnames.find(isLocaleDomain) ?? hostnames[0];
+};
 
 /**
  * Returns the locale exclusively mapped to a given hostname via `routing.domains`,

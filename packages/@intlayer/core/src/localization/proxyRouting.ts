@@ -2,7 +2,11 @@ import { ROUTING_MODE } from '@intlayer/config/defaultValues';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { joinBasePath, normalizeBasePath } from './basePath';
-import { getDomainHostname, getDomainOrigin } from './domainUtils';
+import {
+  getDomainHostname,
+  getDomainOrigin,
+  getRequestHostname,
+} from './domainUtils';
 import { getCanonicalPath } from './getCanonicalPath';
 import { localeDetector } from './localeDetector';
 import { decodePathname, encodePathname } from './pathEncoding';
@@ -159,31 +163,6 @@ export const createProxyRouting = ({
     }
   }
 
-  /**
-   * Hostname the visitor used. `Host` comes first, as clients can forge
-   * `X-Forwarded-Host`, unless a reverse proxy replaced it: the first hostname
-   * that is a configured domain wins.
-   */
-  const getRequestHostname = ({
-    getHeader,
-    hostname,
-  }: ProxyRoutingRequest): string | undefined => {
-    if (domainLocales.size === 0) return undefined;
-
-    const hostnames = [
-      getHeader('host'),
-      getHeader('x-forwarded-host')?.split(',')[0]?.trim(),
-      hostname,
-    ]
-      .filter((candidate): candidate is string => Boolean(candidate))
-      .map(getDomainHostname);
-
-    return (
-      hostnames.find((candidate) => domainLocales.has(candidate)) ??
-      hostnames[0]
-    );
-  };
-
   /** Locale in the first segment: `fr` for `/fr/about`, none for `/friends`. */
   const getPathLocale = (path: string): Locale | undefined => {
     const segmentEnd = path.indexOf('/', 1);
@@ -252,7 +231,8 @@ export const createProxyRouting = ({
     locale: Locale,
     canonicalPath: string,
     search: string,
-    hostname: string | undefined
+    hostname: string | undefined,
+    trailingSlash: string
   ): { location: string; isCrossOrigin: boolean; isPrefixed: boolean } => {
     const localeDomain = localeDomains.get(locale);
     const origin =
@@ -275,15 +255,13 @@ export const createProxyRouting = ({
         Boolean(origin) && !isSearchParamsMode && domainLocale !== locale;
 
     const localizedPath = toLocalizedPath(canonicalPath, locale);
-
-    // Never `/fr/`: frameworks normalizing the trailing slash would redirect it
-    // back and forth with the proxy.
-    const path = isPrefixed
-      ? `/${locale}${localizedPath}`.replace(/(.)\/$/, '$1')
-      : localizedPath;
+    const path =
+      localizedPath === '/'
+        ? localizedPath
+        : `${localizedPath}${trailingSlash}`;
 
     return {
-      location: `${origin}${toPublicPath(path, toLocaleSearch(search, locale))}`,
+      location: `${origin}${toPublicPath(isPrefixed ? getInternalPath(path, locale) : path, toLocaleSearch(search, locale))}`,
       isCrossOrigin: Boolean(origin),
       isPrefixed,
     };
@@ -291,14 +269,28 @@ export const createProxyRouting = ({
 
   return (request) => {
     const { pathname, search } = request;
-    const path = decodePathname(pathname || '/');
-    const hostname = getRequestHostname(request);
+    const requestPath = decodePathname(pathname || '/');
+    // The rewrite rules have no trailing slash. The one of the request is put
+    // back, as frameworks can require it (`trailingSlash: true`), except on a
+    // locale root: `/fr/` would be redirected back and forth with the proxy.
+    const trailingSlash =
+      requestPath.length > 1 && requestPath.endsWith('/') ? '/' : '';
+    const path = trailingSlash ? requestPath.slice(0, -1) : requestPath;
+    const hostname =
+      domainLocales.size > 0
+        ? getRequestHostname(request.getHeader, request.hostname, (candidate) =>
+            domainLocales.has(candidate)
+          )
+        : undefined;
     const domainLocale = hostname ? domainLocales.get(hostname) : undefined;
     const pathLocale = getPathLocale(path);
 
     /** Keeps the pathname as the browser encoded it when nothing changed. */
     const toServedPath = (servedPath: string): string =>
-      servedPath === path ? pathname || '/' : encodePathname(servedPath);
+      servedPath === requestPath ? pathname || '/' : encodePathname(servedPath);
+
+    const withTrailingSlash = (servedPath: string): string =>
+      servedPath === '/' ? servedPath : `${servedPath}${trailingSlash}`;
 
     const getPrefixStatus = (locale: Locale): ProxyPrefixStatus => {
       if (!isPrefixMode) return 'unused';
@@ -316,9 +308,10 @@ export const createProxyRouting = ({
     ): ProxyServeAction => ({
       kind: 'serve',
       locale,
-      canonicalPath: toServedPath(canonicalPath),
-      // Collapses the root to `/fr`, for the same reason as the redirects
-      internalPath: toServedPath(getInternalPath(canonicalPath, locale)),
+      canonicalPath: toServedPath(withTrailingSlash(canonicalPath)),
+      internalPath: toServedPath(
+        getInternalPath(withTrailingSlash(canonicalPath), locale)
+      ),
       prefixStatus: getPrefixStatus(locale),
       isLocalizedPath: canonicalPath !== requestedPath,
     });
@@ -353,7 +346,8 @@ export const createProxyRouting = ({
         pathLocale,
         canonicalPath,
         search,
-        hostname
+        hostname,
+        trailingSlash
       );
 
       return {
@@ -386,7 +380,7 @@ export const createProxyRouting = ({
     if (isSearchParamsMode) {
       return {
         kind: 'redirect',
-        location: toPublicPath(path, toLocaleSearch(search, locale)),
+        location: toPublicPath(requestPath, toLocaleSearch(search, locale)),
         isPermanent: false,
       };
     }
@@ -402,7 +396,8 @@ export const createProxyRouting = ({
         locale,
         canonicalPath,
         search,
-        hostname
+        hostname,
+        trailingSlash
       );
 
       return { kind: 'redirect', location, isPermanent: false };

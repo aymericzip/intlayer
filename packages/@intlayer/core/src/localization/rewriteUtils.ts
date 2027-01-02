@@ -6,6 +6,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { joinBasePath, splitBasePath } from './basePath';
 import { getCanonicalPath } from './getCanonicalPath';
+import { decodePathname } from './pathEncoding';
 import { extractParams, fillPath, getRewriteRules } from './rewriteMatch';
 
 /**
@@ -80,11 +81,13 @@ export const resolveLocalizedPath = <
   )
     return { path: canonicalPath, isRewritten: false };
 
+  const pathToMatch = decodePathname(canonicalPath);
+
   for (const rule of rewriteRules.rules) {
     const { canonical, localized } = rule;
 
     // Check if the input path matches a configured canonical pattern
-    const params = extractParams(canonicalPath, canonical);
+    const params = extractParams(pathToMatch, canonical);
 
     if (params) {
       const targetLocale = locale ?? internationalization.defaultLocale;
@@ -92,7 +95,7 @@ export const resolveLocalizedPath = <
 
       if (targetPattern) {
         return {
-          path: fillPath(targetPattern, params),
+          path: fillPath(targetPattern, params, canonical),
           isRewritten: true,
         };
       }

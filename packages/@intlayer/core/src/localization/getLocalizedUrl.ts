@@ -83,6 +83,15 @@ export const getLocalizedUrl = <
   const isAbsoluteUrl = checkIsURLAbsolute(url);
   const parsedUrl = isAbsoluteUrl ? new URL(url) : new URL(url, 'http://e.com');
 
+  // `mailto:`, `tel:`… hold no path to localize
+  if (
+    isAbsoluteUrl &&
+    !parsedUrl.pathname.startsWith('/') &&
+    parsedUrl.pathname
+  ) {
+    return url as unknown as LocalizedUrl<T, L>;
+  }
+
   // ── Domain routing ────────────────────────────────────────────────────────
   // Resolve the "current" hostname so we can choose between a relative URL
   // (same domain) and an absolute URL (cross-domain).

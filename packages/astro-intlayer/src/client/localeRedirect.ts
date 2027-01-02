@@ -1,5 +1,6 @@
 import { internationalization, routing } from '@intlayer/config/built';
 import {
+  getLocaleFromDomain,
   getLocalizedUrl,
   isProxyStorageLocaleEnabled,
   resolveProxyMode,
@@ -49,6 +50,14 @@ export const getStoredLocaleRedirect = (
   if (!isProxyStorageLocaleEnabled(proxyMode, isDevServer)) return;
   if (routing.mode === 'no-prefix') return;
   if (getExplicitUrlLocale(url)) return;
+
+  // A domain that belongs to a single locale names it, like a prefix
+  if (
+    process.env.INTLAYER_ROUTING_DOMAINS !== 'false' &&
+    getLocaleFromDomain(url.hostname, routing.domains)
+  ) {
+    return;
+  }
 
   const storedLocale = getLocaleFromStorageClient();
 

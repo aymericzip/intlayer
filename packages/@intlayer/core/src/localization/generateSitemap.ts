@@ -1,3 +1,4 @@
+import type { Locale } from '@intlayer/types/allLocales';
 import type { RoutingConfig } from '@intlayer/types/config';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
@@ -80,6 +81,21 @@ const hasConfiguredDomain = (domains: RoutingConfig['domains']): boolean =>
   );
 
 /**
+ * Whether a path points at a file (`/llms.txt`), which has no localized
+ * counterpart. A version (`/release-1.2`) or a slug ending like a script
+ * (`/blog/next.js`) is a page.
+ */
+const isFilePath = (path: string): boolean =>
+  /\.(?!js$)(?=\w*[a-z])\w+$/i.test(path);
+
+/** Escapes a URL for XML: a query string holds `&`. */
+const escapeXml = (url: string): string =>
+  url
+    .replace(/&(?!amp;)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/"/g, '&quot;');
+
+/**
  * Assembles a single `<url>` block from an absolute location and its metadata.
  *
  * @param location - The absolute URL to declare as `<loc>`.
@@ -96,7 +112,7 @@ const buildUrlEntry = (
 
   return [
     '  <url>',
-    `    <loc>${location}</loc>`,
+    `    <loc>${escapeXml(location)}</loc>`,
     lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
     changefreq ? `    <changefreq>${changefreq}</changefreq>` : null,
     priority !== undefined ? `    <priority>${priority}</priority>` : null,
@@ -145,7 +161,7 @@ export const generateSitemapUrl = (
   options: Partial<SitemapUrlEntry> & GenerateSitemapOptions
 ): string => {
   const {
-    siteUrl,
+    siteUrl: siteUrlOption,
     changefreq,
     priority,
     lastmod,
@@ -155,16 +171,15 @@ export const generateSitemapUrl = (
   } = options;
 
   const resolved = resolveRoutingConfig(routingOptions as RoutingOptions);
-  const defaultLocaleUrl = `${siteUrl}${path}`;
+  const siteUrl = siteUrlOption.replace(/\/$/, '');
+  const unlocalizedUrl = `${siteUrl}${path}`;
   const metadata = { changefreq, priority, lastmod };
 
-  // A path pointing at a file (`/llms.txt`) has no localized counterpart.
-  const hasFileExtension = /\.[a-z0-9]+$/i.test(path);
   const includeAlternates =
     shouldIncludeAlternates(resolved.mode, xhtmlLinks, resolved.domains) &&
-    !hasFileExtension;
+    !isFilePath(path);
 
-  if (!includeAlternates) return buildUrlEntry(defaultLocaleUrl, metadata, []);
+  if (!includeAlternates) return buildUrlEntry(unlocalizedUrl, metadata, []);
 
   const alternates = getMultilingualUrls(
     path,
@@ -178,12 +193,26 @@ export const generateSitemapUrl = (
   const toAbsoluteUrl = (localeUrl: string): string =>
     checkIsURLAbsolute(localeUrl) ? localeUrl : `${siteUrl}${localeUrl}`;
 
+  const isSiteUrl = (url: string): boolean =>
+    url === siteUrl ||
+    (/^[/?#]/.test(url.slice(siteUrl.length)) && url.startsWith(siteUrl));
+
+  // The URL of the default locale, as the unlocalized one can redirect to it
+  // (`prefix-all` mode, rewrite rules).
+  const defaultAlternate = alternates[resolved.defaultLocale as Locale];
+  const defaultAlternateUrl =
+    defaultAlternate && toAbsoluteUrl(defaultAlternate);
+  const defaultLocaleUrl =
+    defaultAlternateUrl && isSiteUrl(defaultAlternateUrl)
+      ? defaultAlternateUrl
+      : unlocalizedUrl;
+
   const alternateLines = [
     ...Object.entries(alternates).map(
       ([locale, localeUrl]) =>
-        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${toAbsoluteUrl(localeUrl)}"/>`
+        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(toAbsoluteUrl(localeUrl))}"/>`
     ),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${defaultLocaleUrl}"/>`,
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(defaultLocaleUrl)}"/>`,
   ];
 
   if (!entryPerLocale)
@@ -193,7 +222,7 @@ export const generateSitemapUrl = (
     .map(toAbsoluteUrl)
     // A sitemap may only submit URLs of the site serving it, so locales living
     // on their own domain stay alternates and belong to their own sitemap.
-    .filter((localeUrl) => localeUrl.startsWith(siteUrl))
+    .filter(isSiteUrl)
     .filter((localeUrl, index, urls) => urls.indexOf(localeUrl) === index);
 
   return localeUrls

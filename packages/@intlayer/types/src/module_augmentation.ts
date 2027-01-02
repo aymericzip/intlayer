@@ -761,6 +761,14 @@ type FillPattern<
     : Pattern
   : Pattern;
 
+/** Names of the route parameters of a pattern, in order. */
+type PatternParamNames<Pattern extends string> =
+  Pattern extends `${string}:${infer AfterParam}`
+    ? AfterParam extends `${infer Name}/${infer RestPattern}`
+      ? [Name, ...PatternParamNames<RestPattern>]
+      : [AfterParam]
+    : [];
+
 /** Resolves `Path` against a single rewrite rule, or `never` when the rule does not apply. */
 type ResolveRewriteRule<
   Path extends string,
@@ -779,7 +787,13 @@ type ResolveRewriteRule<
       : PatternParams<Path, Canonical> extends infer Params
         ? [Params] extends [never]
           ? never
-          : FillPattern<Target, Extract<Params, string[]>>
+          : PatternParamNames<Target> extends
+                | PatternParamNames<Canonical>
+                | [string]
+                | []
+            ? FillPattern<Target, Extract<Params, string[]>>
+            : // Parameters named or ordered differently are matched at runtime
+              string
         : never
     : never
   : never;

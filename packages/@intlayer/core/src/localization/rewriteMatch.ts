@@ -5,6 +5,29 @@ import type {
 } from '@intlayer/types/config';
 
 /**
+ * Converts the route parameters of a pattern to the internal syntax:
+ * `[slug]` → `:slug`, `[...slug]` → `:slug+`, `[[...slug]]` → `:slug*`,
+ * `[[slug]]` → `:slug?`.
+ */
+const normalizePattern = (pattern: string): string => {
+  const normalizedPattern = pattern.replace(
+    /\[(\[)?(\.{3})?([^\]]+)\]\]?/g,
+    (_match, optional?: string, catchAll?: string, name?: string) =>
+      `:${name}${catchAll ? (optional ? '*' : '+') : optional ? '?' : ''}`
+  );
+
+  return normalizedPattern.startsWith('/')
+    ? normalizedPattern
+    : `/${normalizedPattern}`;
+};
+
+/**
+ * Rules normalized from the legacy format, by configuration object: URLs are
+ * localized link by link, always from the same configuration.
+ */
+const normalizedRulesCache = new WeakMap<object, RewriteRules>();
+
+/**
  * Normalizes legacy Record format or extracts specialized rules from RewriteObject.
  *
  * Idempotent: already-normalized rules are handed back untouched, so a caller
@@ -31,27 +54,25 @@ export const getRewriteRules = <
     return (rewrite as RewriteObject)[context];
   }
 
-  // Normalize legacy format
-  const legacyRules = rewrite as Record<string, Record<string, string>>;
+  let normalizedRules = normalizedRulesCache.get(rewrite);
 
-  return {
-    rules: Object.entries(legacyRules).map(([canonical, localized]) => ({
-      // Normalize canonical path
-      canonical: canonical.startsWith('/')
-        ? canonical.replace(/\[([^\]]+)\]/g, ':$1')
-        : `/${canonical.replace(/\[([^\]]+)\]/g, ':$1')}`,
+  if (!normalizedRules) {
+    normalizedRules = {
+      rules: Object.entries(
+        rewrite as Record<string, Record<string, string | undefined>>
+      ).map(([canonical, localized]) => ({
+        canonical: normalizePattern(canonical),
+        localized: Object.fromEntries(
+          Object.entries(localized).flatMap(([locale, pattern]) =>
+            pattern ? [[locale, normalizePattern(pattern)]] : []
+          )
+        ),
+      })),
+    };
+    normalizedRulesCache.set(rewrite, normalizedRules);
+  }
 
-      // Normalize localized path
-      localized: Object.fromEntries(
-        Object.entries(localized).map(([locale, pattern]) => {
-          const normalizedPattern = pattern?.startsWith('/')
-            ? pattern.replace(/\[([^\]]+)\]/g, ':$1')
-            : `/${(pattern || '').replace(/\[([^\]]+)\]/g, ':$1')}`;
-          return [locale, normalizedPattern];
-        })
-      ),
-    })),
-  };
+  return normalizedRules;
 };
 
 /** A pattern ready to be matched. */
@@ -65,22 +86,28 @@ type CompiledPattern = {
 };
 
 /**
- * Returns the literal text in front of the first parameter, without its slash:
- * `/docs/:path*` also matches `/docs`. Empty for a pattern holding other regex
- * characters, whose literal part cannot be told.
- */
-const getLiteralPrefix = (pattern: string): string => {
-  const [literal = ''] = pattern.split(':', 1);
-
-  return /[.*+?^${}()|[\]\\]/.test(literal) ? '' : literal.replace(/\/$/, '');
-};
-
-/**
  * Compiled patterns. Patterns come from the finite set of rewrite
  * rules, while URL localization runs per link, so compiling once pays off.
  * The regexes have no `g` flag, so sharing them is stateless.
  */
 const compiledPatternCache = new Map<string, CompiledPattern>();
+
+/** A route parameter, with its leading slash and its modifier. */
+const PARAMETER_PATTERN = /(\/?):([^/\\*+?]+)([*+?]?)/g;
+
+/** A route parameter, or a character with a meaning in a regex. */
+const PARAMETER_OR_SPECIAL_CHARACTER_PATTERN = new RegExp(
+  `${PARAMETER_PATTERN.source}|[.*+?^\${}()|[\\]\\\\]`,
+  'g'
+);
+
+/** Regex of a route parameter, by modifier. An optional one takes its slash. */
+const toParameterRegex = (slash: string, modifier: string): string => {
+  if (modifier === '*') return slash ? '(?:/(.*))?' : '(.*)';
+  if (modifier === '?') return slash ? '(?:/([^/]+))?' : '([^/]*)';
+
+  return `${slash}${modifier === '+' ? '(.+)' : '([^/]+)'}`;
+};
 
 /**
  * Converts normalized pattern to Regex.
@@ -89,38 +116,68 @@ const compiledPatternCache = new Map<string, CompiledPattern>();
  * - :param* -> (.*) (zero or more segments)
  * - :param+ -> (.+) (one or more segments)
  * - :param? -> ([^/]*) (zero or one segment)
+ *
+ * Everything else is literal: the `.` of `/sitemap.html` only matches a dot.
  */
 const compilePattern = (pattern: string): CompiledPattern => {
   const cachedPattern = compiledPatternCache.get(pattern);
 
   if (cachedPattern) return cachedPattern;
 
-  const regexString = pattern
-    .replace(/\//g, '\\/') // Escape slashes
-    .replace(/\\\/:(?:[^/\\*+?]+)\*/g, '(?:\\/(.*))?') // /:param*
-    .replace(/\\\/:(?:[^/\\*+?]+)\?/g, '(?:\\/([^\\/]+))?') // /:param?
-    .replace(/:([^/\\*+?]+)\*/g, '(.*)') // :param* (if no leading slash)
-    .replace(/:([^/\\*+?]+)\?/g, '([^\\/]*)') // :param? (if no leading slash)
-    .replace(/:([^/\\*+?]+)\+/g, '(.+)') // :param+
-    .replace(/:([^/\\*+?]+)/g, '([^\\/]+)'); // :param
+  // Paths are matched without their trailing slash
+  const path = pattern.replace(/(.)\/$/, '$1');
+
+  const regexString = path.replace(
+    PARAMETER_OR_SPECIAL_CHARACTER_PATTERN,
+    (match, slash: string, name: string | undefined, modifier: string) =>
+      name === undefined ? `\\${match}` : toParameterRegex(slash, modifier)
+  );
 
   const compiledPattern: CompiledPattern = {
     regex: new RegExp(`^${regexString}$`),
-    literalPrefix: getLiteralPrefix(pattern),
+    // Without its slash: `/docs/:path*` also matches `/docs`
+    literalPrefix: path.split(':', 1)[0]!.replace(/\/$/, ''),
   };
   compiledPatternCache.set(pattern, compiledPattern);
 
   return compiledPattern;
 };
 
+/** Names of the parameters of a pattern, in order. */
+const getParameterNames = (pattern: string): string[] =>
+  Array.from(pattern.matchAll(PARAMETER_PATTERN), ([, , name]) => name!);
+
 /**
- * Replaces route parameters in a path with provided values.
+ * Replaces the route parameters of a pattern with the values extracted from
+ * another one.
+ *
+ * Values go to the parameter of the same name, as a locale can order them
+ * differently (`/:category/:id` → `/:id/:category`), or to the one at the same
+ * position when the two patterns do not name the same parameters.
+ *
+ * @param pattern - The pattern to fill.
+ * @param params - Values of the parameters of `sourcePattern`, in order.
+ * @param sourcePattern - The pattern the values were extracted with.
  */
-export const fillPath = (pattern: string, params: string[]) => {
+export const fillPath = (
+  pattern: string,
+  params: string[],
+  sourcePattern: string
+): string => {
+  const sourceNames =
+    params.length > 1 ? getParameterNames(sourcePattern) : undefined;
+  const isMatchedByName =
+    sourceNames !== undefined &&
+    getParameterNames(pattern).every((name) => sourceNames.includes(name));
   let index = 0;
+
   return (
     pattern
-      .replace(/:([^/\\*+?]+)[*+?]?/g, () => params[index++] ?? '')
+      .replace(PARAMETER_PATTERN, (_match, slash: string, name: string) => {
+        const position = isMatchedByName ? sourceNames.indexOf(name) : index++;
+
+        return `${slash}${params[position] ?? ''}`;
+      })
       .replace(/\/+/g, '/')
       .replace(/\/$/, '') || '/'
   );

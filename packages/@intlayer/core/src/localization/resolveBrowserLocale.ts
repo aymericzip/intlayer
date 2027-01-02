@@ -25,14 +25,33 @@ export const resolveBrowserLocale = (
 
   if (typeof window === 'undefined') return defaultLocale;
 
+  const currentUrl = window.location.pathname + window.location.search;
+
   // A domain mapped to exactly one locale identifies it on its own, and no URL
-  // prefix is emitted for it — so it has to be consulted before the path.
+  // prefix is emitted for it — so it has to be consulted before the default
+  // locale of the path. A locale the URL does name wins, as in the proxies.
   if (process.env.INTLAYER_ROUTING_DOMAINS !== 'false' && domains) {
     const localeFromDomain = getLocaleFromDomain(
       window.location.hostname,
       domains
     );
-    if (localeFromDomain) return localeFromDomain;
+
+    if (localeFromDomain) {
+      const urlNamesLocale =
+        mode === 'search-params'
+          ? new URLSearchParams(window.location.search).has('locale')
+          : mode !== 'no-prefix';
+
+      return (
+        (urlNamesLocale
+          ? getLocaleFromPath(currentUrl, {
+              ...options,
+              // In `prefix-all` mode, only a prefix resolves to a locale
+              mode: mode === 'prefix-no-default' ? 'prefix-all' : mode,
+            })
+          : undefined) ?? localeFromDomain
+      );
+    }
   }
 
   // Only a URL that actually carries a locale may take precedence over a
@@ -46,10 +65,7 @@ export const resolveBrowserLocale = (
       new URLSearchParams(window.location.search).has('locale'));
 
   if (process.env.INTLAYER_ROUTING_MODE !== 'no-prefix' && urlCarriesLocale) {
-    const localeFromPath = getLocaleFromPath(
-      window.location.pathname + window.location.search,
-      options
-    );
+    const localeFromPath = getLocaleFromPath(currentUrl, options);
     if (localeFromPath) return localeFromPath;
   }
 

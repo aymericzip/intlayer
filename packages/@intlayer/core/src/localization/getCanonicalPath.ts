@@ -1,24 +1,8 @@
 import { routing } from '@intlayer/config/built';
 import type { RewriteRules, RoutingConfig } from '@intlayer/types/config';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { decodePathname } from './pathEncoding';
 import { extractParams, fillPath, getRewriteRules } from './rewriteMatch';
-
-/**
- * Decodes percent-encoding so an encoded pathname
- * (`/doc/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9/v8`, as `URL.pathname` and the
- * router hand it over) matches a rewrite pattern written with its literal
- * characters (`/doc/リリース/v8`). Reserved delimiters stay encoded, and a path
- * with no escape — or a malformed one — is returned untouched.
- */
-const decodePath = (path: string): string => {
-  if (!path.includes('%')) return path;
-
-  try {
-    return decodeURI(path);
-  } catch {
-    return path;
-  }
-};
 
 /**
  * Given a localized URL (e.g., "/produits/123"), finds the canonical internal path (e.g., "/products/123").
@@ -49,7 +33,7 @@ export const getCanonicalPath = <
   )
     return localizedPath;
 
-  const pathToMatch = decodePath(localizedPath);
+  const pathToMatch = decodePathname(localizedPath);
 
   for (const rule of rules.rules) {
     const { canonical, localized } = rule;
@@ -63,7 +47,7 @@ export const getCanonicalPath = <
       const params = extractParams(pathToMatch, localizedPattern);
 
       if (params) {
-        return fillPath(canonical, params);
+        return fillPath(canonical, params, localizedPattern);
       }
     }
   }

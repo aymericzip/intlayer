@@ -40,12 +40,13 @@ export const getMultilingualUrls = (
   url: string,
   options: RoutingOptions = {}
 ): StrictModeLocaleMap<string> => {
-  const resolved = resolveRoutingConfig(options);
+  const { locales } = resolveRoutingConfig(options);
 
   return Object.fromEntries(
-    (resolved.locales ?? []).map((locale) => [
+    (locales ?? []).map((locale) => [
       locale,
-      getLocalizedUrl(url, locale, resolved),
+      // The options as given: without any, the localized paths are cached
+      getLocalizedUrl(url, locale, options),
     ])
   ) as StrictModeLocaleMap<string>;
 };

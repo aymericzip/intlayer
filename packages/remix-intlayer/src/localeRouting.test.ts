@@ -214,7 +214,7 @@ describe('createLocaleRouting', () => {
     it('redirects a prefixed URL to the unprefixed one and persists the locale', () => {
       expect(resolve(request('/fr/a-propos'))).toEqual({
         kind: 'redirect',
-        location: '/about',
+        location: '/a-propos',
         status: 302,
         persistLocale: 'fr',
       });

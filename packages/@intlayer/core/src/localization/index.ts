@@ -11,6 +11,7 @@ export {
   getDomainHostname,
   getDomainOrigin,
   getLocaleFromDomain,
+  getRequestHostname,
   isLocaleExclusiveOnDomain,
 } from './domainUtils';
 export type {

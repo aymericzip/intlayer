@@ -70,17 +70,16 @@ export const getPathWithoutLocale = <
   // Determine if the original URL is absolute (includes protocol)
   const isAbsoluteUrl = checkIsURLAbsolute(inputUrl);
 
-  let fixedInputUrl: string = inputUrl;
-
-  if (inputUrl?.endsWith('/')) {
-    fixedInputUrl = inputUrl.slice(0, -1);
-  }
-
   // Initialize a URL object if the URL is absolute
   // For relative URLs, use a dummy base to leverage the URL API
   const url = isAbsoluteUrl
-    ? new URL(fixedInputUrl)
-    : new URL(fixedInputUrl, 'http://e.com');
+    ? new URL(inputUrl)
+    : new URL(inputUrl, 'http://e.com');
+
+  // Only the path loses its trailing slash, not `?next=/`
+  if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+    url.pathname = url.pathname.slice(0, -1);
+  }
 
   const pathname = url.pathname;
 

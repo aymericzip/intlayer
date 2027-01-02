@@ -38,25 +38,32 @@ const normalizePattern = (pattern: string, framework?: string) => {
     normalized = normalized
       .replace(/\[\[\.\.\.([^\]]+)\]\]/g, ':$1*') // [[...slug]] -> :slug* (0+)
       .replace(/\[\.\.\.([^\]]+)\]/g, ':$1+') // [...slug] -> :slug+ (1+)
+      .replace(/\[\[([^\]]+)\]\]/g, ':$1?') // [[slug]] -> :slug? (0-1)
       .replace(/\[([^\]]+)\]/g, ':$1'); // [slug] -> :slug (1)
   } else if (framework === 'sveltekit') {
     normalized = normalized
+      .replace(/=\w+(?=\])/g, '') // [id=integer] -> [id]
       .replace(/\[\.\.\.([^\]]+)\]/g, ':$1*') // [...path] -> :path* (0+)
       .replace(/\[\[([^\]]+)\]\]/g, ':$1?') // [[optional]] -> :optional? (0-1)
       .replace(/\[([^\]]+)\]/g, ':$1'); // [slug] -> :slug (1)
   } else if (framework === 'nuxt') {
     normalized = normalized
-      .replace(/\[\.\.\.([^\]]+)\]/g, ':$1*') // [...slug] -> :slug* (0+)
+      .replace(/\[?\[\.\.\.([^\]]+)\]\]?/g, ':$1*') // [...slug], [[...slug]] -> :slug* (0+)
+      .replace(/\[\[([^\]]+)\]\]/g, ':$1?') // [[slug]] -> :slug? (0-1)
       .replace(/\[([^\]]+)\]/g, ':$1'); // [slug] -> :slug (1)
   } else {
     // Default / Generic (React Router, Vue Router, Solid Router, TanStack Router)
     normalized = normalized
       .replace(/\{-\$([^}/]+)\}/g, ':$1?') // TanStack {-$slug} -> :slug? (0-1)
       .replace(/\{\$([^}/]+)\}/g, ':$1') // TanStack {$slug} -> :slug (1)
+      .replace(/\{\$\}|\$(?=\/|$)/g, '*') // TanStack {$}, $ -> *
       .replace(/\$([^/]+)/g, ':$1') // TanStack $slug -> :slug
-      .replace(/\*([^/]+)/g, ':$1*') // Solid *slug -> :slug*
-      .replace(/:([^/]+)\?/g, ':$1?') // Vue Router/React Router :slug? -> :slug?
-      .replace(/\*/g, ':path*'); // React Router * -> :path*
+      .replace(
+        /(^|\/)\*([^/]*)/g,
+        (_match, slash: string, name: string) =>
+          // Solid *slug -> :slug*, React Router * -> :path*
+          `${slash}:${name || 'path'}*`
+      );
   }
 
   return normalized;
@@ -72,7 +79,7 @@ const normalizePattern = (pattern: string, framework?: string) => {
  */
 const stripLocale = (pattern: string) =>
   pattern
-    .replace(/\/?(:locale\??|\[locale\]|\{-?\$locale\}|\$locale)\/?/g, '/')
+    .replace(/\/?(:locale\??|\[locale\]|\{-?\$locale\}|\$locale)(?:\/|$)/g, '/')
     .replace(/\/+/g, '/')
     .replace(/\/$/, '') || '/';
 
