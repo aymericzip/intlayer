@@ -87,6 +87,7 @@ describe('getAccessKeyEnforcedPermissions', () => {
 describe('getOAuth2AccessTokenContext', () => {
   const token = {
     accessToken: 'token',
+    accessTokenExpiresAt: new Date(Date.now() + 60_000),
     user: { id: 'user' },
     project: { id: 'project' },
     organization: { id: 'organization' },
@@ -116,7 +117,7 @@ describe('getOAuth2AccessTokenContext', () => {
   it('refuses an expired token', () => {
     expect(() =>
       getOAuth2AccessTokenContext(
-        { ...token, expiresIn: new Date(0) },
+        { ...token, accessTokenExpiresAt: new Date(0) },
         '203.0.113.7'
       )
     ).toThrow();

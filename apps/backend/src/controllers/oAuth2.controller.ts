@@ -85,6 +85,10 @@ export const extendOAuth2Token = async (
 
     const accessTokenExpiresAt = await extendOAuth2AccessToken(accessToken);
 
+    if (!accessTokenExpiresAt) {
+      throw new GenericError('EXPIRED_ACCESS_TOKEN');
+    }
+
     return reply.send(
       formatResponse<{ accessToken: string; accessTokenExpiresAt: Date }>({
         data: { accessToken, accessTokenExpiresAt },

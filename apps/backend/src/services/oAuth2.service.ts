@@ -12,7 +12,12 @@ import {
   getAccessKeyLocales,
   getMemberAccessConstraints,
 } from '@utils/memberAccess';
-import { getTokenExpireAt, shouldExtendOAuth2Token } from '@utils/oAuth2';
+import {
+  ACCESS_TOKEN_EXPIRES_IN,
+  getStoredTokenExpiresAt,
+  getTokenExpireAt,
+  shouldExtendOAuth2Token,
+} from '@utils/oAuth2';
 import {
   LEGACY_ACCESS_KEY_PERMISSIONS,
   type Permission,
@@ -227,7 +232,7 @@ export const formatOAuth2Token = (
     organization: mapOrganizationToAPI(organization),
     project: mapProjectToAPI(project),
     accessToken: token.accessToken,
-    accessTokenExpiresAt: token.accessTokenExpiresAt ?? new Date('999-99-99'),
+    accessTokenExpiresAt: token.accessTokenExpiresAt,
     grants,
   };
 
@@ -252,7 +257,7 @@ export const formatDBToken = (
     clientId: clientId,
     userId: userId as Types.ObjectId,
     accessToken: token.accessToken,
-    expiresIn: token.accessTokenExpiresAt ?? getTokenExpireAt(),
+    accessTokenExpiresAt: token.accessTokenExpiresAt ?? getTokenExpireAt(),
   };
 
   return formattedToken;
@@ -305,22 +310,39 @@ export const saveToken = async (
 };
 
 /**
- * Sliding-refresh: push the token's expiry forward when it has been used
- * within the refresh threshold. Idempotent and cheap when no extension is due.
+ * Sliding-refresh: pushes the expiry of a token forward by a full window. An
+ * expired token is never revived.
+ *
+ * @param accessToken - The access token.
+ * @returns The new expiry, or false when no valid token matches.
  */
 export const extendOAuth2AccessToken = async (
   accessToken: string
-): Promise<Date> => {
+): Promise<Date | false> => {
+  const now = Date.now();
   const nextExpiresAt = getTokenExpireAt();
-  await OAuth2AccessTokenModel.updateOne(
-    { accessToken: String(accessToken) },
-    { $set: { accessTokenExpiresAt: nextExpiresAt, expiresIn: nextExpiresAt } }
+
+  const { matchedCount } = await OAuth2AccessTokenModel.updateOne(
+    {
+      accessToken: String(accessToken),
+      // Same rule as `getStoredTokenExpiresAt`
+      $or: [
+        { accessTokenExpiresAt: { $gt: new Date(now) } },
+        {
+          accessTokenExpiresAt: null,
+          createdAt: { $gt: new Date(now - ACCESS_TOKEN_EXPIRES_IN * 1000) },
+        },
+      ],
+    },
+    { $set: { accessTokenExpiresAt: nextExpiresAt } }
   );
-  return nextExpiresAt;
+
+  return matchedCount > 0 && nextExpiresAt;
 };
 
 /**
- * Method to get the access token
+ * Method to get the access token. An expired one is returned with its past
+ * expiry, for the OAuth2 library to refuse it as expired.
  *
  * @param accessToken - The access token
  * @returns The access token or false if not found
@@ -338,11 +360,13 @@ export const getAccessToken = async (
 
   // Slide the expiry forward when this active token is approaching its
   // deadline so a long-lived integration doesn't have to re-authenticate.
-  const currentExpiresAt = token.accessTokenExpiresAt ?? token.expiresIn;
-  if (currentExpiresAt && shouldExtendOAuth2Token(currentExpiresAt)) {
-    const nextExpiresAt = await extendOAuth2AccessToken(accessToken);
-    token.accessTokenExpiresAt = nextExpiresAt;
-    token.expiresIn = nextExpiresAt;
+  const currentExpiresAt = getStoredTokenExpiresAt(token);
+  const accessTokenExpiresAt = shouldExtendOAuth2Token(currentExpiresAt)
+    ? await extendOAuth2AccessToken(accessToken)
+    : currentExpiresAt;
+
+  if (!accessTokenExpiresAt) {
+    return false;
   }
 
   const { userId, clientId } = token;
@@ -366,7 +390,7 @@ export const getAccessToken = async (
 
   return {
     ...formatOAuth2Token(
-      ensureMongoDocumentToObject(token),
+      { ...ensureMongoDocumentToObject(token), accessTokenExpiresAt },
       client,
       mapUserToAPI(user),
       project,
@@ -434,8 +458,9 @@ export const getOAuth2AccessTokenContext = (
   clientIp: string
 ): OAuth2AccessContext => {
   const { user, project, organization, oAuth2Access, projectDocument } = token;
+  const { accessTokenExpiresAt } = token;
 
-  if (new Date() > new Date(token.expiresIn)) {
+  if (!accessTokenExpiresAt || accessTokenExpiresAt <= new Date()) {
     throw new GenericError('EXPIRED_ACCESS_TOKEN');
   }
 

@@ -5,6 +5,8 @@ import type { User } from '@/types/user.types';
 export type Token = Omit<TokenType, 'client' | 'user'> & {
   clientId: Client['id'];
   userId: User['id'];
+  /** Set by Mongoose (`timestamps`). */
+  createdAt?: Date;
 };
 
 export const accessTokenSchema = new Schema<Token>(
