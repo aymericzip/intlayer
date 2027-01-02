@@ -11,6 +11,7 @@ import {
   type MarkdownRendererOptions,
   type ParsedMarkdown,
 } from './processor';
+import { renderInMarkdownContext } from './renderInMarkdownContext';
 
 /**
  * Props for rendering markdown content.
@@ -165,8 +166,9 @@ export const useMarkdownRenderer = ({
 
   return (content: string | ParsedMarkdown) => {
     if (context) {
-      return context.renderMarkdown(
-        content as any, // Context assumes string for now but we'll pass AST through
+      return renderInMarkdownContext(
+        context,
+        content,
         {
           forceBlock,
           forceInline,
@@ -340,7 +342,8 @@ export const MarkdownRenderer: FC<MarkdownRendererProps> = ({
   if (context) {
     return (
       <>
-        {context.renderMarkdown(
+        {renderInMarkdownContext(
+          context,
           children,
           {
             forceBlock,

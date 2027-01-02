@@ -72,6 +72,10 @@ describe('markdown and HTML renderers on the server', () => {
     ) as { browser: Record<string, string> };
 
     expect(packageJson.browser).toEqual({
+      './dist/esm/markdown/markdownCompiler.mjs':
+        './dist/esm/markdown/markdownCompiler.browser.mjs',
+      './dist/cjs/markdown/markdownCompiler.cjs':
+        './dist/cjs/markdown/markdownCompiler.browser.cjs',
       './dist/esm/renderers.mjs': './dist/esm/renderers.browser.mjs',
       './dist/cjs/renderers.cjs': './dist/cjs/renderers.browser.cjs',
     });

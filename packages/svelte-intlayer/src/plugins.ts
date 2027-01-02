@@ -12,7 +12,7 @@ import {
   splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
 import {
-  getMarkdownMetadata,
+  getMarkdownNodeMetadata,
   type HTMLContent,
   type MarkdownContent,
 } from '@intlayer/core/transpiler';
@@ -54,7 +54,10 @@ const resolveMarkdownRenderer = (pickMetadataRenderer: boolean = false) => {
   const useEditorSelector =
     process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled;
 
-  if (pickMetadataRenderer) {
+  if (
+    process.env.INTLAYER_NODE_TYPE_MARKDOWN_METADATA !== 'false' &&
+    pickMetadataRenderer
+  ) {
     return useEditorSelector
       ? MarkdownMetadataWithSelector
       : MarkdownMetadataRenderer;
@@ -239,7 +242,7 @@ export const markdownStringPlugin: Plugins =
           let metadataNodes: unknown;
           const getMetadataNodes = () =>
             (metadataNodes ??=
-              deepTransformNode(getMarkdownMetadata(node) ?? {}, {
+              deepTransformNode(getMarkdownNodeMetadata(node) ?? {}, {
                 plugins: [metadataPlugins],
                 dictionaryKey: rest.dictionaryKey,
                 keyPath: [],

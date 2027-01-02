@@ -9,7 +9,7 @@ import {
   type MergedTextFields,
   type Plugins,
 } from '@intlayer/core/interpreter';
-import { getMarkdownMetadata } from '@intlayer/core/markdown';
+import { getMarkdownNodeMetadata } from '@intlayer/core/markdown';
 import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -162,7 +162,7 @@ export const markdownStringPlugin: Plugins =
 
           // The front matter is parsed on the first read of `.metadata`
           const getMetadataNodes = () =>
-            deepTransformNode(getMarkdownMetadata(node) ?? {}, {
+            deepTransformNode(getMarkdownNodeMetadata(node) ?? {}, {
               plugins: [metadataPlugins],
               dictionaryKey: rest.dictionaryKey,
               keyPath: [],

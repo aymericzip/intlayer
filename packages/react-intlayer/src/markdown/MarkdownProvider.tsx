@@ -9,11 +9,8 @@ import {
   useContext,
 } from 'react';
 import type { HTMLComponents } from '../html/HTMLComponentTypes';
-import {
-  compileMarkdown,
-  type MarkdownRendererOptions,
-  type ParsedMarkdown,
-} from './processor';
+import { useMarkdownCompiler } from './markdownCompiler';
+import type { MarkdownRendererOptions, ParsedMarkdown } from './processor';
 
 export type MarkdownProviderOptions = {
   /** Forces the compiler to always output content with a block-level wrapper. */
@@ -34,6 +31,15 @@ export type MarkdownContextValue = {
     components?: HTMLComponents<'permissive', {}>,
     wrapper?: FC<HTMLAttributes<HTMLElement>>
   ) => ReactNode | Promise<ReactNode>;
+  /**
+   * Compiler options of a render: the given ones over those of the provider.
+   * Absent when the provider has its own `renderMarkdown`.
+   */
+  getCompilerOptions?: (
+    options?: MarkdownProviderOptions,
+    components?: HTMLComponents<'permissive', {}>,
+    wrapper?: FC<HTMLAttributes<HTMLElement>>
+  ) => MarkdownRendererOptions;
 };
 
 export type MarkdownProviderProps = PropsWithChildren<
@@ -83,6 +89,18 @@ const mergeOptions = (
   };
 };
 
+type CompiledMarkdownProps = {
+  markdown: string | ParsedMarkdown;
+  options: MarkdownRendererOptions;
+};
+
+/** Compiles markdown once the compiler is there, for direct context calls. */
+const CompiledMarkdown: FC<CompiledMarkdownProps> = ({ markdown, options }) => {
+  const compileMarkdown = useMarkdownCompiler();
+
+  return compileMarkdown(markdown, options);
+};
+
 /**
  * Provider for the MarkdownRenderer component.
  *
@@ -127,22 +145,25 @@ export const MarkdownProvider: FC<MarkdownProviderProps> = ({
     tagfilter,
   };
 
-  // Standard internal renderer
-  const defaultRenderMarkdown = (
-    markdown: string | ParsedMarkdown,
+  const getCompilerOptions = (
     options?: MarkdownProviderOptions,
     components?: HTMLComponents<'permissive', {}>,
     wrapper?: FC<HTMLAttributes<HTMLElement>>
-  ) => {
-    const mergedOptions = mergeOptions(
-      baseOptions,
-      options,
-      components,
-      wrapper
-    );
+  ): MarkdownRendererOptions =>
+    mergeOptions(baseOptions, options, components, wrapper);
 
-    return compileMarkdown(markdown, mergedOptions);
-  };
+  // Standard internal renderer
+  const defaultRenderMarkdown: MarkdownContextValue['renderMarkdown'] = (
+    markdown,
+    options,
+    components,
+    wrapper
+  ) => (
+    <CompiledMarkdown
+      markdown={markdown}
+      options={getCompilerOptions(options, components, wrapper)}
+    />
+  );
 
   // Wrapper for user-provided custom renderer
   // Note: We wrap in a clean Provider to prevent infinite recursion
@@ -164,6 +185,7 @@ export const MarkdownProvider: FC<MarkdownProviderProps> = ({
         renderMarkdown: customRenderFn
           ? customRenderMarkdownWrapper
           : defaultRenderMarkdown,
+        getCompilerOptions: customRenderFn ? undefined : getCompilerOptions,
       }}
     >
       {children}

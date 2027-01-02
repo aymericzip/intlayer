@@ -11,7 +11,7 @@ import {
   type Plugins,
   splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
-import { getMarkdownMetadata } from '@intlayer/core/markdown';
+import { getMarkdownNodeMetadata } from '@intlayer/core/markdown';
 import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -244,7 +244,7 @@ export const markdownStringPlugin: Plugins =
           let metadataNodes: unknown;
           const getMetadataNodes = () =>
             (metadataNodes ??= deepTransformNode(
-              getMarkdownMetadata(node) ?? {},
+              getMarkdownNodeMetadata(node) ?? {},
               {
                 plugins: [metadataPlugins],
                 dictionaryKey: rest.dictionaryKey,

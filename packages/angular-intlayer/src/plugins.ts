@@ -13,7 +13,7 @@ import {
   transformInterpolableNode,
 } from '@intlayer/core/interpreter';
 import type { MarkdownContent } from '@intlayer/core/markdown';
-import { compile, getMarkdownMetadata } from '@intlayer/core/markdown';
+import { getMarkdownNodeMetadata } from '@intlayer/core/markdown';
 import type { HTMLContent, InsertionContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -29,10 +29,7 @@ import { ContentSelectorWrapperComponent } from './editor/ContentSelector.compon
 import { TRUSTED_RENDERER, type TrustedRenderer } from './html/trustedNode';
 import { type IntlayerNode, renderIntlayerNode } from './renderIntlayerNode';
 
-type MarkdownRendererModule = Pick<
-  typeof import('./markdown/installIntlayerMarkdown'),
-  'htmlRuntime' | 'useMarkdown'
->;
+type MarkdownRendererModule = typeof import('./markdown/rendererModule');
 
 /**
  * Code-split markdown renderer, held in a signal.
@@ -51,7 +48,7 @@ if (
   process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false' ||
   process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
 ) {
-  void import('./markdown/installIntlayerMarkdown')
+  void import('./markdown/rendererModule')
     .then((module) => markdownRendererModule.set(module))
     .catch(() => {});
 }
@@ -102,7 +99,7 @@ const compileToHtml = (
     ? createRuntimeWithOverides(rendererModule.htmlRuntime, components)
     : rendererModule.htmlRuntime;
 
-  return compile(source, { runtime }) as string;
+  return rendererModule.compile(source, { runtime }) as string;
 };
 
 /**
@@ -210,7 +207,7 @@ export const markdownStringPlugin: Plugins =
           let metadataNodes: unknown;
           const getMetadataNodes = () =>
             (metadataNodes ??= deepTransformNode(
-              getMarkdownMetadata(node) ?? {},
+              getMarkdownNodeMetadata(node) ?? {},
               {
                 plugins: [metadataPlugins],
                 dictionaryKey: rest.dictionaryKey,

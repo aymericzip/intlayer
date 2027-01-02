@@ -10,7 +10,11 @@ import {
   REACT_NODE,
   TRANSLATION,
 } from '@intlayer/types/nodeType';
-import { getUnusedNodeTypes, getUsedNodeTypes } from './getUsedNodeTypes';
+import {
+  getUnusedNodeTypes,
+  getUsedNodeTypes,
+  MARKDOWN_METADATA,
+} from './getUsedNodeTypes';
 
 const createDictionary = (content: unknown): Dictionary =>
   ({ key: 'app', content }) as Dictionary;
@@ -77,5 +81,47 @@ describe('getUsedNodeTypes', () => {
     expect(unusedNodeTypes).not.toContain(INSERTION);
     expect(unusedNodeTypes).not.toContain(TRANSLATION);
     expect(unusedNodeTypes).toContain(ENUMERATION);
+  });
+});
+
+describe('front matter of markdown nodes', () => {
+  const configuration = {
+    compiler: { enabled: false },
+    editor: { enabled: false },
+    liveContent: { enabled: false },
+  } as IntlayerConfig;
+
+  const plainDictionary = createDictionary({ body: { $md: '# Title\n\n---' } });
+
+  it('is unused when no markdown starts with one', () => {
+    expect(getUnusedNodeTypes([plainDictionary], configuration)).toContain(
+      MARKDOWN_METADATA
+    );
+  });
+
+  it('is used when a locale of a markdown has one', () => {
+    const frontMatter = '\n---\ntitle: Hi\n---\n# Title';
+
+    for (const content of [
+      { body: { $md: frontMatter } },
+      { body: { $t: { en: { $md: '# Title' }, fr: { $md: frontMatter } } } },
+      { body: { $md: { $t: { en: '# Title', fr: frontMatter } } } },
+      { body: { $md: { $nest: 'post' } } },
+    ]) {
+      expect(
+        getUnusedNodeTypes([createDictionary(content)], configuration)
+      ).not.toContain(MARKDOWN_METADATA);
+    }
+  });
+
+  it('is kept when the content can change after the build', () => {
+    for (const option of ['editor', 'liveContent'] as const) {
+      expect(
+        getUnusedNodeTypes([plainDictionary], {
+          ...configuration,
+          [option]: { enabled: true },
+        })
+      ).not.toContain(MARKDOWN_METADATA);
+    }
   });
 });

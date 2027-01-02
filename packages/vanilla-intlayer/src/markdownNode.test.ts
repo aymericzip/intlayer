@@ -25,11 +25,11 @@ vi.mock('@intlayer/core/markdown', async (importOriginal) => {
       callCounts.compile++;
       return original.compileWithOptions(...args);
     },
-    getMarkdownMetadata: (
-      ...args: Parameters<typeof original.getMarkdownMetadata>
+    getMarkdownNodeMetadata: (
+      ...args: Parameters<typeof original.getMarkdownNodeMetadata>
     ) => {
       callCounts.frontMatter++;
-      return original.getMarkdownMetadata(...args);
+      return original.getMarkdownNodeMetadata(...args);
     },
   };
 });

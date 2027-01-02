@@ -221,6 +221,11 @@ export type OptimizePluginOptions = {
    */
   isServer?: boolean;
   /**
+   * Called for each `getIntlayer('key')` read without `await` although its
+   * dictionary is loaded per locale: the synchronous read bundles every locale.
+   */
+  onSynchronousRead?: (dictionaryKey: string) => void;
+  /**
    * Compat-adapter caller descriptors injected by the compat packages'
    * bundler plugins (e.g. `@intlayer/react-i18next/plugin`).
    *
@@ -1104,6 +1109,15 @@ const optimizeBabelPlugin = (babel: {
                 perCallMode = importMode;
               }
             }
+
+            if (
+              !isUseIntlayer &&
+              !isAsyncRead &&
+              (dictionaryOverrideMode ?? importMode ?? 'static') !== 'static'
+            ) {
+              state.opts.onSynchronousRead?.(key);
+            }
+
             // A `static` plan keeps the bundled dictionary even when the
             // dictionary is dynamic: a dynamic override would already have made
             // a dynamic package's plan `dynamic`, so only packages without a

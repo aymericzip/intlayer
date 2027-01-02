@@ -7,7 +7,8 @@ import {
 } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { HTMLComponents } from '../html/types';
-import { compileMarkdown, type ParsedMarkdown } from './compiler';
+import type { MarkdownCompilerOptions, ParsedMarkdown } from './compiler';
+import { CompiledMarkdown } from './markdownCompiler';
 
 type PropsWithChildren<P = {}> = P & { children?: ComponentChildren };
 
@@ -39,7 +40,7 @@ type RenderMarkdownOptions = MarkdownProviderOptions & {
   forceWrapper?: boolean;
 };
 
-type MarkdownContextValue = {
+export type MarkdownContextValue = {
   components?: HTMLComponents<'permissive', {}>;
   renderMarkdown: (
     markdown: string | ParsedMarkdown,
@@ -47,6 +48,15 @@ type MarkdownContextValue = {
     components?: HTMLComponents<'permissive', {}>,
     wrapper?: ComponentType<unknown> | keyof JSX.IntrinsicElements
   ) => ComponentChildren | Promise<ComponentChildren>;
+  /**
+   * Compiler options of a render: the given ones over those of the provider.
+   * Absent when the provider has its own `renderMarkdown`.
+   */
+  getCompilerOptions?: (
+    options?: MarkdownProviderOptions,
+    components?: HTMLComponents<'permissive', {}>,
+    wrapper?: ComponentType<unknown> | keyof JSX.IntrinsicElements
+  ) => MarkdownCompilerOptions;
 };
 
 type MarkdownProviderProps = PropsWithChildren<
@@ -118,22 +128,31 @@ export const MarkdownProvider: FunctionComponent<MarkdownProviderProps> = ({
     tagfilter,
   };
 
-  // Standard internal renderer
-  const defaultRenderMarkdown = (
-    markdown: string | ParsedMarkdown,
+  const getCompilerOptions = (
     options?: MarkdownProviderOptions,
     componentsOverride?: HTMLComponents<'permissive', {}>,
     wrapperOverride?: ComponentType<unknown> | keyof JSX.IntrinsicElements
-  ): ComponentChildren => {
-    const mergedOptions = mergeOptions(
+  ): MarkdownCompilerOptions =>
+    mergeOptions(
       components,
       baseOptions,
       options,
-      componentsOverride ?? {},
+      componentsOverride,
       wrapperOverride
     );
-    return compileMarkdown(markdown, mergedOptions) as ComponentChildren;
-  };
+
+  // Standard internal renderer
+  const defaultRenderMarkdown: MarkdownContextValue['renderMarkdown'] = (
+    markdown,
+    options,
+    componentsOverride,
+    wrapperOverride
+  ) => (
+    <CompiledMarkdown
+      markdown={markdown}
+      options={getCompilerOptions(options, componentsOverride, wrapperOverride)}
+    />
+  );
 
   // Wrapper for user-provided custom renderer
   // Note: We wrap in a clean Provider to prevent infinite recursion
@@ -155,6 +174,7 @@ export const MarkdownProvider: FunctionComponent<MarkdownProviderProps> = ({
         renderMarkdown: customRenderFn
           ? customRenderMarkdownWrapper
           : defaultRenderMarkdown,
+        getCompilerOptions: customRenderFn ? undefined : getCompilerOptions,
       }}
     >
       {children}

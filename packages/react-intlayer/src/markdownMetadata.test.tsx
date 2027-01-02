@@ -20,11 +20,11 @@ vi.mock('@intlayer/core/markdown', async (importOriginal) => {
 
   return {
     ...original,
-    getMarkdownMetadata: (
-      ...args: Parameters<typeof original.getMarkdownMetadata>
+    getMarkdownNodeMetadata: (
+      ...args: Parameters<typeof original.getMarkdownNodeMetadata>
     ) => {
       frontMatterReads.count++;
-      return original.getMarkdownMetadata(...args);
+      return original.getMarkdownNodeMetadata(...args);
     },
   };
 });

@@ -14,6 +14,7 @@ import {
   type MarkdownProviderOptions,
   useMarkdownContext,
 } from './MarkdownProvider';
+import { renderInMarkdownContext } from './renderInMarkdownContext';
 
 export type RenderMarkdownProps = MarkdownProviderOptions & {
   /**
@@ -65,7 +66,8 @@ export const useMarkdownRenderer = ({
 
   return (content: string | ParsedMarkdown) => {
     if (context) {
-      return context.renderMarkdown(
+      return renderInMarkdownContext(
+        context,
         content,
         {
           forceBlock,
@@ -147,7 +149,8 @@ export const MarkdownRenderer: FunctionComponent<MarkdownRendererProps> = ({
   if (context) {
     return (
       <>
-        {context.renderMarkdown(
+        {renderInMarkdownContext(
+          context,
           children,
           {
             forceBlock,

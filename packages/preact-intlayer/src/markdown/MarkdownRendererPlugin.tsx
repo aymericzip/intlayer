@@ -13,6 +13,7 @@ import {
   type MarkdownProviderOptions,
   useMarkdownContext,
 } from './MarkdownProvider';
+import { renderInMarkdownContext } from './renderInMarkdownContext';
 
 type MarkdownRendererPluginProps = {
   dictionaryKey: string;
@@ -31,11 +32,12 @@ export const MarkdownRendererPlugin: FunctionComponent<
   // Live preview of the source edited in the visual editor
   const editedSource = useEditedContentSource(dictionaryKey, keyPath);
   const children = editedSource ?? props.children;
-  const renderMarkdown = context?.renderMarkdown ?? ((md) => md);
 
-  return renderMarkdown(children, options, {
-    ...(context?.components ?? {}),
-    ...(components ?? {}),
+  if (!context) return children;
+
+  return renderInMarkdownContext(context, children, options, {
+    ...context.components,
+    ...components,
   }) as ComponentChildren;
 };
 

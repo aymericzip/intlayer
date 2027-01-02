@@ -575,6 +575,35 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
     });
 
+    it('should report the synchronous reads of per-locale dictionaries', () => {
+      const code = `
+        import { getIntlayer, useIntlayer } from "react-intlayer";
+        const sync = getIntlayer("app", locale);
+        const pinned = getIntlayer("pinned", locale);
+        const awaited = await getIntlayer("awaited", locale);
+        const hook = useIntlayer("hook");
+      `;
+      const getReportedKeys = (importMode: 'static' | 'dynamic') => {
+        const reportedKeys: string[] = [];
+        transform(
+          code,
+          {
+            importMode,
+            dictionaryModeMap: { pinned: 'static' },
+            onSynchronousRead: (dictionaryKey) => {
+              reportedKeys.push(dictionaryKey);
+            },
+          },
+          '/app/src/page.tsx'
+        );
+
+        return reportedKeys;
+      };
+
+      expect(getReportedKeys('dynamic')).toEqual(['app']);
+      expect(getReportedKeys('static')).toEqual([]);
+    });
+
     it('should treat .then and Promise combinators as awaited reads', () => {
       const code = `
         import { getIntlayer } from "react-intlayer";

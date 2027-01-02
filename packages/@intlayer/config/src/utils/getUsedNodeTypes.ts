@@ -3,11 +3,15 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   getContentNodeType,
   INSERTION,
+  MARKDOWN,
+  NESTED,
   PLUGIN_NODE_TYPES,
   PREACT_NODE,
   REACT_NODE,
   SOLID_NODE,
   TRANSLATION,
+  getNodeContent,
+  isNodeOfType,
 } from '@intlayer/types/nodeType';
 
 export type PluginNodeType = (typeof PLUGIN_NODE_TYPES)[number];
@@ -81,6 +85,62 @@ export const getUsedNodeTypes = (
   return [...result];
 };
 
+/**
+ * Name of the front matter of `md()` nodes among the unused node types: it
+ * gives the `INTLAYER_NODE_TYPE_MARKDOWN_METADATA` variable.
+ */
+export const MARKDOWN_METADATA = 'markdownMetadata';
+
+/** A node type, or a part of one, the bundle can leave out. */
+export type UnusedNodeType = PluginNodeType | typeof MARKDOWN_METADATA;
+
+type NodeTypesConfiguration = Pick<IntlayerConfig, 'compiler'> &
+  Partial<Pick<IntlayerConfig, 'editor' | 'liveContent'>>;
+
+const FRONT_MATTER_REGEX = /^\s*---/;
+
+/** Whether the source of a markdown node may start with a front matter. */
+const mayHoldFrontMatter = (markdownSource: unknown): boolean => {
+  if (typeof markdownSource === 'string') {
+    return FRONT_MATTER_REGEX.test(markdownSource);
+  }
+  if (!markdownSource || typeof markdownSource !== 'object') return false;
+
+  // The source is in another dictionary
+  if (isNodeOfType(markdownSource, NESTED)) return true;
+
+  return Object.values(markdownSource).some(mayHoldFrontMatter);
+};
+
+/** Whether a markdown node of the content may hold a front matter. */
+const hasMarkdownMetadata = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object') return false;
+
+  if (
+    isNodeOfType(value, MARKDOWN) &&
+    mayHoldFrontMatter(getNodeContent(value, MARKDOWN))
+  ) {
+    return true;
+  }
+
+  return Object.values(value).some(hasMarkdownMetadata);
+};
+
+/**
+ * Whether the front matter parser can be left out: no dictionary has a front
+ * matter, and no edit made after the build (editor, live content) can add one.
+ */
+const isMarkdownMetadataUnused = (
+  dictionaries: Record<string, Dictionary> | Dictionary[],
+  configuration?: NodeTypesConfiguration
+): boolean =>
+  configuration !== undefined &&
+  !configuration.editor?.enabled &&
+  !configuration.liveContent?.enabled &&
+  !Object.values(dictionaries).some(({ content }) =>
+    hasMarkdownMetadata(content)
+  );
+
 /** Node types the compiler writes into the content it extracts. */
 const COMPILER_NODE_TYPES: readonly PluginNodeType[] = [TRANSLATION, INSERTION];
 
@@ -90,17 +150,22 @@ const COMPILER_NODE_TYPES: readonly PluginNodeType[] = [TRANSLATION, INSERTION];
  */
 const listUnusedNodeTypes = (
   usedNodeTypes: PluginNodeType[],
-  configuration?: Pick<IntlayerConfig, 'compiler'>
-): PluginNodeType[] => {
+  dictionaries: Record<string, Dictionary> | Dictionary[],
+  configuration?: NodeTypesConfiguration
+): UnusedNodeType[] => {
   const extractedNodeTypes = configuration?.compiler?.enabled
     ? COMPILER_NODE_TYPES
     : [];
 
-  return PLUGIN_NODE_TYPES.filter(
+  const unusedNodeTypes = PLUGIN_NODE_TYPES.filter(
     (nodeType) =>
       !usedNodeTypes.includes(nodeType) &&
       !extractedNodeTypes.includes(nodeType)
   );
+
+  return isMarkdownMetadataUnused(dictionaries, configuration)
+    ? [...unusedNodeTypes, MARKDOWN_METADATA]
+    : unusedNodeTypes;
 };
 
 /**
@@ -108,12 +173,17 @@ const listUnusedNodeTypes = (
  *
  * @param dictionaries - The built dictionaries.
  * @param configuration - Keeps the nodes of the compiler when it is enabled.
+ *   Without it, the front matter of markdown is never listed.
  */
 export const getUnusedNodeTypes = (
   dictionaries: Record<string, Dictionary> | Dictionary[],
-  configuration?: Pick<IntlayerConfig, 'compiler'>
-): PluginNodeType[] =>
-  listUnusedNodeTypes(getUsedNodeTypes(dictionaries), configuration);
+  configuration?: NodeTypesConfiguration
+): UnusedNodeType[] =>
+  listUnusedNodeTypes(
+    getUsedNodeTypes(dictionaries),
+    dictionaries,
+    configuration
+  );
 
 export const getUsedNodeTypesAsync = async (
   dictionaries: Record<string, Dictionary> | Dictionary[]
@@ -146,6 +216,10 @@ export const getUsedNodeTypesAsync = async (
 /** Asynchronous version of {@link getUnusedNodeTypes}. */
 export const getUnusedNodeTypesAsync = async (
   dictionaries: Record<string, Dictionary> | Dictionary[],
-  configuration?: Pick<IntlayerConfig, 'compiler'>
-): Promise<PluginNodeType[]> =>
-  listUnusedNodeTypes(await getUsedNodeTypesAsync(dictionaries), configuration);
+  configuration?: NodeTypesConfiguration
+): Promise<UnusedNodeType[]> =>
+  listUnusedNodeTypes(
+    await getUsedNodeTypesAsync(dictionaries),
+    dictionaries,
+    configuration
+  );

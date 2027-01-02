@@ -1,61 +1,21 @@
 import type { HTMLComponents } from '../html/types';
+import { compileMarkdown, type MarkdownCompilerOptions } from './compiler';
 import {
-  compileMarkdown,
-  type MarkdownCompilerOptions,
-  type ParsedMarkdown,
-} from './compiler';
+  createIntlayerMarkdownClient,
+  getInstalledMarkdown,
+  type IntlayerMarkdownPluginOptions,
+  type IntlayerMarkdownProvider,
+  type RenderMarkdownFunction,
+} from './markdownClient';
 
-export type MarkdownProviderOptions = {
-  /** Forces the compiler to always output content with a block-level wrapper. */
-  forceBlock?: boolean;
-  /** Forces the compiler to always output content with an inline wrapper. */
-  forceInline?: boolean;
-  /** Whether to preserve frontmatter in the markdown content. */
-  preserveFrontmatter?: boolean;
-  /** Whether to use the GitHub Tag Filter. */
-  tagfilter?: boolean;
-};
-
-export type RenderMarkdownOptions = MarkdownProviderOptions & {
-  components?: HTMLComponents<'permissive', {}>;
-  wrapper?: string;
-};
-
-export type RenderMarkdownFunction = (
-  markdown: string | ParsedMarkdown,
-  options?: MarkdownProviderOptions,
-  components?: HTMLComponents<'permissive', {}>,
-  wrapper?: string
-) => string | Promise<string>;
-
-/**
- * Singleton instance
- */
-let instance: IntlayerMarkdownProvider | null = null;
-
-export type IntlayerMarkdownProvider = {
-  components?: HTMLComponents<'permissive', {}>;
-  renderMarkdown: RenderMarkdownFunction;
-};
-
-export type IntlayerMarkdownPluginOptions = MarkdownProviderOptions & {
-  components?: HTMLComponents<'permissive', {}>;
-  wrapper?: string;
-  renderMarkdown?: RenderMarkdownFunction;
-};
-
-/**
- * Create and return a single IntlayerMarkdownProvider instance.
- */
-export const createIntlayerMarkdownClient = (
-  renderMarkdown: RenderMarkdownFunction,
-  components?: HTMLComponents<'permissive', {}>
-): IntlayerMarkdownProvider => {
-  if (instance) return instance;
-
-  instance = { components, renderMarkdown };
-  return instance;
-};
+export type {
+  IntlayerMarkdownPluginOptions,
+  IntlayerMarkdownProvider,
+  MarkdownProviderOptions,
+  RenderMarkdownFunction,
+  RenderMarkdownOptions,
+} from './markdownClient';
+export { createIntlayerMarkdownClient } from './markdownClient';
 
 /**
  * Install the Intlayer Markdown provider for your Lit application.
@@ -125,7 +85,9 @@ export const installIntlayerMarkdown = (
  * provider has been installed.
  */
 export const useMarkdown = (): IntlayerMarkdownProvider => {
-  if (instance) return instance;
+  const installedMarkdown = getInstalledMarkdown();
+
+  if (installedMarkdown) return installedMarkdown;
 
   // Fallback: compile with default options
   return {
@@ -159,7 +121,10 @@ export const useMarkdown = (): IntlayerMarkdownProvider => {
 export const installIntlayerMarkdownDynamic = async (
   loader: () => Promise<IntlayerMarkdownPluginOptions | RenderMarkdownFunction>
 ): Promise<IntlayerMarkdownProvider> => {
-  if (instance) return instance;
+  const installedMarkdown = getInstalledMarkdown();
+
+  if (installedMarkdown) return installedMarkdown;
+
   const pluginOptions = await loader();
   return installIntlayerMarkdown(pluginOptions);
 };

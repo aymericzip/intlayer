@@ -22,6 +22,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   colorize,
+  colorizeKey,
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
@@ -234,6 +235,33 @@ export const intlayerOptimize = async (
     };
 
     let partiallyMinifiedDictionariesCount = 0;
+
+    /** Dictionaries already reported by `warnSynchronousRead`. */
+    const synchronouslyReadDictionaryKeys = new Set<string>();
+
+    /** Warns once per dictionary that its `importMode` has no effect. */
+    const warnSynchronousRead = (
+      dictionaryKey: string,
+      sourceFilePath: string
+    ): void => {
+      if (synchronouslyReadDictionaryKeys.has(dictionaryKey)) return;
+      synchronouslyReadDictionaryKeys.add(dictionaryKey);
+
+      logger(
+        [
+          'Dictionary',
+          colorizeKey(dictionaryKey),
+          'is bundled in every locale: it is read by a synchronous',
+          colorize('getIntlayer', ANSIColors.BLUE),
+          'in',
+          `${formatPath(sourceFilePath)}.`,
+          'Use',
+          colorize(`await getIntlayer('${dictionaryKey}')`, ANSIColors.BLUE),
+          'to load the requested locale only.',
+        ],
+        { level: 'warn' }
+      );
+    };
 
     /**
      * Records in `pruneContext` the fields every source file reads, then the
@@ -584,6 +612,8 @@ export const intlayerOptimize = async (
                 ? pruneContext
                 : undefined;
 
+            const isServer = options?.ssr === true;
+
             const transformResult = await optimizeSourceFile(
               sourceCode,
               sourceFilePath,
@@ -608,7 +638,12 @@ export const intlayerOptimize = async (
                   getDictionaryBuildData().nestingDictionaryKeys,
                 dictionaryModeMap:
                   getDictionaryBuildData().importModeByDictionaryKey,
-                isServer: options?.ssr === true,
+                isServer,
+                // A server bundle is not downloaded: its size does not matter
+                onSynchronousRead: isServer
+                  ? undefined
+                  : (dictionaryKey) =>
+                      warnSynchronousRead(dictionaryKey, sourceFilePath),
                 compatCallers,
               },
               fieldRenamePruneContext

@@ -14,6 +14,7 @@ import {
   intlayer,
   intlayerProxy,
 } from 'vite-intlayer';
+import { disableDictionaryPrefetch } from './disableDictionaryPrefetch';
 
 /** Options of the `nuxt-intlayer` module (`intlayer` key of `nuxt.config`). */
 export type NuxtIntlayerModuleOptions = {
@@ -141,6 +142,12 @@ export const module: NuxtModule<NuxtIntlayerModuleOptions> =
         viteConfig.plugins?.push(
           intlayer({ compatCallers: options.compatCallers })
         );
+      });
+
+      // Nuxt prefetches every chunk a page may import, so the content of all
+      // the locales. The page preloads the one of its own locale by itself.
+      nuxt.hook('build:manifest', (manifest) => {
+        disableDictionaryPrefetch(manifest, configuration.system);
       });
 
       // After setting up aliases, extend Nuxt pages with locale-aware routes

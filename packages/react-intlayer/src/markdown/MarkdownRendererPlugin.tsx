@@ -10,6 +10,7 @@ import {
   useMarkdownContext,
 } from './MarkdownProvider';
 import { compileMarkdown } from './processor';
+import { renderInMarkdownContext } from './renderInMarkdownContext';
 
 type MarkdownRendererPluginProps = {
   dictionaryKey: string;
@@ -30,7 +31,7 @@ export const MarkdownRendererPlugin: FC<MarkdownRendererPluginProps> = (
   const children = editedSource ?? props.children;
 
   if (context) {
-    return context.renderMarkdown(children, options, {
+    return renderInMarkdownContext(context, children, options, {
       ...context.components,
       ...components,
     }) as ReactNode;
